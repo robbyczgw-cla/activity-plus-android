@@ -104,6 +104,7 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
     val profile = rememberLoaded(Unit) { loadForecastProfile() }
     val chargerTests = rememberLoaded(minute.intValue) { ChargingStore.get(context).tests().isNotEmpty() }
     val wakeupAccess = remember(resumes) { ProShell.hasBatteryStats(context) }
+    val computerGrant = remember(resumes) { ProShell.hasComputerGrant(context) }
     val scheduleAccess = remember(resumes) {
         ProShell.hasComputerGrant(context) || ProShell.shizukuState(context) == ProShell.Access.SHIZUKU
     }
@@ -131,7 +132,7 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
                 nowDrawing = data?.let { s.foregroundPackage != null && (b.avgPowerMw ?: 0.0) < 0 },
                 powerRails = powerRails, night = night?.result?.verdict, wakeupAccess = wakeupAccess,
                 drainApps = data?.let { energy.isNotEmpty() }, chargerTests = chargerTests, pastSessions = past?.isNotEmpty(),
-                scheduleAccess = scheduleAccess, backgroundOn = backgroundOn, backgroundLoaded = background != null,
+                scheduleAccess = scheduleAccess, computerGrant = computerGrant, backgroundOn = backgroundOn, backgroundLoaded = background != null,
             )
         )
         val sections = Glance.layout(b.plugged, status, settings.hiddenCards)

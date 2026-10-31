@@ -78,6 +78,8 @@ object Glance {
         val pastSessions: Boolean?,
         /** The computer grant or Shizuku, which the alarm and job reading needs. */
         val scheduleAccess: Boolean,
+        /** The DUMP grant: exit reasons of other apps and the Doze exemption list need it. */
+        val computerGrant: Boolean = false,
         /** The background measurement runs (setting and computer grant). */
         val backgroundOn: Boolean,
         /** Today's background rows are loaded; only asked when [backgroundOn]. */
@@ -97,8 +99,8 @@ object Glance {
         put(CardId.POWER_RAIL, i.powerRails?.let { if (it) OPEN else Status(Quiet.UNSUPPORTED, expandable = false) })
         put(CardId.NIGHT, i.night?.let { if (it == NightCheck.Verdict.NOT_ENOUGH_DATA) Status(Quiet.NOTHING_YET) else OPEN })
         put(CardId.WAKEUP, if (i.wakeupAccess) OPEN else Status(Quiet.NEEDS_ACCESS))
-        put(CardId.EXITS, OPEN)
-        put(CardId.EXEMPT, OPEN)
+        put(CardId.EXITS, if (i.computerGrant) OPEN else Status(Quiet.NEEDS_ACCESS))
+        put(CardId.EXEMPT, if (i.computerGrant) OPEN else Status(Quiet.NEEDS_ACCESS))
         put(CardId.DRAIN, i.drainApps?.let { if (it) OPEN else Status(Quiet.NOTHING_YET) })
         // Charging is the moment the test can run; unplugged it is a line unless there is a ranking to read.
         put(CardId.CHARGER_TEST, if (i.charging) OPEN else i.chargerTests?.let { if (it) OPEN else Status(Quiet.PLUG_IN, expandable = false) })
