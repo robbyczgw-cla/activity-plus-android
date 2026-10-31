@@ -1,0 +1,22 @@
+<resources>
+    <string name="exits_title">Abstürze und Stopps</string>
+    <string name="exits_unsupported">Der Verlauf beendeter Prozesse benötigt Android 11 oder neuer.</string>
+    <string name="exits_grant">Zum Lesen der Android-Daten ist eine Freigabe vom Computer nötig.</string>
+    <string name="exits_pro">Zugriff einrichten</string>
+    <string name="exits_empty">Noch keine Einträge. Activity+ liest den begrenzten Android-Verlauf während der Überwachung.</string>
+    <string name="exits_explain">Was Android in den letzten 7 Tagen aufgezeichnet hat. Tippe auf eine App für Details.</string>
+    <string name="exits_none">In den letzten 7 Tagen wurden keine Probleme oder sichtbaren Systemstopps aufgezeichnet.</string>
+    <string name="exits_row">%1$s · %2$d Probleme · %3$d vom System beendet</string>
+    <string name="exits_problem">Problem</string>
+    <string name="exits_system">Vom System beendet</string>
+    <string name="exits_finding_title">Wiederholte Abstürze oder Hänger: %1$s</string>
+    <string name="exits_finding_body">Android hat in den letzten 7 Tagen %1$d Abstürze oder Hänger aufgezeichnet. Ab drei werden sie hier angezeigt.</string>
+    <string name="idle_title">Darf Akkusparen umgehen</string>
+    <string name="idle_legitimate">Ausnahmen sind oft sinnvoll, zum Beispiel für Nachrichten und Wecker.</string>
+    <string name="idle_failed">Androids Liste zum Akkusparen konnte nicht gelesen werden.</string>
+    <string name="idle_none">Android meldet keine Ausnahmen für Nutzer-Apps.</string>
+    <string name="idle_woke">%1$s ist ausgenommen und hat das Handy letzte Nacht %2$d Mal geweckt.</string>
+    <string name="idle_own_yes">Activity+ ist vom Akkusparen ausgenommen.</string>
+    <string name="idle_own_no">Activity+ ist nicht vom Akkusparen ausgenommen.</string>
+    <string name="idle_open">Androids Liste zur Akkuoptimierung öffnen</string>
+</resources>

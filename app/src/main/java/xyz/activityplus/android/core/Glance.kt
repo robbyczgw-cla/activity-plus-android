@@ -22,6 +22,8 @@ object Glance {
         NIGHT("night", Group.LAST_NIGHT),
         WAKEUP("wakeups", Group.LAST_NIGHT),
         DRAIN("drain", Group.APPS),
+        EXITS("exits", Group.APPS),
+        EXEMPT("exempt", Group.APPS),
         CHARGER_TEST("chargerTest", Group.CHARGING_HEALTH),
         HEALTH("health", Group.CHARGING_HEALTH),
         PASSPORT("passport", Group.CHARGING_HEALTH),
@@ -95,6 +97,8 @@ object Glance {
         put(CardId.POWER_RAIL, i.powerRails?.let { if (it) OPEN else Status(Quiet.UNSUPPORTED, expandable = false) })
         put(CardId.NIGHT, i.night?.let { if (it == NightCheck.Verdict.NOT_ENOUGH_DATA) Status(Quiet.NOTHING_YET) else OPEN })
         put(CardId.WAKEUP, if (i.wakeupAccess) OPEN else Status(Quiet.NEEDS_ACCESS))
+        put(CardId.EXITS, OPEN)
+        put(CardId.EXEMPT, OPEN)
         put(CardId.DRAIN, i.drainApps?.let { if (it) OPEN else Status(Quiet.NOTHING_YET) })
         // Charging is the moment the test can run; unplugged it is a line unless there is a ranking to read.
         put(CardId.CHARGER_TEST, if (i.charging) OPEN else i.chargerTests?.let { if (it) OPEN else Status(Quiet.PLUG_IN, expandable = false) })
@@ -286,6 +290,7 @@ object Glance {
 
     /** Everything else a finding can be about; the Overview shows these too. */
     private fun otherTarget(kind: Diagnosis.Kind): Target? = when (kind) {
+        Diagnosis.Kind.REPEATED_EXITS -> Target.Page(Destination.DIAGNOSIS)
         Diagnosis.Kind.STORAGE_FULL -> Target.Page(Destination.STORAGE)
         Diagnosis.Kind.LOW_MEMORY, Diagnosis.Kind.LONG_UPTIME, Diagnosis.Kind.SLOW_ANIMATIONS, Diagnosis.Kind.UNUSED_APPS ->
             Target.Page(Destination.DIAGNOSIS)

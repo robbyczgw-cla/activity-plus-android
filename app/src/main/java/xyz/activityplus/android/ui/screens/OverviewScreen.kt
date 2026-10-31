@@ -175,11 +175,12 @@ fun diagnose(
     sinceUpdate: List<Pair<SinceUpdate.Result, String>> = emptyList(),
     throttlers: List<Pair<Thermal.AppHeat, String>> = emptyList(),
     backgroundLocation: List<Pair<SensorLog.BackgroundUse, String>> = emptyList(),
+    repeated: List<Diagnosis.Finding> = emptyList(),
 ): List<Diagnosis.Finding> {
     val animator = runCatching {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
     }.getOrDefault(1f)
-    return Diagnosis.run(
+    return repeated + Diagnosis.run(
         Diagnosis.Input(
             storageFreeBytes = s.storage.freeBytes,
             storageTotalBytes = s.storage.totalBytes,
@@ -390,3 +391,11 @@ fun thermalLabel(status: ThermalStatus): String = stringResource(
         else -> R.string.thermal_critical
     }
 )
+
+fun loadRepeatedExits(context: Context, now: Long): List<Diagnosis.Finding> {
+    return if (xyz.activityplus.android.service.ExitLogSampler.hasGrant(context) && xyz.activityplus.android.data.ExitStore.exists(context)) {
+        xyz.activityplus.android.data.ExitStore.get(context).recent(now).groupBy { it.pkg }.filterValues { xyz.activityplus.android.core.ExitLog.repeated(it) }.map { (pkg, exits) ->
+            Diagnosis.Finding(Diagnosis.Kind.REPEATED_EXITS, Diagnosis.Severity.WARN, Diagnosis.Fix.APP_INFO, pkg, appName(context, pkg, emptyMap()), mapOf("count" to exits.count { it.reason in 4..6 }.toDouble()))
+        }
+    } else emptyList()
+}

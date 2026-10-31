@@ -159,6 +159,7 @@ class MonitorService : Service() {
         background.onTick(s.timeMillis, s.battery.plugged)
         StorageGrowthRecorder.onTick(this, scope, s.timeMillis)
         WakeupSampler.onTick(this, scope, s.timeMillis, s.battery.plugged)
+        ExitLogSampler.onTick(this, scope, s.timeMillis)
         SelfCostSampler.onTick(this, scope, s.timeMillis, s.battery.plugged)
         PowerRailSampler.onTick(this, scope, s.timeMillis)
         updates.onTick(s.timeMillis)
