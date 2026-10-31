@@ -164,7 +164,7 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
     val content: @Composable () -> Unit = {
         when (tab) {
             Tab.OVERVIEW -> OverviewScreen(onOpen = { tab = it }, onSettings = { showSettings = true })
-            Tab.APPS -> AppsScreen(onPro = { tab = Tab.PRO }, onSettings = { showSettings = true })
+            Tab.APPS -> AppsScreen(onPro = { tab = Tab.PRO })
             Tab.BATTERY -> BatteryScreen(onPro = { tab = Tab.PRO }, onSelfCost = { showSettings = true }, onOpen = { tab = it })
             Tab.HISTORY -> HistoryScreen()
             Tab.HARDWARE -> HardwareScreen(onOpen = { tab = it })

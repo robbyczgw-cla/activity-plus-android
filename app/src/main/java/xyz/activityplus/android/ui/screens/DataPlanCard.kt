@@ -1,8 +1,12 @@
 package xyz.activityplus.android.ui.screens
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -35,7 +39,23 @@ import xyz.activityplus.android.ui.rememberSettings
 
 @Composable
 fun DataPlanSettings(settings: Settings) {
-    Card {
+    Card { DataPlanFields(settings) }
+}
+
+/** Setup right where the card is: the section in Settings is many screens down from the top. */
+@Composable
+fun DataPlanDialog(settings: Settings, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.dp_title)) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) { DataPlanFields(settings) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } },
+    )
+}
+
+@Composable
+private fun DataPlanFields(settings: Settings) {
+    Column {
         Toggle(stringResource(R.string.dp_enable), null, settings.dataPlanEnabled) { enabled -> app.prefs.update { it.copy(dataPlanEnabled = enabled) } }
         if (settings.dataPlanEnabled) {
             NumberField(stringResource(R.string.dp_limit), settings.dataPlanGb.toString(), true) { value ->
@@ -105,6 +125,7 @@ fun DataPlanCard(access: Boolean, onSettings: () -> Unit) {
                     }
                     Note(stringResource(R.string.dp_note))
                     TextButton(onClick = { Actions.dataUsage(context) }) { Text(stringResource(R.string.dp_android)) }
+                    TextButton(onClick = onSettings) { Text(stringResource(R.string.dp_change)) }
                 }
             }
         }

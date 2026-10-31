@@ -56,7 +56,7 @@ fun GrantSetupScreen() {
         context.packageManager.getLaunchIntentForPackage(ProShell.SHIZUKU_PACKAGE)?.let { runCatching { context.startActivity(it) } }
     }
     Screen(title = stringResource(R.string.setup_open), subtitle = stringResource(R.string.setup_intro)) {
-        item { Card {
+        item(fullWidth = true) { Card {
             Text(stringResource(R.string.setup_install_title), style = MaterialTheme.typography.titleMedium)
             Note(stringResource(if (state == ProShell.Access.SHIZUKU_NOT_INSTALLED) R.string.setup_not_installed else R.string.setup_installed))
             if (state == ProShell.Access.SHIZUKU_NOT_INSTALLED) OutlinedButton(onClick = {
@@ -64,7 +64,7 @@ fun GrantSetupScreen() {
                     .onFailure { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/"))) } }
             }) { Text(stringResource(R.string.pro_get_shizuku)) }
         } }
-        item { Card {
+        item(fullWidth = true) { Card {
             Text(stringResource(R.string.setup_start_title), style = MaterialTheme.typography.titleMedium)
             Note(stringResource(R.string.setup_start_body))
             Note(stringResource(when (state) {
@@ -76,7 +76,7 @@ fun GrantSetupScreen() {
             OutlinedButton(onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) } }) { Text(stringResource(R.string.setup_developer_button)) }
             if (state != ProShell.Access.SHIZUKU_NOT_INSTALLED) OutlinedButton(onClick = ::openShizuku) { Text(stringResource(R.string.pro_open_shizuku)) }
         } }
-        item { Card {
+        item(fullWidth = true) { Card {
             Text(stringResource(R.string.setup_allow_title), style = MaterialTheme.typography.titleMedium)
             Note(stringResource(when {
                 state == ProShell.Access.SHIZUKU -> R.string.setup_allowed
@@ -89,7 +89,7 @@ fun GrantSetupScreen() {
             }) { Text(stringResource(R.string.pro_permission_button)) }
             if (denied) OutlinedButton(onClick = ::openShizuku) { Text(stringResource(R.string.pro_open_shizuku)) }
         } }
-        item { Card {
+        item(fullWidth = true) { Card {
             Text(stringResource(R.string.setup_grant_title), style = MaterialTheme.typography.titleMedium)
             Note(stringResource(R.string.setup_grant_body))
             Button(enabled = state == ProShell.Access.SHIZUKU && !busy, onClick = {
@@ -103,11 +103,11 @@ fun GrantSetupScreen() {
             if (attempted && !complete) Note(stringResource(R.string.setup_failed), Modifier.padding(top = 8.dp))
             if (complete) Note(stringResource(R.string.setup_wait), Modifier.padding(top = 8.dp))
         } }
-        item { Card {
+        item(fullWidth = true) { Card {
             Text(stringResource(R.string.setup_done_title), style = MaterialTheme.typography.titleMedium)
             Note(stringResource(if (complete) R.string.setup_done else R.string.setup_not_done))
         } }
-        item { Card {
+        item(fullWidth = true) { Card {
             Text(stringResource(R.string.pro_pc_title), style = MaterialTheme.typography.titleMedium)
             Note(stringResource(R.string.pro_pc_body))
             val command = ProShell.computerCommand(context)

@@ -52,14 +52,17 @@ data class AppRow(val usage: AppUsage, val mwh: Double, val usualMwh: Double?) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
+fun AppsScreen(onPro: () -> Unit = {}) {
     val access = rememberUsageAccess()
     var days by rememberSaveable { mutableStateOf(1) }
     var sort by rememberSaveable { mutableStateOf(AppSort.BATTERY) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    // Up here: turning the plan on moves its card to the top of the list, the dialog must stay open.
+    var planSetup by rememberSaveable { mutableStateOf(false) }
     val data = rememberLoaded(access, days) { loadApps(days, withStorage = true) }
     val updates = rememberAfterUpdates()
     val settings = rememberSettings()
+    if (planSetup) DataPlanDialog(settings) { planSetup = false }
 
     val rows = data?.let { d ->
         d.apps.map { AppRow(it, d.energy[it.pkg]?.first ?: 0.0, d.usualEnergy[it.pkg]) }
@@ -80,7 +83,7 @@ fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
     Screen(title = stringResource(R.string.tab_apps), subtitle = stringResource(R.string.apps_subtitle)) {
         // The app list is what this page is for: a plan someone set up stays on top, the offer to set one up
         // and cards with nothing to say yet go below the list.
-        if (settings.dataPlanEnabled) item { DataPlanCard(access, onSettings) }
+        if (settings.dataPlanEnabled) item { DataPlanCard(access) { planSetup = true } }
         if (!access) {
             item { UsageAccessCard() }
             return@Screen
@@ -100,7 +103,7 @@ fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
         items(rows.take(80), key = { it.usage.pkg }) { row -> AppRowView(row, sort) { selected = row.usage.pkg } }
         updates?.takeIf { it.changed.isEmpty() }?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }
         item { CostPerHourCard() }
-        if (!settings.dataPlanEnabled) item { DataPlanCard(access, onSettings) }
+        if (!settings.dataPlanEnabled) item { DataPlanCard(access) { planSetup = true } }
         item { Note(stringResource(R.string.method_apps), Modifier.padding(horizontal = 4.dp)) }
     }
 

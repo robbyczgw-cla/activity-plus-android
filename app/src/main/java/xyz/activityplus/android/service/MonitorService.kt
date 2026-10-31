@@ -211,8 +211,9 @@ class MonitorService : Service() {
         fun alert(key: String, title: Int) {
             if (app.prefs.lastAlert(key) < start) alerts.notify(key, now, 0, getString(title), getString(R.string.dp_alert_body, Format.bytes(used).toString(), Format.bytes(limit.toLong()).toString()))
         }
-        if (used >= limit * settings.dataPlanWarn / 100) alert("dataPlan.warning", R.string.dp_alert_warn)
+        // One message: past the limit, the warning before it has nothing to add.
         if (used >= limit) alert("dataPlan.limit", R.string.dp_alert_limit)
+        else if (used >= limit * settings.dataPlanWarn / 100) alert("dataPlan.warning", R.string.dp_alert_warn)
     }
 
     private fun label(pkg: String): String = labels.getOrPut(pkg) {

@@ -40,10 +40,13 @@ class DataPlanReader(private val context: Context) {
             }
         } finally { summary.close() }
         val pm = context.packageManager
-        val apps = byUid.map { (uid, value) ->
+        // Several system UIDs share one label; one row each would read as the same app listed twice.
+        val apps = byUid.entries.groupBy({ (uid, _) ->
             val packages = pm.getPackagesForUid(uid).orEmpty()
             val label = if (packages.size == 1) runCatching { pm.getApplicationLabel(pm.getApplicationInfo(packages[0], 0)).toString() }.getOrNull() else null
-            App(label ?: context.getString(xyz.activityplus.android.R.string.row_system), value.first, value.second)
+            label ?: context.getString(xyz.activityplus.android.R.string.row_system)
+        }, { it.value }).map { (label, values) ->
+            App(label, values.sumOf { it.first }, values.sumOf { it.second })
         }.filter { it.bytes > 0 }.sortedByDescending { it.bytes }.take(5)
         Reading(used, completed, apps)
         } catch (_: Exception) { null }
