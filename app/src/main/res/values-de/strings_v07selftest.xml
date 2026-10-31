@@ -1,0 +1,17 @@
+<resources>
+    <string name="selftest_title">Selbsttest</string>
+    <string name="selftest_intro">Starte den Test, um die Datenquellen auf diesem Handy zu prüfen.</string>
+    <string name="selftest_run">Starten</string>
+    <string name="selftest_running">Prüfung läuft…</string>
+    <string name="selftest_share">Rohdaten teilen</string>
+    <string name="selftest_preview">Vorschau vor dem Teilen</string>
+    <string name="selftest_names">App-Namen einschließen</string>
+    <string name="selftest_works">Funktioniert</string>
+    <string name="selftest_empty">Leer</string>
+    <string name="selftest_denied">Nicht erlaubt</string>
+    <string name="selftest_grant">Freigabe nötig</string>
+    <string name="selftest_absent">Auf diesem Handy nicht vorhanden</string>
+    <string name="selftest_implausible">Unplausibel</string>
+    <string name="selftest_unreadable">Konnte nicht gelesen werden</string>
+    <string name="selftest_error">Die Aktion konnte nicht abgeschlossen werden. Bitte versuche es erneut.</string>
+</resources>

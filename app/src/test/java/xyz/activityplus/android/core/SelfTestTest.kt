@@ -1,0 +1,24 @@
+package xyz.activityplus.android.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+
+class SelfTestTest {
+    @Test fun reportDecisions() {
+        assertEquals(SelfTest.State.IMPLAUSIBLE, SelfTest.reportState("data", true, 1, 285078419.0, 6000.0))
+        assertEquals(SelfTest.State.UNREADABLE, SelfTest.reportState("garbage", false, 0))
+        assertEquals(SelfTest.State.NOT_ALLOWED, SelfTest.reportState("Permission Denial", false, 0))
+        assertEquals(SelfTest.State.EMPTY, SelfTest.reportState("", false, 0))
+    }
+
+    @Test fun identifiersAreMaskedConsistently() {
+        val masked = SelfTest.mask("com.example.app com.example.app:service uid=42,com.example.other user@example.org 192.168.1.2 ::1 serial=abc123", false)
+        assertFalse(masked.contains("com.example"))
+        assertFalse(masked.contains("example.org"))
+        assertFalse(masked.contains("192.168.1.2"))
+        assertFalse(masked.contains("abc123"))
+        assertFalse(masked.contains("::1"))
+        assertEquals("app1 app1", SelfTest.mask("com.example.app com.example.app", false))
+    }
+}

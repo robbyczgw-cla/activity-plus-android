@@ -65,7 +65,7 @@ import xyz.activityplus.android.ui.theme.Metric
 import xyz.activityplus.android.ui.theme.forText
 
 @Composable
-fun ProScreen(onGrantSetup: () -> Unit) {
+fun ProScreen(onGrantSetup: () -> Unit, onSelfTest: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val owner = LocalLifecycleOwner.current
@@ -118,6 +118,7 @@ fun ProScreen(onGrantSetup: () -> Unit) {
 
     Screen(title = stringResource(R.string.pro_title), subtitle = stringResource(R.string.pro_subtitle)) {
         item { Card { Button(onClick = onGrantSetup) { Text(stringResource(R.string.setup_open)) }; Note(stringResource(R.string.setup_intro)) } }
+        item { OutlinedButton(onClick = onSelfTest) { Text(stringResource(R.string.selftest_title)) } }
         item { AccessCard(access, running, ::measure) { checks++ } }
         if (access.ready && missingGrants.isNotEmpty()) {
             item { ExtraGrantsCard(access) { checks++ } }
