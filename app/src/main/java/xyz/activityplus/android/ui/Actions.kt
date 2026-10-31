@@ -63,10 +63,6 @@ object Actions {
     /** Network & internet: Wi-Fi, mobile network, airplane mode. */
     fun networkSettings(context: Context) = launch(context, Intent(Settings.ACTION_WIRELESS_SETTINGS))
 
-    fun dataUsage(context: Context) {
-        if (!launch(context, Intent("android.settings.DATA_USAGE_SETTINGS"))) networkSettings(context)
-    }
-
     fun website(context: Context) = launch(context, Intent(Intent.ACTION_VIEW, Uri.parse("https://activityplus.xyz")))
 
     private fun launch(context: Context, intent: Intent): Boolean = try {

@@ -43,10 +43,6 @@ data class Settings(
     val backgroundMeasure: Boolean = true,
     /** Keys of the Battery screen cards the user hid (see Glance.CardId.key). */
     val hiddenCards: Set<String> = emptySet(),
-    val dataPlanEnabled: Boolean = false,
-    val dataPlanGb: Float = 1f,
-    val dataPlanDay: Int = 1,
-    val dataPlanWarn: Int = 80,
 )
 
 class Prefs(context: Context) {
@@ -79,10 +75,6 @@ class Prefs(context: Context) {
             chargeLive = sp.getBoolean("chargeLive", d.chargeLive),
             onboarded = sp.getBoolean("onboarded", d.onboarded),
             backgroundMeasure = sp.getBoolean("backgroundMeasure", d.backgroundMeasure),
-            dataPlanEnabled = sp.getBoolean("dataPlanEnabled", d.dataPlanEnabled),
-            dataPlanGb = sp.getFloat("dataPlanGb", d.dataPlanGb).coerceIn(0.01f, 10000f),
-            dataPlanDay = sp.getInt("dataPlanDay", d.dataPlanDay).coerceIn(1, 31),
-            dataPlanWarn = sp.getInt("dataPlanWarn", d.dataPlanWarn).coerceIn(1, 100),
             hiddenCards = sp.getStringSet("hiddenCards", null)?.toSet() ?: d.hiddenCards,
         )
     }
@@ -107,10 +99,6 @@ class Prefs(context: Context) {
             .putBoolean("chargeLive", s.chargeLive)
             .putBoolean("onboarded", s.onboarded)
             .putBoolean("backgroundMeasure", s.backgroundMeasure)
-            .putBoolean("dataPlanEnabled", s.dataPlanEnabled)
-            .putFloat("dataPlanGb", s.dataPlanGb)
-            .putInt("dataPlanDay", s.dataPlanDay)
-            .putInt("dataPlanWarn", s.dataPlanWarn)
             .putStringSet("hiddenCards", s.hiddenCards)
             .apply()
         _settings.value = s

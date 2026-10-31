@@ -15,8 +15,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import xyz.activityplus.android.ActivityPlusApp
-import xyz.activityplus.android.R
-import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.core.DrainTracker
 import xyz.activityplus.android.data.ChargingStore
 import xyz.activityplus.android.core.SessionTracker
@@ -155,7 +153,6 @@ class MonitorService : Service() {
                 chargeHealth.onSessionEnd(finished)
             }
         if (settings.alerts) alerts.check(s, fgLabel)
-        checkDataPlan(s.timeMillis)
         weekly.check(s.timeMillis)
         chargeLive.onSample(s, settings)
         chargeAlarm.check(s, settings) // follows settings.alerts itself, but keeps its session state either way
@@ -191,29 +188,6 @@ class MonitorService : Service() {
                 }
             }
         }
-    }
-
-    private fun checkDataPlan(now: Long) {
-        val settings = app.prefs.current
-        if (!settings.alerts || !settings.dataPlanEnabled) return
-        val since = app.prefs.lastAlert("dataPlan.check").takeIf { it > 0 }?.let { now - it }
-        if (since != null && since < 3_600_000L) return
-        if (!HeavyWork.mayRun(this, since, 3_600_000L)) return
-        app.prefs.setLastAlert("dataPlan.check", now)
-        if (!xyz.activityplus.android.core.ForegroundTracker.hasUsageAccess(this)) return
-        val reader = xyz.activityplus.android.core.DataPlanReader(this)
-        if (reader.noSim()) return
-        val date = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault())
-        val cycle = xyz.activityplus.android.core.DataPlan.cycle(date, settings.dataPlanDay)
-        val start = cycle.start.toInstant().toEpochMilli()
-        val used = reader.total(start, now) ?: return
-        val limit = settings.dataPlanGb.toDouble() * 1_000_000_000
-        fun alert(key: String, title: Int) {
-            if (app.prefs.lastAlert(key) < start) alerts.notify(key, now, 0, getString(title), getString(R.string.dp_alert_body, Format.bytes(used).toString(), Format.bytes(limit.toLong()).toString()))
-        }
-        // One message: past the limit, the warning before it has nothing to add.
-        if (used >= limit) alert("dataPlan.limit", R.string.dp_alert_limit)
-        else if (used >= limit * settings.dataPlanWarn / 100) alert("dataPlan.warning", R.string.dp_alert_warn)
     }
 
     private fun label(pkg: String): String = labels.getOrPut(pkg) {
