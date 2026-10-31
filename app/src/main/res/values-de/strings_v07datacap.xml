@@ -1,0 +1,26 @@
+<resources>
+    <string name="dp_title">Datentarif</string>
+    <string name="dp_enable">Meinen Datentarif verfolgen</string>
+    <string name="dp_limit">Monatliches Limit (GB)</string>
+    <string name="dp_day">Erster Tag des Abrechnungszeitraums (1–31)</string>
+    <string name="dp_warn">Warnen bei Prozent (1–100)</string>
+    <string name="dp_input_hint">Gib ein positives Limit, einen Tag von 1 bis 31 und einen Prozentwert von 1 bis 100 ein. In kurzen Monaten gilt der letzte Tag.</string>
+    <string name="dp_setup">Richte dein monatliches mobiles Datenlimit ein.</string>
+    <string name="dp_setup_button">Einrichten</string>
+    <string name="dp_failed">Mobile Daten konnten nicht gelesen werden.</string>
+    <string name="dp_no_sim">Dieses Gerät hat keine SIM.</string>
+    <string name="dp_no_access">Für mobile Daten ist Nutzungszugriff nötig.</string>
+    <string name="dp_grant">Nutzungszugriff öffnen</string>
+    <string name="dp_used">%1$s von %2$s verbraucht</string>
+    <string name="dp_reached">Limit in diesem Zeitraum erreicht.</string>
+    <string name="dp_too_early">Für eine Prognose sind mindestens zwei vollständige Tage nötig.</string>
+    <string name="dp_forecast">Bei diesem Verbrauch ist das Limit etwa am %1$s erreicht.</string>
+    <string name="dp_under">Bei diesem Verbrauch bleibst du in diesem Zeitraum unter dem Limit.</string>
+    <string name="dp_no_usage">Keine mobilen Daten in diesem Zeitraum.</string>
+    <string name="dp_app">%1$s · %2$s · %3$s im Hintergrund</string>
+    <string name="dp_note">Roaming ist enthalten und wird nicht getrennt angezeigt. Für die Rechnung zählt dein Anbieter; Android kann anders zählen.</string>
+    <string name="dp_android">Android-Datennutzung öffnen</string>
+    <string name="dp_alert_warn">Warnung zum mobilen Datenverbrauch</string>
+    <string name="dp_alert_limit">Mobiles Datenlimit erreicht</string>
+    <string name="dp_alert_body">%1$s von %2$s in diesem Zeitraum verbraucht.</string>
+</resources>
