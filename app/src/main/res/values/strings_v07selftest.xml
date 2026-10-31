@@ -1,0 +1,17 @@
+<resources>
+    <string name="selftest_title">Self-test</string>
+    <string name="selftest_intro">Run the test to check the data sources on this phone.</string>
+    <string name="selftest_run">Run</string>
+    <string name="selftest_running">Checking…</string>
+    <string name="selftest_share">Share raw data</string>
+    <string name="selftest_preview">Preview before sharing</string>
+    <string name="selftest_names">Include app names</string>
+    <string name="selftest_works">Works</string>
+    <string name="selftest_empty">Empty</string>
+    <string name="selftest_denied">Not allowed</string>
+    <string name="selftest_grant">Needs the grant</string>
+    <string name="selftest_absent">Not on this phone</string>
+    <string name="selftest_implausible">Implausible</string>
+    <string name="selftest_unreadable">Could not be read</string>
+    <string name="selftest_error">Could not complete the action. Please try again.</string>
+</resources>

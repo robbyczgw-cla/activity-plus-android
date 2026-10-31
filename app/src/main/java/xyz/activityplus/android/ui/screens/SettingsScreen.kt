@@ -60,7 +60,7 @@ import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.theme.forText
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onSelfTest: () -> Unit = {}) {
     val context = LocalContext.current
     val settings = rememberSettings()
     val (s, _) = rememberLive()
@@ -87,6 +87,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit) {
                 }
             }
         }
+        item { androidx.compose.material3.OutlinedButton(onClick = onSelfTest) { Text(stringResource(R.string.selftest_title)) } }
         item { SelfCostCard() }
         item {
             Card {
