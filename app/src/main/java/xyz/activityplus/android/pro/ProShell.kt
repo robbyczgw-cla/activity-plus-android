@@ -48,6 +48,9 @@ object ProShell {
     val EXTRA_GRANTS = listOf("android.permission.BATTERY_STATS", FINE_POWER_MONITORS)
     private const val FINE_POWER_MONITORS = "android.permission.ACCESS_FINE_POWER_MONITORS"
 
+    /** Only permissions defined by this phone can be granted. */
+    fun availableGrants(context: Context): List<String> = (COMPUTER_GRANTS + EXTRA_GRANTS).filter { isDefined(context, it) }
+
     /** The [EXTRA_GRANTS] this phone knows. */
     fun extraGrants(context: Context): List<String> = EXTRA_GRANTS.filter { isDefined(context, it) }
 
@@ -58,7 +61,7 @@ object ProShell {
         runCatching { context.packageManager.getPermissionInfo(permission, 0) }.isSuccess
 
     fun computerCommand(context: Context) = (COMPUTER_GRANTS + extraGrants(context))
-        .joinToString(" && ") { "pm grant ${context.packageName} $it" }.let { "adb shell \"$it\"" }
+        .joinToString(" && ") { "pm grant ${BuildConfig.APPLICATION_ID} $it" }.let { "adb shell \"$it\"" }
 
     /** Per-app counters and battery data (SystemHealthManager, BatteryManager); see [EXTRA_GRANTS]. */
     fun hasBatteryStats(context: Context): Boolean =
@@ -82,6 +85,24 @@ object ProShell {
         }
         return missingExtraGrants(context).isEmpty()
     }
+
+    /** Results always come from Android's permission check, including after a command fails. */
+    suspend fun grantPermanently(context: Context): Map<String, Boolean> {
+        val permissions = availableGrants(context)
+        if (shizukuState(context) == Access.SHIZUKU) {
+            for (permission in permissions) {
+                if (context.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                    try { runShizuku(context, ShellService.grantCommand(permission)) }
+                    catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (_: Exception) { /* Re-check below, then offer a retry. */ }
+                }
+            }
+        }
+        return grantResults(permissions) { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+    }
+
+    internal fun grantResults(permissions: List<String>, isGranted: (String) -> Boolean): Map<String, Boolean> =
+        permissions.associateWith(isGranted)
 
     /** State of the Shizuku route alone, whatever the computer grant says. */
     fun shizukuState(context: Context): Access {

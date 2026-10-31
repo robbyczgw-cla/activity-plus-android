@@ -1,0 +1,30 @@
+<resources>
+    <string name="setup_open">Set up permanent pro access</string>
+    <string name="setup_intro">Unlock pro reports without a computer, using Shizuku once.</string>
+    <string name="setup_install_title">1. Install Shizuku</string>
+    <string name="setup_not_installed">Shizuku is not installed yet.</string>
+    <string name="setup_installed">Shizuku is installed.</string>
+    <string name="setup_start_title">2. Start Shizuku</string>
+    <string name="setup_start_body">In Android settings, open About phone and tap the build number seven times to enable developer options. Turn on Wireless debugging (Android 11 or newer). Open Shizuku and follow its pairing and start instructions, then return here. On older Android versions, use the computer route below.</string>
+    <string name="setup_install_first">Install Shizuku first.</string>
+    <string name="setup_not_running">Shizuku is not running. Open it and start it using wireless debugging.</string>
+    <string name="setup_old">This Shizuku version is too old. Update it, start it, and return here.</string>
+    <string name="setup_running">Shizuku is running.</string>
+    <string name="setup_developer_button">Open developer options</string>
+    <string name="setup_allow_title">3. Allow Activity+ in Shizuku</string>
+    <string name="setup_allowed">Activity+ is allowed.</string>
+    <string name="setup_allow_body">Allow Activity+ in the Shizuku dialog.</string>
+    <string name="setup_denied">Permission was denied. Open Shizuku, allow Activity+ in its authorized apps, then return here.</string>
+    <string name="setup_start_first">Start a current version of Shizuku first.</string>
+    <string name="setup_grant_title">4. Grant permanently</string>
+    <string name="setup_grant_body">Grant the permissions this phone supports. Each result is checked with Android.</string>
+    <string name="setup_grant_button">Grant permanently</string>
+    <string name="setup_allow_first">Start Shizuku and allow Activity+ before granting.</string>
+    <string name="setup_granted">%1$s: granted</string>
+    <string name="setup_missing">%1$s: not granted</string>
+    <string name="setup_failed">A grant did not take effect. Check Shizuku is running and Activity+ is allowed, then retry. Some phones require another developer option during setup: Xiaomi: USB debugging (Security settings); OnePlus/Oppo: Disable permission monitoring (on newer phones, Disable system optimization). You can also use the computer route below.</string>
+    <string name="setup_wait">Wait about 10 seconds before restarting so Android can save the grants.</string>
+    <string name="setup_done_title">5. Done</string>
+    <string name="setup_done">Permanent access is ready: background battery per app, wakeups, battery data and supported power readings, plus system reports. You can now switch off Shizuku and developer options; banking apps then work as usual. Repeat after reinstalling Activity+. Memory and CPU per app still need Shizuku running when measured.</string>
+    <string name="setup_not_done">Finish the grants above to unlock permanent access.</string>
+</resources>
