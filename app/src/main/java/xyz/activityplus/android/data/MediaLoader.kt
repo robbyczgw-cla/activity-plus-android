@@ -4,6 +4,7 @@ import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
 import android.provider.MediaStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import xyz.activityplus.android.core.MediaCheck
@@ -12,8 +13,7 @@ import xyz.activityplus.android.core.MediaCheck.Item
 import xyz.activityplus.android.core.MediaCheck.Kind
 
 /**
- * Reads the media list from MediaStore (never by walking paths) and, on request, the first and last
- * 64 KB of duplicate candidates. Everything stays on the phone.
+ * Reads the media list from MediaStore and, on request, hashes duplicate candidates in full. Everything stays on the phone.
  */
 object MediaLoader {
     private val columns = arrayOf(
@@ -84,14 +84,17 @@ object MediaLoader {
 
     /**
      * Hashes the candidates one by one on the calling (background) thread. Cancelling the coroutine
-     * stops between files. Files that cannot be read are skipped.
+     * also stops while reading a file. Files that cannot be read are skipped.
      */
     suspend fun hash(context: Context, candidates: List<Item>, onProgress: (done: Int) -> Unit): List<Hashed> {
         val out = ArrayList<Hashed>()
         candidates.forEachIndexed { i, item ->
             currentCoroutineContext().ensureActive()
+            val jobContext = currentCoroutineContext()
             val hash = try {
-                context.contentResolver.openInputStream(uri(item))?.use { MediaCheck.partialHash(it, item.size) }
+                context.contentResolver.openInputStream(uri(item))?.use { MediaCheck.fullHash(it, item.size) { jobContext.ensureActive() } }
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
                 null
             }

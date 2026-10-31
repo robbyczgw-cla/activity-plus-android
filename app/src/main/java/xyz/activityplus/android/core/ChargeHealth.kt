@@ -26,6 +26,7 @@ object ChargeHealth {
      */
     fun estimate(session: BatterySession, avgVoltageV: Double?, designMah: Double?): CapacityEstimate? {
         if (!session.charging) return null
+        if (session.measuredSeconds == null || session.seconds <= 0 || session.measuredSeconds + 0.001 < session.seconds) return null
         if (session.levelChange < MIN_LEVEL_CHANGE - 1e-9) return null
         if (session.energyMwh <= 0 || avgVoltageV == null || avgVoltageV <= 0) return null
         val mah = session.energyMwh / avgVoltageV / session.levelChange

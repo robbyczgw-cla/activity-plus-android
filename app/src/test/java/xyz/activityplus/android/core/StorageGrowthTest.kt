@@ -43,7 +43,12 @@ class StorageGrowthTest {
     private fun snap(dayIndex: Int, vararg apps: Pair<String, AppStorageSize>) =
         AppStorageSnapshot(start.plusDays(dayIndex.toLong()), dayIndex * DAY_MS + 4 * 3_600_000L, apps.toMap())
 
-    private fun size(app: Long, data: Long, cache: Long = 0) = AppStorageSize(app, data, cache)
+    private fun size(app: Long, data: Long, cache: Long = 0) = AppStorageSize(app, data + cache, cache)
+
+    @Test fun dataIncludesCacheAndNeverSubtractsBelowZero() {
+        assertEquals(250L, AppStorageSize(100, 200, 50).sizeBytes)
+        assertEquals(100L, AppStorageSize(100, 20, 50).sizeBytes)
+    }
 
     @Test fun growthIsAppPlusDataWithCacheSeparate() {
         val list = listOf(

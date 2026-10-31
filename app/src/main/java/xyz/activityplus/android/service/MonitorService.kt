@@ -179,8 +179,8 @@ class MonitorService : Service() {
             runCatching {
                 app.history.insert(s, avg)
                 sessions.current?.let { app.history.saveSession(it) }
-                val measured = drain.drain()
-                if (measured.isNotEmpty()) app.history.addEnergy(ActivityPlusApp.dayKey(s.timeMillis), measured)
+                val measured = drain.drainByDay()
+                for ((day, values) in measured) app.history.addEnergy(day, values)
                 if (s.timeMillis - lastPrune > 3_600_000) {
                     app.history.prune(s.timeMillis)
                     lastPrune = s.timeMillis
@@ -204,11 +204,10 @@ class MonitorService : Service() {
         app.monitor.unregister(CLIENT)
         chargeLive.cancel()
         // Keep what was measured since the last full minute.
-        val measured = drain.drain()
-        val day = ActivityPlusApp.dayKey(System.currentTimeMillis())
+        val measured = drain.drainByDay()
         // This final write must survive cancellation of the service scope.
         if (measured.isNotEmpty()) CoroutineScope(Dispatchers.IO).launch {
-            runCatching { app.history.addEnergy(day, measured) }
+            runCatching { for ((day, values) in measured) app.history.addEnergy(day, values) }
         }
         scope.cancel()
         super.onDestroy()

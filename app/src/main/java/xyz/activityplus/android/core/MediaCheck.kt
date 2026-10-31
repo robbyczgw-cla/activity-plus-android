@@ -148,7 +148,7 @@ object MediaCheck {
         return Candidates(picked, truncated)
     }
 
-    /** A candidate with the hash of its first and last 64 KB plus its size. */
+    /** A candidate with the hash of its full contents. */
     data class Hashed(val item: Item, val hash: String)
 
     data class DuplicateGroup(val items: List<Item>, val keep: Item) {
@@ -157,7 +157,7 @@ object MediaCheck {
         val others: List<Item> get() = items.filter { it.key != keep.key }
     }
 
-    /** Same size, mime type and partial hash: groups of two or more, the ones that free the most first. */
+    /** Same size, mime type and full hash: groups of two or more, the ones that free the most first. */
     fun duplicateGroups(hashed: List<Hashed>): List<DuplicateGroup> =
         hashed.groupBy { Triple(it.item.size, it.item.mime, it.hash) }
             .values.filter { it.size >= 2 }
@@ -173,6 +173,23 @@ object MediaCheck {
         { if (it.bornMillis > 0) it.bornMillis else Long.MAX_VALUE },
         { it.id },
     )
+
+    /** Hash every byte; reject a file whose length changed while reading. */
+    fun fullHash(input: InputStream, size: Long, checkCancelled: () -> Unit = {}): String? {
+        val md = MessageDigest.getInstance("SHA-256")
+        val buffer = ByteArray(HASH_CHUNK)
+        var total = 0L
+        while (true) {
+            checkCancelled()
+            val n = input.read(buffer)
+            if (n < 0) break
+            if (n == 0) continue
+            total += n
+            if (total > size) return null
+            md.update(buffer, 0, n)
+        }
+        return if (total == size) md.digest().joinToString("") { "%02x".format(it) } else null
+    }
 
     // Partial hash
 

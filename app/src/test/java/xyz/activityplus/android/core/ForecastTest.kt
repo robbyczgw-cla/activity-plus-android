@@ -42,6 +42,13 @@ class ForecastTest {
             day(date, if (date.dayOfWeek.value >= 6) weekend else weekday)
         }
 
+    @Test fun levelBounceDoesNotCreateDrain() {
+        val levels = listOf(.50, .49, .50, .49, .50)
+        val rows = levels.mapIndexed { i, level -> Sample(millis(monday, 0) + i * minute, level) }
+        val profile = Forecast.profile(rows, emptyList(), zone)
+        assertEquals(0.0, profile.mean!!, 1e-9)
+    }
+
     @Test fun theProfileLearnsTheRateOfEachHour() {
         val p = Forecast.profile(twoWeeks(weekend = weekdayRate), emptyList(), zone)
         assertTrue(p.ready)

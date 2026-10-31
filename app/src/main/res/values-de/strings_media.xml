@@ -38,7 +38,7 @@
     <string name="media_old_note">Dateien ab 50 MB, die seit einem Jahr nicht geändert wurden.</string>
 
     <string name="media_dup_title">Duplikate</string>
-    <string name="media_dup_intro">Dateien gleichen Typs und gleicher Größe werden verglichen, indem Anfang und Ende jeder Datei gelesen werden. Ein Treffer ist sehr wahrscheinlich, aber nicht sicher dieselbe Datei. Das kann etwas dauern.</string>
+    <string name="media_dup_intro">Dateien gleichen Typs und gleicher Größe werden anhand ihres vollständigen Inhalts verglichen. Das kann eine Weile dauern.</string>
     <string name="media_dup_start">Nach Duplikaten suchen</string>
     <string name="media_dup_again">Erneut prüfen</string>
     <string name="media_dup_cancel">Abbrechen</string>

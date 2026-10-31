@@ -7,9 +7,8 @@ import xyz.activityplus.android.core.AppUsageReader
 import xyz.activityplus.android.data.HistoryStore
 import xyz.activityplus.android.data.Monitor
 import xyz.activityplus.android.data.Prefs
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.time.Instant
+import java.time.ZoneId
 
 /** Holds the few app-wide objects: live monitor, history, settings, per-app reader. */
 class ActivityPlusApp : Application() {
@@ -49,9 +48,7 @@ class ActivityPlusApp : Application() {
         lateinit var instance: ActivityPlusApp
             private set
 
-        private val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-
-        fun dayKey(millis: Long): String = synchronized(dayFormat) { dayFormat.format(Date(millis)) }
+        fun dayKey(millis: Long): String = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate().toString()
 
         fun startOfDay(millis: Long): Long {
             val c = java.util.Calendar.getInstance()

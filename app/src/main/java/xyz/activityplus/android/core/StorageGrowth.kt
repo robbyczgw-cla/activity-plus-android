@@ -12,7 +12,7 @@ data class DeviceStorageDay(val day: LocalDate, val timeMillis: Long, val totalB
 /** One app's size as Android's StorageStats reports it. */
 data class AppStorageSize(val appBytes: Long, val dataBytes: Long, val cacheBytes: Long) {
     /** App and data only: the cache comes and goes and is reported on its own. */
-    val sizeBytes get() = appBytes + dataBytes
+    val sizeBytes get() = appBytes + (dataBytes - cacheBytes).coerceAtLeast(0)
 }
 
 /** All apps on one day; only on days with usage access. */

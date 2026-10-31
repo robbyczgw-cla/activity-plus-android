@@ -101,7 +101,8 @@ class AppUsageReader(private val context: Context) {
     /** Foreground time and launches from RESUMED/PAUSED pairs; more exact than the aggregated stats. */
     private fun screenTime(from: Long, to: Long): Map<String, Pair<Long, Int>> {
         val out = HashMap<String, Pair<Long, Int>>()
-        val events = usage.queryEvents(from, to) ?: return out
+        // One day of lookback reconstructs a session already open at the range boundary.
+        val events = usage.queryEvents((from - 86_400_000L).coerceAtLeast(0), to) ?: return out
         val e = UsageEvents.Event()
         var openPkg: String? = null
         var openClass: String? = null
@@ -110,7 +111,7 @@ class AppUsageReader(private val context: Context) {
         fun close(at: Long) {
             val pkg = openPkg ?: return
             val (ms, n) = out[pkg] ?: (0L to 0)
-            out[pkg] = (ms + (at - openSince).coerceAtLeast(0)) to n
+            out[pkg] = (ms + (at - maxOf(openSince, from)).coerceAtLeast(0)) to n
             lastClose[pkg] = at
             openPkg = null
         }
@@ -121,7 +122,7 @@ class AppUsageReader(private val context: Context) {
                     if (openPkg != e.packageName) {
                         close(e.timeStamp)
                         // A launch is a resume after a gap, not an activity change inside the app.
-                        if (e.timeStamp - (lastClose[e.packageName] ?: 0L) > 2_000) {
+                        if (e.timeStamp >= from && e.timeStamp - (lastClose[e.packageName] ?: 0L) > 2_000) {
                             val (ms, n) = out[e.packageName] ?: (0L to 0)
                             out[e.packageName] = ms to n + 1
                         }

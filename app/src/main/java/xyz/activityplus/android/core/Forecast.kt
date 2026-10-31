@@ -76,7 +76,7 @@ object Forecast {
     private class Bucket {
         var points = 0.0
         var seconds = 0.0
-        fun rate(): Double? = if (seconds >= MIN_BUCKET_SECONDS) points / (seconds / 3600) else null
+        fun rate(): Double? = if (seconds >= MIN_BUCKET_SECONDS) points.coerceAtLeast(0.0) / (seconds / 3600) else null
     }
 
     /**
@@ -99,7 +99,7 @@ object Forecast {
             if (plugged.any { a.ts <= it.last && b.ts >= it.first }) continue
             val drop = (a.level - b.level) * 100
             if (drop < -MAX_RISE) continue
-            val pointsPerMs = drop.coerceAtLeast(0.0) / dt
+            val pointsPerMs = drop / dt
             var from = a.ts
             while (from < b.ts) {
                 val start = Instant.ofEpochMilli(from).atZone(zone)
@@ -118,7 +118,7 @@ object Forecast {
         }
         return Profile(
             weekday.map { it.rate() }, weekend.map { it.rate() }, everything.map { it.rate() },
-            if (seconds > 0) points / (seconds / 3600) else null, seconds,
+            if (seconds > 0) points.coerceAtLeast(0.0) / (seconds / 3600) else null, seconds,
         )
     }
 

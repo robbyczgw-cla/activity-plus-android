@@ -163,8 +163,8 @@ object AlarmParser {
         var i = start + 1
         while (i < lines.size) {
             val line = lines[i]
-            // The block ends at the first blank line.
-            if (line.isBlank()) break
+            // Blank lines may separate packages; a new section ends the block.
+            if (line.isNotBlank() && indentOf(line) <= indentOf(lines[start]) && statsPackage.find(line) == null) break
             val p = statsPackage.find(line)
             val t = statsTag.find(line)
             when {

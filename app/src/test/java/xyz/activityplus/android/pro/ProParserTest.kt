@@ -47,6 +47,11 @@ class ProParserTest {
         assertEquals(listOf("com.example.maps"), r.packages[10201])
     }
 
+    @Test fun commasInWakelockNameDoNotHidePartialTime() {
+        val report = ProParser.batteryCheckin("9,10201,l,wl,tag,99,p,tail,0,f,0,0,0,0,1234,p,1,0,0,0,0,bp,0,0,0,0,0,w,0,0,0,0")
+        assertEquals(1234L, report.byUid.getValue(10201).wakelockMs)
+    }
+
     @Test fun meminfoPssByProcess() {
         val pss = ProParser.meminfoPss(fixture("meminfo.txt"))
         assertTrue(pss.size > 20)

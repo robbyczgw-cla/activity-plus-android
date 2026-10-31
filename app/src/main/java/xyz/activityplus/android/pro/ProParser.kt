@@ -74,7 +74,7 @@ object ProParser {
                     cpu[uid] = (cpu[uid] ?: 0) + (f[4].toLongOrNull() ?: 0) + (f[5].toLongOrNull() ?: 0)
                 // 9,<uid>,l,wl,<name>,<full ms>,f,...,<partial ms>,p,...  The partial time keeps the CPU awake.
                 f[3] == "wl" -> {
-                    val p = f.indexOf("p")
+                    val p = f.lastIndexOf("p")
                     if (p > 5) wake[uid] = (wake[uid] ?: 0) + (f[p - 1].toLongOrNull() ?: 0)
                 }
                 // 9,0,l,pws,<capacity>,<computed>,<drained low>,<drained high>: the report's own check on its unit.
