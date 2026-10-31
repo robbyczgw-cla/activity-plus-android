@@ -6,7 +6,9 @@ object ExitLog {
     enum class Category { PROBLEM, NORMAL, SYSTEM }
 
     fun classify(e: Exit): Category = when (e.reason) {
-        3, 4, 5, 6, 7, 9 -> Category.PROBLEM
+        4, 5, 6, 7, 9 -> Category.PROBLEM
+        // Reclaiming memory from apps in the background is Android's normal work, not a fault of the app.
+        3 -> system(e)
         1, 8, 10, 11, 12, 15, 16 -> Category.NORMAL
         13 -> if (e.description.contains("[ISOLATED NOT NEEDED]", true) ||
             e.description.contains("[TOO MANY EMPTY PROCS]", true)) Category.NORMAL else system(e)

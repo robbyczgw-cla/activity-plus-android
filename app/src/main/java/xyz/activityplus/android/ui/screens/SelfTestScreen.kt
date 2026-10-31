@@ -50,8 +50,8 @@ private suspend fun collectSelfTest(c: Context): Checks {
     val raw = StringBuilder()
     val packages = runCatching { c.packageManager.getInstalledApplications(0).map { it.packageName }.toMutableSet() }.getOrDefault(mutableSetOf())
     fun add(name: String, block: () -> Pair<SelfTest.State, String>) {
-        val result = try { block() } catch (_: SecurityException) { SelfTest.State.NOT_ALLOWED to "" }
-        catch (_: Exception) { SelfTest.State.UNREADABLE to "" }
+        val result = try { block() } catch (e: SecurityException) { SelfTest.State.NOT_ALLOWED to reason(e) }
+        catch (e: Exception) { SelfTest.State.UNREADABLE to reason(e) }
         rows += Check(name, result.first, result.second)
     }
     val works = SelfTest.State.WORKS
@@ -117,7 +117,7 @@ private suspend fun collectSelfTest(c: Context): Checks {
                 am.getHistoricalProcessExitReasons(pkg, 0, 16).map { ExitLog.Exit(pkg, it.timestamp, it.pid, it.reason, it.importance, it.description.orEmpty()) }
             }
             val problems = exits.count { ExitLog.classify(it) == ExitLog.Category.PROBLEM }
-            (if (exits.isEmpty()) empty else works) to "${exits.size} records in ${apps.size} apps, $problems problems"
+            (if (exits.isEmpty()) empty else works) to "${exits.size} records in ${apps.size} apps, $problems problems, by reason ${exits.groupingBy { it.reason }.eachCount().toSortedMap()}"
         }
     }
     val commands = listOf(c.getString(R.string.st_report) to ShellService.BATTERY, c.getString(R.string.st_appops) to ShellService.APP_OPS, c.getString(R.string.st_alarms) to ShellService.ALARMS, c.getString(R.string.st_jobs) to ShellService.JOBS, c.getString(R.string.st_thermal) to ShellService.THERMAL, c.getString(R.string.st_idle) to ShellService.DEVICE_IDLE)
@@ -138,7 +138,7 @@ private suspend fun collectSelfTest(c: Context): Checks {
                     detail = "${report.byUid.size} apps, max=${report.biggest}, detected=${report.detectedUnit ?: "?"}, confirmed=${confirmed ?: "?"}, units/mAh"
                     (report.byUid.isNotEmpty() || report.system.isNotEmpty()) to (report.byUid.size + report.system.size)
                 }
-                ShellService.ALARMS -> { val n = AlarmParser.parse(text).alarms.size; detail = "$n alarms"; AlarmParser.recognised(text) to n }
+                ShellService.ALARMS -> { val n = AlarmParser.parse(text).alarms.size; detail = "$n alarms, ${text.length} chars"; AlarmParser.recognised(text) to n }
                 ShellService.JOBS -> { val n = JobParser.parse(text, ZoneId.systemDefault()).jobs.size; detail = "$n jobs"; JobParser.recognised(text) to n }
                 ShellService.APP_OPS -> { val n = AppOpsParser.parse(text, now).packages.size; detail = "$n apps"; (n > 0) to n }
                 ShellService.THERMAL -> { val p = ThermalParser.parse(text); val n = p.sensors.size + p.cooling.size + if (p.status != null) 1 else 0; detail = "${p.sensors.size} sensors, status=${p.status ?: "?"}"; (n > 0) to n }
@@ -146,11 +146,14 @@ private suspend fun collectSelfTest(c: Context): Checks {
                 else -> { val exempt = DeviceIdleParser.parse(text); detail = exempt?.let { "${it.size} user apps exempt" } ?: "format not recognised"; (exempt != null) to (exempt?.size ?: 0) + 1 }
             }
             rows += Check(name, SelfTest.reportState(text, recognised, count, biggest, capacity), detail)
-        } catch (_: SecurityException) { rows += Check(name, SelfTest.State.NOT_ALLOWED) }
-        catch (_: Exception) { rows += Check(name, SelfTest.State.UNREADABLE) }
+        } catch (e: SecurityException) { rows += Check(name, SelfTest.State.NOT_ALLOWED, reason(e)) }
+        catch (e: Exception) { rows += Check(name, SelfTest.State.UNREADABLE, reason(e)) }
     }
     return Checks(rows, raw.toString(), packages)
 }
+
+/** The error itself, for the shared report: "could not be read" alone does not tell why. */
+private fun reason(e: Exception) = "${e.javaClass.simpleName}: ${e.message.orEmpty().take(120)}"
 
 @Composable
 fun SelfTestScreen() {
