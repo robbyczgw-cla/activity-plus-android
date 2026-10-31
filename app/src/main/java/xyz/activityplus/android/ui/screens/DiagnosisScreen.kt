@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.Tab
+import xyz.activityplus.android.core.ActionEffect
 import xyz.activityplus.android.core.Diagnosis
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.FindingText
@@ -118,8 +119,8 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
                                     Text(t.action)
                                 }
                             }
-                            if (f.pkg != null && t.action != null && (f.fix == Diagnosis.Fix.APP_INFO || f.fix == Diagnosis.Fix.BATTERY_USAGE)) {
-                                TrackActionButton(f.pkg, f.kind.name)
+                            if (t.action != null && offersTracking(f, hasProMeasurements(context))) {
+                                TrackActionButton(f.pkg!!, f.kind.name)
                             }
                             // The sensor log shows when and how often, which the app info page cannot.
                             if (f.kind == Diagnosis.Kind.BACKGROUND_LOCATION) {
@@ -130,7 +131,11 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
                 }
             }
         }
-        item { Note(stringResource(R.string.effect_diagnosis)) }
+        // Only when a finding really has the button this line talks about.
+        if (result.orEmpty().any { offersTracking(it, hasProMeasurements(context)) }) item { Note(stringResource(R.string.effect_diagnosis)) }
         item { Note(stringResource(R.string.diag_note), Modifier.padding(horizontal = 4.dp)) }
     }
 }
+
+private fun offersTracking(f: Diagnosis.Finding, pro: Boolean): Boolean =
+    f.pkg != null && (f.fix == Diagnosis.Fix.APP_INFO || f.fix == Diagnosis.Fix.BATTERY_USAGE) && ActionEffect.metrics(f.kind.name, pro).isNotEmpty()

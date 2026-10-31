@@ -2,6 +2,7 @@
     <string name="effect_title">Hat es geholfen?</string>
     <string name="effect_did_it">Das habe ich gemacht</string>
     <string name="effect_diagnosis">Wenn du eine App-Einstellung geändert hast, tippe auf „Das habe ich gemacht“. Auf der Akku-Seite siehst du den Vergleich davor und danach.</string>
+    <string name="effect_tracking">Gemerkt. Der Vergleich erscheint nach drei Tagen auf der Akku-Seite.</string>
     <string name="effect_explain">Deine erfassten Maßnahmen und ihre Vorher-nachher-Vergleiche.</string>
     <string name="effect_cause">Der Vergleich beweist keine Ursache; vielleicht hast du dein Handy auch anders genutzt.</string>
     <string name="effect_phone">Handy</string>

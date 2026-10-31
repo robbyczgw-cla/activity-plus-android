@@ -25,20 +25,22 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import java.io.File
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import xyz.activityplus.android.BuildConfig
 import xyz.activityplus.android.R
+import xyz.activityplus.android.core.ExitLog
 import xyz.activityplus.android.core.ForegroundTracker
 import xyz.activityplus.android.core.SelfTest
 import xyz.activityplus.android.data.BatteryPassportReader
 import xyz.activityplus.android.data.PowerMonitors
 import xyz.activityplus.android.pro.*
+import xyz.activityplus.android.pro.DeviceIdleParser
 import xyz.activityplus.android.pro.ProShell.ready
 import xyz.activityplus.android.ui.components.Card
-import java.io.File
-import java.time.ZoneId
 
 private data class Check(val name: String, val state: SelfTest.State, val detail: String = "")
 private data class Checks(val rows: List<Check>, val raw: String, val packages: Set<String>)
@@ -57,19 +59,19 @@ private suspend fun collectSelfTest(c: Context): Checks {
     val grant = SelfTest.State.NEEDS_GRANT
     val absent = SelfTest.State.NOT_ON_PHONE
     val now = System.currentTimeMillis()
-    add("Usage access") {
+    add(c.getString(R.string.st_usage)) {
         if (!ForegroundTracker.hasUsageAccess(c)) grant to "" else {
             val list = c.getSystemService(UsageStatsManager::class.java).queryUsageStats(UsageStatsManager.INTERVAL_DAILY, now - 86_400_000L, now)
             (if (list.isEmpty()) empty else works) to "${list.size} apps"
         }
     }
-    add("Network stats") {
+    add(c.getString(R.string.st_network)) {
         if (!ForegroundTracker.hasUsageAccess(c)) grant to "" else {
             val stats = c.getSystemService(NetworkStatsManager::class.java).querySummaryForDevice(ConnectivityManager.TYPE_WIFI, null, now - 86_400_000L, now)
             works to "${stats.rxBytes + stats.txBytes} bytes"
         }
     }
-    add("Battery properties") {
+    add(c.getString(R.string.st_battery_props)) {
         val b = c.getSystemService(BatteryManager::class.java)
         val current = b.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
         val counter = b.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
@@ -79,7 +81,7 @@ private suspend fun collectSelfTest(c: Context): Checks {
         (if (valid) works else absent) to "current=$current (${unit("current_micro", "µA", "mA")}), counter=$counter (${unit("counter_micro", "µAh", "mAh")})"
     }
     var capacity: Double? = null
-    add("Rated capacity") {
+    add(c.getString(R.string.st_capacity)) {
         capacity = runCatching {
             val cls = Class.forName("com.android.internal.os.PowerProfile")
             val profile = cls.getConstructor(Context::class.java).newInstance(c)
@@ -87,16 +89,16 @@ private suspend fun collectSelfTest(c: Context): Checks {
         }.getOrNull()
         (if (capacity == null) absent else works) to "${capacity ?: "?"} mAh"
     }
-    add("Battery passport") {
+    add(c.getString(R.string.st_passport)) {
         val p = BatteryPassportReader.read(c)
         val values = listOf(p.manufactureDate, p.firstUseDate, p.chargingPolicy, p.stateOfHealth, p.partStatus).filterNotNull().filter { it != Long.MIN_VALUE && it != Int.MIN_VALUE.toLong() }
         (if (values.isNotEmpty() || p.cycles != null || p.capacityLevel != null) works else if (!p.statsGranted) grant else absent) to "${values.size} properties, cycles=${p.cycles ?: "?"}"
     }
-    add("Health: own UID") {
+    add(c.getString(R.string.st_health_own)) {
         val stats = c.getSystemService(SystemHealthManager::class.java).takeMyUidSnapshot()
         works to "${stats.dataType}"
     }
-    add("Health: app UIDs") {
+    add(c.getString(R.string.st_health_apps)) {
         if (!ProShell.hasBatteryStats(c)) grant to "" else {
             val reading = HealthReader.read(c)
             val count = reading?.snapshot?.byUid?.size ?: 0
@@ -104,17 +106,21 @@ private suspend fun collectSelfTest(c: Context): Checks {
         }
     }
     val monitors = runCatching { PowerMonitors.read(c) }.getOrNull()
-    rows += Check("Power monitors", if (!PowerMonitors.possible()) absent else if (monitors == null) absent else works, "${monitors?.size ?: 0} monitors")
-    add("Exit reasons: another app") {
+    rows += Check(c.getString(R.string.st_monitors), if (!PowerMonitors.possible()) absent else if (monitors == null) absent else works, "${monitors?.size ?: 0} monitors")
+    add(c.getString(R.string.st_exits)) {
         if (Build.VERSION.SDK_INT < 30) absent to "" else if (c.checkSelfPermission("android.permission.DUMP") != android.content.pm.PackageManager.PERMISSION_GRANTED) grant to "" else {
-            val pkg = c.packageManager.getInstalledApplications(0).firstOrNull { it.packageName != c.packageName }?.packageName
-            if (pkg == null) empty to "" else {
-                val exits = c.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(pkg, 0, 10)
-                (if (exits.isEmpty()) empty else works) to "${exits.size} records"
+            // All launcher apps, like the sampler: any single app may simply never have exited.
+            val am = c.getSystemService(ActivityManager::class.java)
+            val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val apps = c.packageManager.queryIntentActivities(launcher, 0).map { it.activityInfo.packageName }.distinct()
+            val exits = apps.flatMap { pkg ->
+                am.getHistoricalProcessExitReasons(pkg, 0, 16).map { ExitLog.Exit(pkg, it.timestamp, it.pid, it.reason, it.importance, it.description.orEmpty()) }
             }
+            val problems = exits.count { ExitLog.classify(it) == ExitLog.Category.PROBLEM }
+            (if (exits.isEmpty()) empty else works) to "${exits.size} records in ${apps.size} apps, $problems problems"
         }
     }
-    val commands = listOf("Battery report" to ShellService.BATTERY, "App ops" to ShellService.APP_OPS, "Alarms" to ShellService.ALARMS, "Jobs" to ShellService.JOBS, "Thermal" to ShellService.THERMAL, "Device idle" to ShellService.DEVICE_IDLE)
+    val commands = listOf(c.getString(R.string.st_report) to ShellService.BATTERY, c.getString(R.string.st_appops) to ShellService.APP_OPS, c.getString(R.string.st_alarms) to ShellService.ALARMS, c.getString(R.string.st_jobs) to ShellService.JOBS, c.getString(R.string.st_thermal) to ShellService.THERMAL, c.getString(R.string.st_idle) to ShellService.DEVICE_IDLE)
     for ((name, command) in commands) {
         if (!ProShell.access(c).ready) { rows += Check(name, grant); continue }
         try {
@@ -136,7 +142,8 @@ private suspend fun collectSelfTest(c: Context): Checks {
                 ShellService.JOBS -> { val n = JobParser.parse(text, ZoneId.systemDefault()).jobs.size; detail = "$n jobs"; JobParser.recognised(text) to n }
                 ShellService.APP_OPS -> { val n = AppOpsParser.parse(text, now).packages.size; detail = "$n apps"; (n > 0) to n }
                 ShellService.THERMAL -> { val p = ThermalParser.parse(text); val n = p.sensors.size + p.cooling.size + if (p.status != null) 1 else 0; detail = "${p.sensors.size} sensors, status=${p.status ?: "?"}"; (n > 0) to n }
-                else -> { val n = text.lineSequence().count { it.trim().startsWith("mState=") || it.trim().startsWith("mScreenOn=") }; detail = "$n fields"; (n > 0) to n }
+                // Parsed as the exemption card parses it: null means the report's format was not recognised.
+                else -> { val exempt = DeviceIdleParser.parse(text); detail = exempt?.let { "${it.size} user apps exempt" } ?: "format not recognised"; (exempt != null) to (exempt?.size ?: 0) + 1 }
             }
             rows += Check(name, SelfTest.reportState(text, recognised, count, biggest, capacity), detail)
         } catch (_: SecurityException) { rows += Check(name, SelfTest.State.NOT_ALLOWED) }

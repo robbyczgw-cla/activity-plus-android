@@ -14,4 +14,19 @@
     <string name="selftest_implausible">Unplausibel</string>
     <string name="selftest_unreadable">Konnte nicht gelesen werden</string>
     <string name="selftest_error">Die Aktion konnte nicht abgeschlossen werden. Bitte versuche es erneut.</string>
+    <string name="st_usage">Nutzungszugriff</string>
+    <string name="st_network">Datenverbrauch</string>
+    <string name="st_battery_props">Akkuwerte</string>
+    <string name="st_capacity">Nennkapazität</string>
+    <string name="st_passport">Akku-Ausweis</string>
+    <string name="st_health_own">Android-Zähler: Activity+</string>
+    <string name="st_health_apps">Android-Zähler: alle Apps</string>
+    <string name="st_monitors">Strommesser</string>
+    <string name="st_exits">Abstürze und Beendigungen von Apps</string>
+    <string name="st_report">Akkubericht</string>
+    <string name="st_appops">Sensornutzung (App-Ops)</string>
+    <string name="st_alarms">Alarme</string>
+    <string name="st_jobs">Hintergrund-Jobs</string>
+    <string name="st_thermal">Temperaturbericht</string>
+    <string name="st_idle">Ausnahmen vom Akku-Sparen</string>
 </resources>

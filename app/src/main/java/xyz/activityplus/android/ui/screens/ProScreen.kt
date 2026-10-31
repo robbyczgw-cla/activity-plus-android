@@ -78,6 +78,7 @@ fun ProScreen(onGrantSetup: () -> Unit, onSelfTest: () -> Unit = {}) {
     }
     val access = remember(checks) { ProShell.access(context) }
     val missingGrants = remember(checks) { ProShell.missingExtraGrants(context) }
+    val grantedFully = remember(checks) { ProShell.hasComputerGrant(context) && ProShell.missingExtraGrants(context).isEmpty() }
     var saved by remember { mutableIntStateOf(0) }
     val reports = rememberLoaded(saved) { app.history.proReports(10, knownUnitScale(context)) }
     var selected by remember { mutableIntStateOf(0) }
@@ -117,7 +118,8 @@ fun ProScreen(onGrantSetup: () -> Unit, onSelfTest: () -> Unit = {}) {
     }
 
     Screen(title = stringResource(R.string.pro_title), subtitle = stringResource(R.string.pro_subtitle)) {
-        item { Card { Button(onClick = onGrantSetup) { Text(stringResource(R.string.setup_open)) }; Note(stringResource(R.string.setup_intro)) } }
+        // Once granted there is nothing left to set up; the access card below says what works.
+        if (!grantedFully) item { Card { Button(onClick = onGrantSetup) { Text(stringResource(R.string.setup_open)) }; Note(stringResource(R.string.setup_intro)) } }
         item { OutlinedButton(onClick = onSelfTest) { Text(stringResource(R.string.selftest_title)) } }
         item { AccessCard(access, running, ::measure) { checks++ } }
         if (access.ready && missingGrants.isNotEmpty()) {

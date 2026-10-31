@@ -15,7 +15,15 @@ object ActionEffect {
         data class Compared(val before: Double, val after: Double, val outcome: Outcome) : Result
     }
 
-    fun metrics(kind: String): List<Metric> = when (kind) {
+    /**
+     * What a finding can be compared on. Without the grant or Shizuku the battery report's values are
+     * never measured, so they are left out instead of waiting for them forever.
+     */
+    fun metrics(kind: String, pro: Boolean): List<Metric> = allMetrics(kind).filter { pro || it !in PRO_ONLY }
+
+    private val PRO_ONLY = setOf(Metric.BACKGROUND, Metric.WAKEUPS, Metric.WAKELOCK)
+
+    private fun allMetrics(kind: String): List<Metric> = when (kind) {
         "BACKGROUND_DATA" -> listOf(Metric.MOBILE, Metric.WIFI)
         "WAKELOCK_LIMIT", "DOZE_ALARM" -> listOf(Metric.WAKEUPS, Metric.WAKELOCK)
         "NIGHT" -> listOf(Metric.DRAIN, Metric.DEEP_SLEEP, Metric.WAKEUPS, Metric.WAKELOCK)

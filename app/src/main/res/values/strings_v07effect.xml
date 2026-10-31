@@ -2,6 +2,7 @@
     <string name="effect_title">Did it help?</string>
     <string name="effect_did_it">I did this</string>
     <string name="effect_diagnosis">After you try an app fix, tap “I did this” to compare the days before and after on the Battery screen.</string>
+    <string name="effect_tracking">Tracked. The comparison appears on the Battery screen after three days.</string>
     <string name="effect_explain">Your tracked actions and their before-and-after comparisons.</string>
     <string name="effect_cause">These periods cannot prove what caused a change; your phone use may also have changed.</string>
     <string name="effect_phone">Phone</string>

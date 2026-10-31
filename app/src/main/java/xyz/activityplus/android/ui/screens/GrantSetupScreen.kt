@@ -59,7 +59,7 @@ fun GrantSetupScreen() {
         item { Card {
             Text(stringResource(R.string.setup_install_title), style = MaterialTheme.typography.titleMedium)
             Note(stringResource(if (state == ProShell.Access.SHIZUKU_NOT_INSTALLED) R.string.setup_not_installed else R.string.setup_installed))
-            OutlinedButton(onClick = {
+            if (state == ProShell.Access.SHIZUKU_NOT_INSTALLED) OutlinedButton(onClick = {
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${ProShell.SHIZUKU_PACKAGE}"))) }
                     .onFailure { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/"))) } }
             }) { Text(stringResource(R.string.pro_get_shizuku)) }

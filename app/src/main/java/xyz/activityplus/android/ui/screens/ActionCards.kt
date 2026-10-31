@@ -1,5 +1,6 @@
 package xyz.activityplus.android.ui.screens
 
+import android.content.Context
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
@@ -8,9 +9,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -20,6 +18,7 @@ import xyz.activityplus.android.core.ActionEffect
 import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.data.ActionLoader
 import xyz.activityplus.android.data.ActionLog
+import xyz.activityplus.android.pro.ProShell
 import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.rememberLoaded
@@ -27,13 +26,22 @@ import xyz.activityplus.android.ui.rememberLoaded
 @Composable
 fun TrackActionButton(pkg: String, kind: String) {
     val context = LocalContext.current
-    val metrics = ActionEffect.metrics(kind)
+    val metrics = ActionEffect.metrics(kind, hasProMeasurements(context))
     if (metrics.isEmpty()) return
-    var recorded by remember(pkg, kind) { mutableStateOf(false) }
-    TextButton(enabled = !recorded, onClick = { ActionLog.get(context).add(pkg, kind, metrics.map { it.name }); recorded = true }) {
-        Text(stringResource(R.string.effect_did_it))
+    val revision by ActionLog.changed.collectAsState()
+    // From the log, not from memory: reopening the page must not offer the same action a second time.
+    val tracking = rememberLoaded(pkg, kind, revision) { ActionLog.exists(context) && ActionLog.get(context).isTracking(pkg, kind) } ?: return
+    if (tracking) {
+        Note(stringResource(R.string.effect_tracking))
+    } else {
+        TextButton(onClick = { ActionLog.get(context).add(pkg, kind, metrics.map { it.name }) }) {
+            Text(stringResource(R.string.effect_did_it))
+        }
     }
 }
+
+fun hasProMeasurements(context: Context): Boolean =
+    with(ProShell) { access(context).ready }
 
 @Composable
 private fun rememberActions(): List<ActionLoader.Comparison>? {

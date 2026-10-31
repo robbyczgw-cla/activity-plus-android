@@ -28,4 +28,11 @@ class ActionEffectTest {
         assertEquals(ActionEffect.Outcome.BETTER, compare(ActionEffect.Metric.DEEP_SLEEP, 0.2, 0.8).outcome)
         assertEquals(ActionEffect.Outcome.NO_CHANGE, compare(ActionEffect.Metric.DRAIN, 2.0, 1.8).outcome)
     }
+
+    @Test
+    fun `without the grant only what is measured anyway is offered`() {
+        assertEquals(emptyList<ActionEffect.Metric>(), ActionEffect.metrics("TOP_DRAIN_APP", pro = false))
+        assertEquals(listOf(ActionEffect.Metric.MOBILE, ActionEffect.Metric.WIFI), ActionEffect.metrics("BACKGROUND_DATA", pro = false))
+        assertEquals(listOf(ActionEffect.Metric.DRAIN, ActionEffect.Metric.DEEP_SLEEP), ActionEffect.metrics("NIGHT", pro = false))
+    }
 }

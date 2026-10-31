@@ -29,6 +29,9 @@ class ActionLog private constructor(context: Context) : SQLiteOpenHelper(context
         }
         return out
     }
+    fun isTracking(pkg: String, kind: String): Boolean = readableDatabase.rawQuery(
+        "SELECT 1 FROM actions WHERE pkg = ? AND kind = ? AND state = 'tracking' LIMIT 1", arrayOf(pkg, kind),
+    ).use { it.moveToFirst() }
     fun finish(id: Long, result: String) {
         writableDatabase.update("actions", ContentValues().apply { put("state", "finished"); put("result", result) }, "id = ?", arrayOf(id.toString()))
     }

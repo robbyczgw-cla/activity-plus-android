@@ -6,7 +6,7 @@
     <string name="exits_empty">No records yet. Activity+ reads Android’s limited history while monitoring runs.</string>
     <string name="exits_explain">What Android recorded in the last 7 days. Tap an app for details.</string>
     <string name="exits_none">No problems or visible system stops recorded in the last 7 days.</string>
-    <string name="exits_row">%1$s · %2$d problems · %3$d ended by the system</string>
+    <string name="exits_row">%1$s · problems: %2$d · ended by the system: %3$d</string>
     <string name="exits_problem">Problem</string>
     <string name="exits_system">Ended by the system</string>
     <string name="exits_finding_title">Repeated crashes or ANRs: %1$s</string>

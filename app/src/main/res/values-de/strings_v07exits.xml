@@ -6,7 +6,7 @@
     <string name="exits_empty">Noch keine Einträge. Activity+ liest den begrenzten Android-Verlauf während der Überwachung.</string>
     <string name="exits_explain">Was Android in den letzten 7 Tagen aufgezeichnet hat. Tippe auf eine App für Details.</string>
     <string name="exits_none">In den letzten 7 Tagen wurden keine Probleme oder sichtbaren Systemstopps aufgezeichnet.</string>
-    <string name="exits_row">%1$s · %2$d Probleme · %3$d vom System beendet</string>
+    <string name="exits_row">%1$s · Probleme: %2$d · vom System beendet: %3$d</string>
     <string name="exits_problem">Problem</string>
     <string name="exits_system">Vom System beendet</string>
     <string name="exits_finding_title">Wiederholte Abstürze oder Hänger: %1$s</string>

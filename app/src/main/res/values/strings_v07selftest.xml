@@ -14,4 +14,19 @@
     <string name="selftest_implausible">Implausible</string>
     <string name="selftest_unreadable">Could not be read</string>
     <string name="selftest_error">Could not complete the action. Please try again.</string>
+    <string name="st_usage">Usage access</string>
+    <string name="st_network">Network stats</string>
+    <string name="st_battery_props">Battery properties</string>
+    <string name="st_capacity">Rated capacity</string>
+    <string name="st_passport">Battery passport</string>
+    <string name="st_health_own">Android\'s counters: Activity+</string>
+    <string name="st_health_apps">Android\'s counters: all apps</string>
+    <string name="st_monitors">Power monitors</string>
+    <string name="st_exits">App crashes and stops</string>
+    <string name="st_report">Battery report</string>
+    <string name="st_appops">Sensor use (app ops)</string>
+    <string name="st_alarms">Alarms</string>
+    <string name="st_jobs">Background jobs</string>
+    <string name="st_thermal">Temperature report</string>
+    <string name="st_idle">Battery saving exemptions</string>
 </resources>

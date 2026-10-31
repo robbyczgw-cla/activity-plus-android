@@ -37,6 +37,7 @@ import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.components.tapRow
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.rememberUsageAccess
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -58,6 +59,7 @@ fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     val data = rememberLoaded(access, days) { loadApps(days, withStorage = true) }
     val updates = rememberAfterUpdates()
+    val settings = rememberSettings()
 
     val rows = data?.let { d ->
         d.apps.map { AppRow(it, d.energy[it.pkg]?.first ?: 0.0, d.usualEnergy[it.pkg]) }
@@ -76,7 +78,9 @@ fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
     }
 
     Screen(title = stringResource(R.string.tab_apps), subtitle = stringResource(R.string.apps_subtitle)) {
-        item { DataPlanCard(access, onSettings) }
+        // The app list is what this page is for: a plan someone set up stays on top, the offer to set one up
+        // and cards with nothing to say yet go below the list.
+        if (settings.dataPlanEnabled) item { DataPlanCard(access, onSettings) }
         if (!access) {
             item { UsageAccessCard() }
             return@Screen
@@ -92,9 +96,11 @@ fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
             return@Screen
         }
         item { ProEntryCard(onPro) }
-        updates?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }
-        item { CostPerHourCard() }
+        updates?.takeIf { it.changed.isNotEmpty() }?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }
         items(rows.take(80), key = { it.usage.pkg }) { row -> AppRowView(row, sort) { selected = row.usage.pkg } }
+        updates?.takeIf { it.changed.isEmpty() }?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }
+        item { CostPerHourCard() }
+        if (!settings.dataPlanEnabled) item { DataPlanCard(access, onSettings) }
         item { Note(stringResource(R.string.method_apps), Modifier.padding(horizontal = 4.dp)) }
     }
 
