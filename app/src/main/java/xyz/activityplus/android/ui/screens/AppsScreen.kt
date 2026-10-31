@@ -51,7 +51,7 @@ data class AppRow(val usage: AppUsage, val mwh: Double, val usualMwh: Double?) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppsScreen(onPro: () -> Unit = {}) {
+fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
     val access = rememberUsageAccess()
     var days by rememberSaveable { mutableStateOf(1) }
     var sort by rememberSaveable { mutableStateOf(AppSort.BATTERY) }
@@ -76,6 +76,7 @@ fun AppsScreen(onPro: () -> Unit = {}) {
     }
 
     Screen(title = stringResource(R.string.tab_apps), subtitle = stringResource(R.string.apps_subtitle)) {
+        item { DataPlanCard(access, onSettings) }
         if (!access) {
             item { UsageAccessCard() }
             return@Screen

@@ -176,6 +176,9 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
             }
         }
 
+        item { SectionTitle(stringResource(R.string.dp_title)) }
+        item { DataPlanSettings(settings) }
+
         item { SectionTitle(stringResource(R.string.glance_set_section)) }
         item { CardVisibilityCard(settings) }
 
