@@ -135,7 +135,7 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
             )
         )
         val sections = Glance.layout(b.plugged, status, settings.hiddenCards)
-        val index = Glance.itemIndexes(sections, first = SCREEN_HEADER_ITEMS + 1)
+        val index = Glance.itemIndexes(sections, first = SCREEN_HEADER_ITEMS + 2)
         val facts = Glance.Facts(
             level = Glance.LevelFact(
                 b.levelFraction, b.plugged, b.charging, b.timeLeftSeconds.takeIf { b.charging }, outlook.patternReady,
@@ -159,6 +159,7 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
                 }
             }
         }
+        item { ActionEffectsCard() }
         glanceSections(sections, expanded, onToggle = { c -> expanded = if (c.key in expanded) expanded - c.key else expanded + c.key }) { id ->
             when (id) {
                 Glance.CardId.LIVE -> LiveCard(s, series, settings.fahrenheit)

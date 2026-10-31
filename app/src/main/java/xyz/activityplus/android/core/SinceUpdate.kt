@@ -137,14 +137,26 @@ object SinceUpdate {
         if (before.size < MIN_DAYS || after.size < MIN_DAYS) return Verdict.NotEnough
         val b = median(before)
         val a = median(after)
-        val direction = decide(metric, b, a) ?: return Verdict.NoChange
-        val half = metric.minDelta / 2
+        val direction = dailyDirection(metric.minDelta, before, after) ?: return Verdict.NoChange
+        return Verdict.Changed(Change(metric, direction, b, a))
+    }
+
+    /** Shared conservative daily verdict for comparisons with different minimum history requirements. */
+    fun dailyDirection(minDelta: Double, before: List<Double>, after: List<Double>): Direction? {
+        if (before.isEmpty() || after.isEmpty()) return null
+        val b = median(before)
+        val a = median(after)
+        val direction = when {
+            a - b >= minDelta && a >= FACTOR * b -> Direction.UP
+            b - a >= minDelta && b >= FACTOR * a -> Direction.DOWN
+            else -> return null
+        }
         val outside = if (direction == Direction.UP) a > before.max() else a < before.min()
         val agreeing = after.count {
-            if (direction == Direction.UP) it - b >= half && it >= 1.5 * b else b - it >= half && it * 1.5 <= b
+            if (direction == Direction.UP) it - b >= minDelta / 2 && it >= 1.5 * b
+            else b - it >= minDelta / 2 && it * 1.5 <= b
         }
-        // At least two thirds of the days after.
-        return if (outside && agreeing * 3 >= after.size * 2) Verdict.Changed(Change(metric, direction, b, a)) else Verdict.NoChange
+        return direction.takeIf { outside && agreeing * 3 >= after.size * 2 }
     }
 
     /** Energy and time on screen summed over the windows, from the per-day app_energy rows. */

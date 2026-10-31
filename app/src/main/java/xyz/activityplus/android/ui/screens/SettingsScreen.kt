@@ -39,6 +39,7 @@ import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.data.BackgroundStore
 import xyz.activityplus.android.data.WakeupStore
 import xyz.activityplus.android.data.SelfCostStore
+import xyz.activityplus.android.data.ActionLog
 import xyz.activityplus.android.data.NightStore
 import xyz.activityplus.android.data.UpdateLog
 import xyz.activityplus.android.data.ThermalStore
@@ -228,6 +229,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit) {
             text = { Text(stringResource(R.string.set_clear_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
+                    if (ActionLog.exists(context)) ActionLog.get(context).clear()
                     app.history.clear()
                     if (BackgroundStore.exists(context)) BackgroundStore.get(context).clear()
                     if (WakeupStore.exists(context)) WakeupStore.get(context).clear()
