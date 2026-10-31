@@ -169,6 +169,8 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
                 Glance.CardId.POWER_RAIL -> if (powerRails == false) PowerRailUnavailable() else PowerRailCard(b, onPro)
                 Glance.CardId.NIGHT -> if (night != null) NightCheckCard(night, onPro)
                 Glance.CardId.WAKEUP -> WakeupCard(onPro)
+                Glance.CardId.EXITS -> ExitLogCard(onPro)
+                Glance.CardId.EXEMPT -> BatteryExemptCard(onPro)
                 Glance.CardId.DRAIN -> if (dataResult is Loaded.Loading) Unit else if (dataResult is Loaded.Failed) Note(stringResource(R.string.fix063_read_failed)) else if (data != null && energy.isNotEmpty()) DrainByAppCard(b, energy, data, onSelfCost) else Column { DrainEmptyCard(stringResource(R.string.drain_today), access); SelfCostLink(onSelfCost) }
                 Glance.CardId.CHARGER_TEST -> ChargerTestCard(s, settings.fahrenheit)
                 Glance.CardId.HEALTH -> HealthCard(b)

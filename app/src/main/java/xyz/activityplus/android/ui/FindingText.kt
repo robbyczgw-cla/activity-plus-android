@@ -45,6 +45,7 @@ object FindingText {
                 )
             Kind.BACKGROUND_LOCATION -> c.getString(R.string.f_bgloc_title, app) to
                 c.getString(R.string.f_bgloc_body, (v["uses"] ?: 0.0).toInt())
+            Kind.REPEATED_EXITS -> c.getString(R.string.exits_finding_title, app) to c.getString(R.string.exits_finding_body, (v["count"] ?: 0.0).toInt())
             Kind.DOZE_ALARM -> c.getString(R.string.f_dozealarm_title, app, dur("interval")) to
                 c.getString(R.string.f_dozealarm_body, dur("interval"))
             Kind.SCREEN_OFF_DRAIN -> c.getString(R.string.f_off_title) to

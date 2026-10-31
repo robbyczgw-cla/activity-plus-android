@@ -213,6 +213,7 @@ private fun AppDetail(row: AppRow, days: Int, onPro: () -> Unit) {
         }
         AppBackgroundSection(u.pkg)
         AppWakeupSection(u.pkg)
+        AppExitSection(u.pkg)
         AppUpdateSection(u.pkg)
         AppHeatSection(u.pkg)
         AppSensorSection(u.pkg)

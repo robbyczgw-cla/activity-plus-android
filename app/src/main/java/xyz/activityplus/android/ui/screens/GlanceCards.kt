@@ -92,6 +92,8 @@ fun CardId.title(): String = stringResource(
         CardId.NIGHT -> R.string.bg_night_title
         CardId.WAKEUP -> R.string.wk_title
         CardId.DRAIN -> R.string.drain_today
+        CardId.EXITS -> R.string.exits_title
+        CardId.EXEMPT -> R.string.idle_title
         CardId.CHARGER_TEST -> R.string.chg_test_title
         CardId.HEALTH -> R.string.health_title
         CardId.PASSPORT -> R.string.passport_title
@@ -152,10 +154,11 @@ fun rememberFindings(s: Snapshot?, data: AppsData?, minute: Int): List<Diagnosis
     val wakeLimit = rememberLoaded(minute) { loadWakeLimit(context) }.orEmpty()
     val sinceUpdate = rememberLoaded(minute) { loadSinceUpdate(context) }.orEmpty()
     val throttlers = rememberLoaded(minute) { loadThrottlers(context, emptyMap()) }.orEmpty()
+    val repeated = rememberLoaded(minute) { loadRepeatedExits(context, System.currentTimeMillis()) }.orEmpty()
     val backgroundLocation = rememberLoaded(minute) { loadBackgroundLocation(context) }.orEmpty()
     if (s == null || data == null) return emptyList()
-    return remember(s.timeMillis / 10_000, data, wakeLimit, sinceUpdate, throttlers, backgroundLocation) {
-        diagnose(context, s, data, wakeLimit, sinceUpdate = sinceUpdate, throttlers = throttlers, backgroundLocation = backgroundLocation)
+    return remember(s.timeMillis / 10_000, data, wakeLimit, sinceUpdate, throttlers, backgroundLocation, repeated) {
+        diagnose(context, s, data, wakeLimit, sinceUpdate = sinceUpdate, throttlers = throttlers, backgroundLocation = backgroundLocation, repeated = repeated)
     }
 }
 

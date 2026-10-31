@@ -231,6 +231,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit) {
                     app.history.clear()
                     if (BackgroundStore.exists(context)) BackgroundStore.get(context).clear()
                     if (WakeupStore.exists(context)) WakeupStore.get(context).clear()
+                    if (xyz.activityplus.android.data.ExitStore.exists(context)) xyz.activityplus.android.data.ExitStore.get(context).clear()
                     if (NightStore.exists(context)) NightStore.get(context).clear()
                     if (UpdateLog.exists(context)) UpdateLog.get(context).clear()
                     if (ThermalStore.exists(context)) ThermalStore.get(context).clear()

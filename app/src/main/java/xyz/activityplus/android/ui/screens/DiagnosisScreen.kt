@@ -62,6 +62,7 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
         diagnose(
             context, snapshot, data, loadWakeLimit(context), sinceUpdate = loadSinceUpdate(context),
             throttlers = loadThrottlers(context, data.labels), backgroundLocation = loadBackgroundLocation(context),
+            repeated = loadRepeatedExits(context, snapshot.timeMillis),
         )
     }
 
