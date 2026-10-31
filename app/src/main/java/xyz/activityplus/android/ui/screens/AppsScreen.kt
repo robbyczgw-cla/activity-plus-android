@@ -211,6 +211,7 @@ private fun AppDetail(row: AppRow, days: Int, onPro: () -> Unit) {
             if (p.cpuMs > 0) StatLine(stringResource(R.string.detail_pro_cpu), Format.duration(p.cpuMs / 1000))
             p.pssBytes?.let { StatLine(stringResource(R.string.detail_pro_ram), Format.bytes(it).toString(), Metric.Memory) }
         }
+        AppActionEffect(u.pkg)
         AppBackgroundSection(u.pkg)
         AppWakeupSection(u.pkg)
         AppExitSection(u.pkg)

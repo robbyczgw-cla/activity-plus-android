@@ -118,6 +118,9 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
                                     Text(t.action)
                                 }
                             }
+                            if (f.pkg != null && t.action != null && (f.fix == Diagnosis.Fix.APP_INFO || f.fix == Diagnosis.Fix.BATTERY_USAGE)) {
+                                TrackActionButton(f.pkg, f.kind.name)
+                            }
                             // The sensor log shows when and how often, which the app info page cannot.
                             if (f.kind == Diagnosis.Kind.BACKGROUND_LOCATION) {
                                 TextButton(onClick = { onOpen(Tab.SENSORS) }) { Text(stringResource(R.string.sl_open_log) + " ›") }
@@ -127,6 +130,7 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
                 }
             }
         }
+        item { Note(stringResource(R.string.effect_diagnosis)) }
         item { Note(stringResource(R.string.diag_note), Modifier.padding(horizontal = 4.dp)) }
     }
 }

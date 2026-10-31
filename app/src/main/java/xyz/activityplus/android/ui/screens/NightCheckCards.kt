@@ -174,6 +174,7 @@ fun NightCheckCard(report: NightReport, onPro: () -> Unit) {
             if (!report.appsGrant) ProHint(onPro)
         }
         NextStep(r)
+        if (r.verdict == Verdict.APP_KEPT_AWAKE && r.suspect != null) TrackActionButton(r.suspect.pkg, "NIGHT")
         Spacer(Modifier.height(4.dp))
         Note(stringResource(R.string.nc_tap_history))
         ShareReportTextButton()
