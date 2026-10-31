@@ -66,6 +66,7 @@ import xyz.activityplus.android.ui.screens.MediaScreen
 import xyz.activityplus.android.ui.screens.OnboardingScreen
 import xyz.activityplus.android.ui.screens.OverviewScreen
 import xyz.activityplus.android.ui.screens.ProScreen
+import xyz.activityplus.android.ui.screens.GrantSetupScreen
 import xyz.activityplus.android.ui.screens.SensorLogScreen
 import xyz.activityplus.android.ui.screens.SettingsScreen
 import xyz.activityplus.android.ui.screens.StorageScreen
@@ -73,8 +74,8 @@ import xyz.activityplus.android.ui.screens.WeeklyReportScreen
 import xyz.activityplus.android.ui.theme.ActivityPlusTheme
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 
-/** DIAGNOSIS, PRO, WEEKLY, MEDIA and SENSORS have no tab of their own; the overview, apps, battery and settings screens open them. */
-enum class Tab { OVERVIEW, APPS, BATTERY, HISTORY, HARDWARE, DIAGNOSIS, PRO, WEEKLY, STORAGE, MEDIA, SENSORS }
+/** DIAGNOSIS, PRO, GRANT_SETUP, WEEKLY, MEDIA and SENSORS have no tab of their own; the overview, apps, battery and settings screens open them. */
+enum class Tab { OVERVIEW, APPS, BATTERY, HISTORY, HARDWARE, DIAGNOSIS, PRO, GRANT_SETUP, WEEKLY, STORAGE, MEDIA, SENSORS }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -140,10 +141,10 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
         }
     }
     BackHandler(enabled = showSettings) { showSettings = false }
-    BackHandler(enabled = !showSettings && tab != Tab.OVERVIEW) { tab = if (tab == Tab.MEDIA) Tab.STORAGE else Tab.OVERVIEW }
+    BackHandler(enabled = !showSettings && tab != Tab.OVERVIEW) { tab = when (tab) { Tab.MEDIA -> Tab.STORAGE; Tab.GRANT_SETUP -> Tab.PRO; else -> Tab.OVERVIEW } }
 
     if (showSettings) {
-        SettingsScreen(onBack = { showSettings = false }, onWeekly = { tab = Tab.WEEKLY; showSettings = false })
+        SettingsScreen(onBack = { showSettings = false }, onWeekly = { tab = Tab.WEEKLY; showSettings = false }, onGrantSetup = { tab = Tab.GRANT_SETUP; showSettings = false })
         return
     }
     val surfaces = LocalSurfaces.current
@@ -162,7 +163,8 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
             Tab.HISTORY -> HistoryScreen()
             Tab.HARDWARE -> HardwareScreen(onOpen = { tab = it })
             Tab.DIAGNOSIS -> DiagnosisScreen(onOpen = { tab = it })
-            Tab.PRO -> ProScreen()
+            Tab.PRO -> ProScreen(onGrantSetup = { tab = Tab.GRANT_SETUP })
+            Tab.GRANT_SETUP -> GrantSetupScreen()
             Tab.STORAGE -> StorageScreen()
             Tab.WEEKLY -> WeeklyReportScreen()
             Tab.MEDIA -> MediaScreen()

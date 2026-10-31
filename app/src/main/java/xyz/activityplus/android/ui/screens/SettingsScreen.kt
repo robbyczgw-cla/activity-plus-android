@@ -60,7 +60,7 @@ import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.theme.forText
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () -> Unit) {
     val context = LocalContext.current
     val settings = rememberSettings()
     val (s, _) = rememberLive()
@@ -145,6 +145,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit) {
             }
         }
 
+        item { Card(onClick = onGrantSetup) { Text(stringResource(R.string.setup_open), style = MaterialTheme.typography.titleMedium); Note(stringResource(R.string.setup_intro)) } }
         item { SectionTitle(stringResource(R.string.set_general)) }
         item {
             Card {

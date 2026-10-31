@@ -44,17 +44,17 @@ makers show only a count by default).
 Android does not let apps see other apps' background battery use, memory or CPU. The pro mode reads
 Android's own reports once, when you tap *Measure now* (Apps or Battery → *Measure precisely*). It runs only
 Android's read-only reports (`dumpsys batterystats`, `meminfo`, `cpuinfo`, `appops`, `alarm`, `jobscheduler`,
-`thermalservice`, `deviceidle`) and refuses everything else.
+`thermalservice`, `deviceidle`) and, when requested, grants only its own fixed read permissions; it refuses everything else.
 Activity+ has no internet permission, so nothing it reads can leave the phone.
 
-There are two ways in. You can use both.
+For setup without a computer, use the guided Shizuku route below. A computer is an alternative. You can also use Shizuku temporarily for memory and CPU.
 
 | | Computer grant | Shizuku |
 |---|---|---|
 | Battery per app since the last charge, background included | yes | yes |
 | Memory and CPU per app | no (Android keeps those reports closed to apps) | yes |
-| Developer options afterwards | off, permanently | needed while you measure |
-| After a phone restart | stays | start Shizuku again |
+| Developer options afterwards | off | off after permanent setup; on for memory and CPU measurements |
+| After a phone restart | grant stays | permanent grant stays; restart Shizuku for memory and CPU |
 
 ### Computer grant (battery per app, permanent)
 
@@ -87,16 +87,14 @@ then `adb connect <ip>:<port>` and run the line above.
 Some makers block `pm grant` until an extra switch is on, during setup only:
 Xiaomi: *USB debugging (Security settings)*; OnePlus/Oppo: *Disable permission monitoring* (newer: *Disable system optimization*).
 
-### Shizuku (battery, memory and CPU per app)
+### Shizuku: permanent access without a computer (recommended)
 
-1. Install [Shizuku](https://shizuku.rikka.app/) and start it through *Wireless debugging* as its app explains.
-2. In Activity+, *Measure precisely* → *Allow in Shizuku* → allow.
-3. Tap *Measure now*. You can turn developer options off afterwards; the result stays in Activity+.
+1. Open *Measure precisely* → *Set up permanent pro access* (also in Settings). Install Shizuku.
+2. Enable developer options, turn on Wireless debugging (Android 11 or newer), and follow Shizuku's pairing and start instructions. Return to Activity+.
+3. Allow Activity+ in Shizuku, then tap *Grant permanently*. Check that every supported permission says granted. If a grant fails, follow the maker-specific advice in the app or use the computer route above.
+4. Wait about ten seconds before restarting so Android can save the grants. You can then switch off Shizuku and developer options; the grants survive restarts. They unlock background battery per app, wakeups, battery data and other supported system reports. Repeat after reinstalling Activity+.
 
-Shizuku stops when the phone restarts. Start it again only when you want to measure.
-
-Tap *Grant with Shizuku* once when Activity+ offers it: it gives Activity+ the read permissions for wakeups
-per app, the battery's own data and exact power per component. They stay after restarts, without Shizuku.
+Memory and CPU per app still require Shizuku running when you measure. On Android 10 use the computer route.
 
 ## 5. Storage and media
 
@@ -107,8 +105,7 @@ You can take the access back any time in app info → Permissions.
 
 ## 6. Banking apps and security
 
-- Banking and ID apps often refuse to run while developer options are on. With the computer grant you turn
-  them off right after step 5 and keep the pro battery figures. With Shizuku, turn them on only to measure.
+- Banking and ID apps often refuse to run while developer options are on. After permanent setup by either route, turn developer options off and keep the pro battery figures. Turn them on again only for Shizuku memory and CPU measurements.
 - Activity+ uses no accessibility service, no overlay and no root, the usual triggers of those checks.
 - After pairing a computer for wireless debugging, remove it under *Wireless debugging → Paired devices* and
   tap *Revoke USB debugging authorizations* in developer options.

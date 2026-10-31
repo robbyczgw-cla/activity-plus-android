@@ -60,7 +60,7 @@ class FreshInstallTest : CardTest() {
     }
 
     @Test fun settingsWithoutGrantExplainTheMissingSwitch() {
-        show { SettingsScreen(onBack = {}, onWeekly = {}) }
+        show { SettingsScreen(onBack = {}, onWeekly = {}, onGrantSetup = {}) }
         shown(str(R.string.es_bg_setting_grant))
     }
 
