@@ -19,6 +19,7 @@ class ActivityPlusApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        xyz.activityplus.android.core.CrashLog.install(this)
         instance = this
         monitor = Monitor(this)
         history = HistoryStore(this)

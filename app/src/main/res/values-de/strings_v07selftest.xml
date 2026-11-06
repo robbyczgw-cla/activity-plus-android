@@ -28,5 +28,6 @@
     <string name="st_alarms">Alarme</string>
     <string name="st_jobs">Hintergrund-Jobs</string>
     <string name="st_thermal">Temperaturbericht</string>
+    <string name="st_crash">Letzter Absturz von Activity+</string>
     <string name="st_idle">Ausnahmen vom Akku-Sparen</string>
 </resources>

@@ -28,5 +28,6 @@
     <string name="st_alarms">Alarms</string>
     <string name="st_jobs">Background jobs</string>
     <string name="st_thermal">Temperature report</string>
+    <string name="st_crash">Last crash of Activity+</string>
     <string name="st_idle">Battery saving exemptions</string>
 </resources>

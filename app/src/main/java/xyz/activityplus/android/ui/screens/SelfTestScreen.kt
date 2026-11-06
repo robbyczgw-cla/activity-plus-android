@@ -34,6 +34,7 @@ import xyz.activityplus.android.BuildConfig
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.ExitLog
 import xyz.activityplus.android.core.ForegroundTracker
+import xyz.activityplus.android.core.CrashLog
 import xyz.activityplus.android.core.SelfTest
 import xyz.activityplus.android.data.BatteryPassportReader
 import xyz.activityplus.android.data.PowerMonitors
@@ -43,7 +44,7 @@ import xyz.activityplus.android.pro.ProShell.ready
 import xyz.activityplus.android.ui.components.Card
 
 private data class Check(val name: String, val state: SelfTest.State, val detail: String = "")
-private data class Checks(val rows: List<Check>, val raw: String, val packages: Set<String>)
+private data class Checks(val rows: List<Check>, val raw: String, val packages: Set<String>, val crash: CrashLog.Crash? = null)
 
 private suspend fun collectSelfTest(c: Context): Checks {
     val rows = mutableListOf<Check>()
@@ -149,7 +150,11 @@ private suspend fun collectSelfTest(c: Context): Checks {
         } catch (e: SecurityException) { rows += Check(name, SelfTest.State.NOT_ALLOWED, reason(e)) }
         catch (e: Exception) { rows += Check(name, SelfTest.State.UNREADABLE, reason(e)) }
     }
-    return Checks(rows, raw.toString(), packages)
+    // Last, so it is in every report: Android closes a crashing app without a word.
+    val crash = CrashLog.read(c)
+    rows += Check(c.getString(R.string.st_crash), if (crash == null) SelfTest.State.EMPTY else SelfTest.State.WORKS,
+        crash?.let { java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it.timeMillis)) + ", " + it.headline }.orEmpty())
+    return Checks(rows, raw.toString(), packages, crash)
 }
 
 /** The error itself, for the shared report: "could not be read" alone does not tell why. */
@@ -174,7 +179,8 @@ fun SelfTestScreen() {
         SelfTest.State.IMPLAUSIBLE -> R.string.selftest_implausible
         SelfTest.State.UNREADABLE -> R.string.selftest_unreadable
     })
-    val text = checks?.let { result -> SelfTest.mask(device + "\n\n" + result.rows.joinToString("\n") { "${it.name}: ${stateText(it.state)} — ${it.detail}" } + "\n" + result.raw, includeApps, result.packages) } ?: ""
+    val text = checks?.let { result -> SelfTest.mask(device + "\n\n" + result.rows.joinToString("\n") { "${it.name}: ${stateText(it.state)} — ${it.detail}" } + "\n" + result.raw, includeApps, result.packages) +
+        result.crash?.let { crash -> "\n--- Crash (${crash.thread}) ---\n" + CrashLog.forShare(crash.trace) { SelfTest.mask(it, includeApps, result.packages) } + "\n" }.orEmpty() } ?: ""
     Screen(title = stringResource(R.string.selftest_title), subtitle = device) {
         item { Card {
             Button(enabled = !running, onClick = { running = true; scope.launch { try { checks = withContext(Dispatchers.IO) { collectSelfTest(c) } } catch (_: Exception) { error = true } finally { running = false } } }) { Text(stringResource(if (running) R.string.selftest_running else R.string.selftest_run)) }
