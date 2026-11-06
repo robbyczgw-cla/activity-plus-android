@@ -21,4 +21,9 @@ class SelfTestTest {
         assertFalse(masked.contains("::1"))
         assertEquals("app1 app1", SelfTest.mask("com.example.app com.example.app", false))
     }
+
+    @Test fun `addresses are masked, clock times are not`() {
+        val out = SelfTest.mask("at 06.11.2026 23:40:12 from fe80::1 and 2001:db8:0:0:0:0:0:1, ::1 and 192.168.1.4", includeApps = true)
+        assertEquals("at 06.11.2026 23:40:12 from [ip] and [ip], [ip] and [ip]", out)
+    }
 }

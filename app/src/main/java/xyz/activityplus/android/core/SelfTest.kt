@@ -18,7 +18,8 @@ object SelfTest {
         var result = text
         result = result.replace(Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"), "[email]")
         result = result.replace(Regex("(?<![A-Za-z0-9])(?:[0-9]{1,3}\\.){3}[0-9]{1,3}(?![A-Za-z0-9])"), "[ip]")
-        result = result.replace(Regex("(?i)(?<![a-z0-9])(?:[0-9a-f]{0,4}:){2,}[0-9a-f]{0,4}(?![a-z0-9])"), "[ip]")
+        // IPv6: at least four groups, or a "::"; two colons alone are a clock time ("23:40:12").
+        result = result.replace(Regex("(?i)(?<![a-z0-9:])(?:(?:[0-9a-f]{1,4}:){3,7}[0-9a-f]{1,4}|(?:[0-9a-f]{1,4}:)*:(?::?[0-9a-f]{1,4})+)(?![a-z0-9:])"), "[ip]")
         result = result.replace(Regex("(?i)(serial(?:[ _-]?number|no)?[=: ]+)[^\\s,]+"), "$1[serial]")
         if (!includeApps) {
             val packages = linkedMapOf<String, String>()

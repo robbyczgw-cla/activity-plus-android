@@ -111,7 +111,7 @@ fun BatteryExemptCard(onPro: () -> Unit) {
             data.packages == null -> Note(stringResource(R.string.idle_failed))
             else -> {
                 if (data.packages.isEmpty()) Note(stringResource(R.string.idle_none))
-                data.packages.sortedWith(compareByDescending<String> { data.night?.get(it) ?: 0 }.thenBy { it }).forEach { pkg ->
+                data.packages.sortedWith(compareByDescending<String> { data.night?.get(it) ?: 0L }.thenBy { it }).forEach { pkg ->
                     val count = data.night?.get(pkg)
                     Note(if (count != null) stringResource(R.string.idle_woke, appName(context, pkg, emptyMap()), count) else appName(context, pkg, emptyMap()))
                 }
