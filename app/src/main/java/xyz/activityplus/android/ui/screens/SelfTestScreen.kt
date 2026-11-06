@@ -136,7 +136,7 @@ private suspend fun collectSelfTest(c: Context): Checks {
                     packages.addAll(report.packages.values.flatten())
                     val confirmed = knownUnitScale(c)
                     biggest = report.inUnit(confirmed ?: 1.0).biggest
-                    detail = "${report.byUid.size} apps, max=${report.biggest}, detected=${report.detectedUnit ?: "?"}, confirmed=${confirmed ?: "?"}, units/mAh"
+                    detail = "${report.byUid.size} apps, left out ${report.broken.size} apps and ${report.brokenSystem} above the report's own total, max=${report.biggest}, detected=${report.detectedUnit ?: "?"}, confirmed=${confirmed ?: "?"}, units/mAh"
                     (report.byUid.isNotEmpty() || report.system.isNotEmpty()) to (report.byUid.size + report.system.size)
                 }
                 ShellService.ALARMS -> { val n = AlarmParser.parse(text).alarms.size; detail = "$n alarms, ${text.length} chars"; AlarmParser.recognised(text) to n }
