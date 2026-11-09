@@ -329,7 +329,7 @@ fun SensorLogEntryCard(onOpen: (Tab) -> Unit, hint: Boolean) {
         return
     }
     // The apps that used location in the background in the last 24 hours; null until read.
-    val apps = rememberLoaded(resumes) {
+    val apps = rememberLoaded(refresh = resumes) {
         if (storeIfThere(context) == null) -1
         else SensorLog.backgroundUses(lastDay(context, System.currentTimeMillis()).filter { isUserApp(context, it.pkg) }, Sensor.LOCATION).size
     }

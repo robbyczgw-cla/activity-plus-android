@@ -103,7 +103,7 @@ fun SelfCostCard() {
     val settings = rememberSettings()
     // Again on every return: the grant and the settings are changed on other pages.
     val resumes = rememberResumes()
-    val data = rememberLoaded(resumes, settings.live, settings.backgroundMeasure, settings.alerts, settings.weekly) { loadSelfCost(context, settings) }
+    val data = rememberLoaded(settings.live, settings.backgroundMeasure, settings.alerts, settings.weekly, refresh = resumes) { loadSelfCost(context, settings) }
     Card {
         CardHeader(stringResource(R.string.own_title), Metric.Energy, Icons.Outlined.Speed, stringResource(R.string.own_caption))
         Spacer(Modifier.height(8.dp))

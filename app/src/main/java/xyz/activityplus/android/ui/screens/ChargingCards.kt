@@ -66,7 +66,7 @@ fun ChargerTestCard(s: Snapshot, fahrenheit: Boolean) {
     val context = LocalContext.current
     val store = remember { ChargingStore.get(context) }
     var version by remember { mutableIntStateOf(0) }
-    val tests = rememberLoaded(version) { store.tests() }
+    val tests = rememberLoaded(refresh = version) { store.tests() }
     var run by remember { mutableStateOf<ChargerTestRun?>(null) }
     var elapsed by remember { mutableIntStateOf(0) }
     var pending by remember { mutableStateOf<ChargerMeasurement?>(null) }

@@ -47,7 +47,7 @@ fun hasProMeasurements(context: Context): Boolean =
 private fun rememberActions(): List<ActionLoader.Comparison>? {
     val context = LocalContext.current
     val revision by ActionLog.changed.collectAsState()
-    return rememberLoaded(revision) { ActionLoader.load(context) }
+    return rememberLoaded(refresh = revision) { ActionLoader.load(context) }
 }
 
 @Composable

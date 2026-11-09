@@ -65,7 +65,7 @@ data class HabitsData(
 fun ChargingHabitsCard(b: BatteryState, fahrenheit: Boolean) {
     val context = LocalContext.current
     // Reloads when the user comes back from system settings, where the charging limit is changed.
-    val data = rememberLoaded(rememberResumes(), b.designMah) { loadHabits(context, b.designMah) } ?: return
+    val data = rememberLoaded(b.designMah, refresh = rememberResumes()) { loadHabits(context, b.designMah) } ?: return
     ChargingHabitsContent(data, fahrenheit)
 }
 
@@ -221,7 +221,7 @@ private fun loadHabits(context: Context, designMah: Double?): HabitsData {
 @Composable
 fun CostPerHourCard() {
     val context = LocalContext.current
-    val measured = rememberLoaded(rememberResumes()) { loadMeasuredApps() } ?: return
+    val measured = rememberLoaded(refresh = rememberResumes()) { loadMeasuredApps() } ?: return
     val battery = app.monitor.latest.collectAsState().value?.battery
     val batteryMwh = battery?.let { b -> b.capacityMah?.let { it * b.voltageV } }
     CostPerHourContent(UsageCost.rank(measured, batteryMwh))

@@ -98,7 +98,7 @@ fun StorageGrowthSection() {
     LaunchedEffect(resumes) {
         if (withContext(Dispatchers.IO) { StorageGrowthRecorder.recordIfDue(context) }) version++
     }
-    val data = rememberLoaded(resumes, version) { loadStorageGrowth(context) } ?: return
+    val data = rememberLoaded(refresh = resumes to version) { loadStorageGrowth(context) } ?: return
     StorageGrowthCard(data)
 }
 

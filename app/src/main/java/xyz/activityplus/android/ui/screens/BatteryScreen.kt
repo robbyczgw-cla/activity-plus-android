@@ -89,21 +89,21 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
             delay(60_000); minute.intValue++
         }
     }
-    val dataResult = rememberLoadedResult(access, minute.intValue) { loadApps(1, withStorage = false) }
+    val dataResult = rememberLoadedResult(access, refresh = minute.intValue) { loadApps(1, withStorage = false) }
     val data = if (dataResult is Loaded.Value) dataResult.value else null
-    val sessions = rememberLoaded(minute.intValue) { app.history.sessions(12) }
+    val sessions = rememberLoaded(refresh = minute.intValue) { app.history.sessions(12) }
     val context = LocalContext.current
-    val background = rememberLoaded(minute.intValue) { loadBackgroundToday(context) }
-    val leftOut = rememberLoaded(minute.intValue) { loadBackgroundLeftOut(context) } ?: 0
+    val background = rememberLoaded(refresh = minute.intValue) { loadBackgroundToday(context) }
+    val leftOut = rememberLoaded(refresh = minute.intValue) { loadBackgroundLeftOut(context) } ?: 0
     val powerRails = rememberPowerRailsSupport()
     val night = rememberNightCheck(morningOnly = false)
 
     // What the structure needs to know; each is loaded once, the cards load their own details.
     val resumes = rememberResumes()
     val findings = rememberFindings(s, data, minute.intValue)
-    val wakeups = rememberLoaded(minute.intValue) { loadWakeups(context) }
+    val wakeups = rememberLoaded(refresh = minute.intValue) { loadWakeups(context) }
     val profile = rememberLoaded(Unit) { loadForecastProfile() }
-    val chargerTests = rememberLoaded(minute.intValue) { ChargingStore.get(context).tests().isNotEmpty() }
+    val chargerTests = rememberLoaded(refresh = minute.intValue) { ChargingStore.get(context).tests().isNotEmpty() }
     val wakeupAccess = remember(resumes) { ProShell.hasBatteryStats(context) }
     val computerGrant = remember(resumes) { ProShell.hasComputerGrant(context) }
     val scheduleAccess = remember(resumes) {

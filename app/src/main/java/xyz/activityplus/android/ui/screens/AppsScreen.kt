@@ -37,6 +37,7 @@ import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.components.tapRow
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberUsageAccess
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -56,7 +57,8 @@ fun AppsScreen(onPro: () -> Unit = {}) {
     var days by rememberSaveable { mutableStateOf(1) }
     var sort by rememberSaveable { mutableStateOf(AppSort.BATTERY) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
-    val data = rememberLoaded(access, days) { loadApps(days, withStorage = true) }
+    val loaded = rememberLoadedResult(access, days) { loadApps(days, withStorage = true) }
+    val data = loaded.valueOrNull
     val updates = rememberAfterUpdates()
 
     val rows = data?.let { d ->
@@ -88,7 +90,7 @@ fun AppsScreen(onPro: () -> Unit = {}) {
             }
         }
         if (rows == null) {
-            item { Note(stringResource(R.string.loading)) }
+            item { LoadNote(loaded) }
             return@Screen
         }
         item { ProEntryCard(onPro) }

@@ -105,7 +105,7 @@ fun HeatCard(onPro: () -> Unit) {
     val context = LocalContext.current
     val settings = rememberSettings()
     val access = rememberUsageAccess()
-    val heat = rememberLoaded(rememberResumes(), access) { loadHeat(context) } ?: return
+    val heat = rememberLoaded(access, refresh = rememberResumes()) { loadHeat(context) } ?: return
     HeatContent(heat, access, ProShell.hasComputerGrant(context), settings.fahrenheit, onPro)
 }
 

@@ -116,7 +116,7 @@ fun rememberNightCheck(morningOnly: Boolean): NightReport? {
     val context = LocalContext.current
     val resumes = rememberResumes()
     val saved by NightStore.saved.collectAsState()
-    return rememberLoaded(resumes, saved, morningOnly) {
+    return rememberLoaded(morningOnly, refresh = resumes to saved) {
         if (morningOnly) loadMorningNight(context) else loadNightCheck(context)
     }
 }

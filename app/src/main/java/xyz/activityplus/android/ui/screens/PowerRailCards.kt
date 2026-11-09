@@ -124,7 +124,7 @@ fun PowerRailCard(battery: BatteryState, onPro: () -> Unit) {
         }
     }
     // Reloaded after each stored sample; Now does not read the store.
-    val stored = rememberLoaded(window, if (window == PowerWindow.NOW) 0 else recorded) {
+    val stored = rememberLoaded(window, refresh = if (window == PowerWindow.NOW) 0 else recorded) {
         if (window == PowerWindow.NOW) null else loadWindow(context, window, System.currentTimeMillis())
     }
 

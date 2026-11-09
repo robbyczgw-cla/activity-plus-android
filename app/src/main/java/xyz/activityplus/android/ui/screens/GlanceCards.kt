@@ -151,11 +151,11 @@ fun Glance.Target.tab(): Tab = when (this) {
 @Composable
 fun rememberFindings(s: Snapshot?, data: AppsData?, minute: Int): List<Diagnosis.Finding> {
     val context = LocalContext.current
-    val wakeLimit = rememberLoaded(minute) { loadWakeLimit(context) }.orEmpty()
-    val sinceUpdate = rememberLoaded(minute) { loadSinceUpdate(context) }.orEmpty()
-    val throttlers = rememberLoaded(minute) { loadThrottlers(context, emptyMap()) }.orEmpty()
-    val repeated = rememberLoaded(minute) { loadRepeatedExits(context, System.currentTimeMillis()) }.orEmpty()
-    val backgroundLocation = rememberLoaded(minute) { loadBackgroundLocation(context) }.orEmpty()
+    val wakeLimit = rememberLoaded(refresh = minute) { loadWakeLimit(context) }.orEmpty()
+    val sinceUpdate = rememberLoaded(refresh = minute) { loadSinceUpdate(context) }.orEmpty()
+    val throttlers = rememberLoaded(refresh = minute) { loadThrottlers(context, emptyMap()) }.orEmpty()
+    val repeated = rememberLoaded(refresh = minute) { loadRepeatedExits(context, System.currentTimeMillis()) }.orEmpty()
+    val backgroundLocation = rememberLoaded(refresh = minute) { loadBackgroundLocation(context) }.orEmpty()
     if (s == null || data == null) return emptyList()
     return remember(s.timeMillis / 10_000, data, wakeLimit, sinceUpdate, throttlers, backgroundLocation, repeated) {
         diagnose(context, s, data, wakeLimit, sinceUpdate = sinceUpdate, throttlers = throttlers, backgroundLocation = backgroundLocation, repeated = repeated)

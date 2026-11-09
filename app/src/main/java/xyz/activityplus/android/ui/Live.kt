@@ -120,17 +120,38 @@ fun AppIcon(pkg: String, size: Dp = 36.dp) {
     }
 }
 
+/**
+ * What a view knows about data it reads off the main thread. Only the first reading can be [Loading]
+ * or [Failed]: once there is a [Value] it stays until a newer one replaces it (see [Loaded.after]).
+ */
 sealed interface Loaded<out T> {
     data object Loading : Loaded<Nothing>
     data class Value<T>(val value: T) : Loaded<T>
     data object Failed : Loaded<Nothing>
+
+    val valueOrNull: T? get() = (this as? Value)?.value
 }
 
+internal fun <T, R> Loaded<T>.map(transform: (T) -> R): Loaded<R> = when (this) {
+    is Loaded.Value -> Loaded.Value(transform(value))
+    Loaded.Loading -> Loaded.Loading
+    Loaded.Failed -> Loaded.Failed
+}
+
+/** What to show once a reading ended as [next]: a failed refresh keeps the value from before. */
+internal fun <T> Loaded<T>.after(next: Loaded<T>): Loaded<T> = if (next is Loaded.Failed && this is Loaded.Value) this else next
+
+/**
+ * Runs [block] on IO and says where the reading stands. [keys] name what is read (an app, a range of
+ * days): when one changes, the old value belongs to something else and is dropped. [refresh] only says
+ * "read again" (a minute passed, the user came back from Android's settings): the value on screen stays
+ * until the new one is there, so a card does not blink out and in, and stays when that reading fails.
+ */
 @Composable
-fun <T> rememberLoadedResult(vararg keys: Any?, block: suspend () -> T): Loaded<T> {
+fun <T> rememberLoadedResult(vararg keys: Any?, refresh: Any? = null, block: suspend () -> T): Loaded<T> {
     val state = remember(*keys) { mutableStateOf<Loaded<T>>(Loaded.Loading) }
-    LaunchedEffect(*keys) {
-        state.value = try {
+    LaunchedEffect(state, refresh) {
+        val next = try {
             Loaded.Value(withContext(Dispatchers.IO) { block() })
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -138,16 +159,19 @@ fun <T> rememberLoadedResult(vararg keys: Any?, block: suspend () -> T): Loaded<
             android.util.Log.w("ActivityPlus", "Could not load data", e)
             Loaded.Failed
         }
+        state.value = state.value.after(next)
     }
     return state.value
 }
 
-/** Runs [block] on IO whenever [keys] change; null while loading or on failure. */
+/**
+ * [rememberLoadedResult] for views that have nothing to say without the data: null while loading and
+ * after a failed first reading. A view that shows a loading note needs the result itself, or the note
+ * would stay for good when the reading failed.
+ */
 @Composable
-fun <T> rememberLoaded(vararg keys: Any?, block: suspend () -> T): T? {
-    val result = rememberLoadedResult(*keys, block = block)
-    return if (result is Loaded.Value) result.value else null
-}
+fun <T> rememberLoaded(vararg keys: Any?, refresh: Any? = null, block: suspend () -> T): T? =
+    rememberLoadedResult(*keys, refresh = refresh, block = block).valueOrNull
 
 /** Counts returns to the screen, as a key for data the user may have just changed in system settings. */
 @Composable

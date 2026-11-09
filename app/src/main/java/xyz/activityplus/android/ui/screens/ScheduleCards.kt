@@ -124,7 +124,7 @@ fun ScheduleCard(onPro: () -> Unit) {
     val scope = rememberCoroutineScope()
     var reading by remember { mutableStateOf(false) }
     var asked by remember { mutableStateOf<Loaded?>(null) }
-    val loaded = rememberLoaded(resumes, grant) { Loaded(if (grant) loadSchedule(context) else PlanCache.get(STALE_MS)) }
+    val loaded = rememberLoaded(grant, refresh = resumes) { Loaded(if (grant) loadSchedule(context) else PlanCache.get(STALE_MS)) }
     val plan = asked?.plan ?: loaded?.plan
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     ScheduleContent(

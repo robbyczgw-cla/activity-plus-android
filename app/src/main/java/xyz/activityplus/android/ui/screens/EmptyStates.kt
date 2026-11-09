@@ -1,5 +1,6 @@
 package xyz.activityplus.android.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -15,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.pro.ProShell
 import xyz.activityplus.android.ui.Actions
+import xyz.activityplus.android.ui.Loaded
 import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
@@ -44,6 +46,15 @@ fun DrainEmptyCard(title: String, access: Boolean) {
             }
         }
     }
+}
+
+/**
+ * In place of data that is not there: "Loading…" while it is read, and that it could not be read when
+ * the reading failed. Without the second a failed reading would look like one that never ends.
+ */
+@Composable
+fun LoadNote(result: Loaded<*>, modifier: Modifier = Modifier, @StringRes loading: Int = R.string.loading) {
+    Note(stringResource(if (result is Loaded.Failed) R.string.fix063_read_failed else loading), modifier)
 }
 
 /** "Not reported by this phone: Cameras, Sensors." Nothing when [parts] is empty. */

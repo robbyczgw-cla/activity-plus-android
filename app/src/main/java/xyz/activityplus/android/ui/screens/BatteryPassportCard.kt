@@ -41,7 +41,7 @@ import java.time.ZoneId
 fun BatteryPassportCard(b: BatteryState, onPro: () -> Unit) {
     val context = LocalContext.current
     // Reloads when the user comes back from Pro or system settings, where the grant is given.
-    val passport = rememberLoaded(rememberResumes()) {
+    val passport = rememberLoaded(refresh = rememberResumes()) {
         BatteryPassport.from(
             BatteryPassportReader.read(context), b.designMah, ChargingStore.get(context).capacity(),
             System.currentTimeMillis(), ZoneId.systemDefault(),

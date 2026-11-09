@@ -110,8 +110,8 @@ fun WakeupCard(onPro: () -> Unit) {
         WakeupHintCard(onPro)
         return
     }
-    val data = rememberLoaded(resumes) { loadWakeups(context) } ?: return
-    val overLimit = rememberLoaded(resumes) { loadWakeLimit(context) }.orEmpty()
+    val data = rememberLoaded(refresh = resumes) { loadWakeups(context) } ?: return
+    val overLimit = rememberLoaded(refresh = resumes) { loadWakeLimit(context) }.orEmpty()
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     WakeupContent(data, overLimit.keys) { selected = it }
     selected?.let { pkg ->

@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -114,14 +113,6 @@ private object StorageAppsLoader {
     }
 }
 
-/** Keeps showing the last result while a refresh runs, so coming back does not flash the loading note. */
-@Composable
-private fun <T> keepLast(value: T?): T? {
-    var kept by remember { mutableStateOf(value) }
-    LaunchedEffect(value) { if (value != null) kept = value }
-    return value ?: kept
-}
-
 // 1. Breakdown
 
 private class BreakdownResult(val parts: StorageApps.Breakdown, val detailed: Boolean)
@@ -156,7 +147,7 @@ fun StorageBreakdownSection() {
     val context = LocalContext.current
     val access = rememberUsageAccess()
     val resumes = rememberResumes()
-    val result = keepLast(rememberLoaded(access, resumes) { loadBreakdown(context, access) })
+    val result = rememberLoaded(access, refresh = resumes) { loadBreakdown(context, access) }
     Card {
         CardHeader(
             stringResource(R.string.storageapps_break_title), Metric.Disk,
@@ -203,7 +194,7 @@ fun StorageCachesSection() {
     val context = LocalContext.current
     val access = rememberUsageAccess()
     val resumes = rememberResumes()
-    val data = keepLast(rememberLoaded(access, resumes) { StorageAppsLoader.load(context, resumes) })
+    val data = rememberLoaded(access, refresh = resumes) { StorageAppsLoader.load(context, resumes) }
     StorageCachesContent(access, data)
 }
 
@@ -284,7 +275,7 @@ fun StorageUnusedSection() {
     val context = LocalContext.current
     val access = rememberUsageAccess()
     val resumes = rememberResumes()
-    val data = keepLast(rememberLoaded(access, resumes) { StorageAppsLoader.load(context, resumes) })
+    val data = rememberLoaded(access, refresh = resumes) { StorageAppsLoader.load(context, resumes) }
     StorageUnusedContent(access, data)
 }
 
