@@ -28,7 +28,6 @@ class ActivityPlusApp : Application() {
         val nm = getSystemService(NotificationManager::class.java)
         // DEFAULT, not LOW: since Android 12 the status bar hides icons of silent notifications,
         // and the icon is the whole point. No sound or vibration, and every update is silent.
-        nm.deleteNotificationChannel("live")
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_LIVE, getString(R.string.channel_live), NotificationManager.IMPORTANCE_DEFAULT).apply {
                 setShowBadge(false)
