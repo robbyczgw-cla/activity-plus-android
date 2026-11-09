@@ -91,16 +91,19 @@ class SensorLogStore private constructor(context: Context) : SQLiteOpenHelper(co
         writableDatabase.insertWithOnConflict("meta", null, ContentValues().apply { put("k", key); put("v", value) }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun prune(nowMillis: Long) {
+    /** Drops what is past its keeping time, at most once a day. The last time is kept in the file, so a restart does not repeat it. */
+    fun pruneDaily(nowMillis: Long) {
+        if (nowMillis - (meta(META_PRUNED)?.toLongOrNull() ?: 0L) <= 86_400_000L) return
         writableDatabase.delete("events", "ts < ?", arrayOf((nowMillis - KEEP_MS).toString()))
+        setMeta(META_PRUNED, nowMillis.toString())
     }
 
     companion object {
         const val FILE = "sensors.db"
-        const val KEEP_MS = 30 * 86_400_000L
+        private const val KEEP_MS = 30 * 86_400_000L
         /** When the first report was stored: before that, the log holds only what Android still remembered. */
         const val META_SINCE = "since_ts"
-        const val META_PRUNED = "pruned_ts"
+        private const val META_PRUNED = "pruned_ts"
 
         @Volatile private var instance: SensorLogStore? = null
 

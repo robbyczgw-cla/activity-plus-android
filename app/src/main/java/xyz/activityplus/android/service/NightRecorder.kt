@@ -154,11 +154,7 @@ class NightRecorder(private val context: Context, private val scope: CoroutineSc
             runCatching {
                 val store = NightStore.get(app)
                 store.save(span)
-                val pruned = store.meta(NightStore.META_PRUNED)?.toLongOrNull() ?: 0L
-                if (now - pruned > 86_400_000L) {
-                    store.prune(now)
-                    store.setMeta(NightStore.META_PRUNED, now.toString())
-                }
+                store.pruneDaily(now)
             }.onFailure { Log.w(TAG, "saving the span failed", it) }
         }
     }

@@ -138,13 +138,16 @@ class WakeupStore private constructor(context: Context) : SQLiteOpenHelper(conte
         writableDatabase.insertWithOnConflict("meta", null, ContentValues().apply { put("k", key); put("v", value) }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun prune(nowMillis: Long, zone: ZoneId, keepDays: Int = 30, keepIntervalDays: Int = 8) {
+    /** Drops what is past its keeping time, at most once a day. The last time is kept in the file, so a restart does not repeat it. */
+    fun pruneDaily(nowMillis: Long, zone: ZoneId) {
+        if (nowMillis - (meta(META_PRUNED)?.toLongOrNull() ?: 0L) <= 86_400_000L) return
         val db = writableDatabase
-        db.delete("days", "day < ?", arrayOf(BackgroundSchedule.dayKey(nowMillis - keepDays * 86_400_000L, zone)))
+        db.delete("days", "day < ?", arrayOf(BackgroundSchedule.dayKey(nowMillis - 30 * 86_400_000L, zone)))
         // Intervals only serve the night and the measured days of the last week.
-        val cutoff = (nowMillis - keepIntervalDays * 86_400_000L).toString()
+        val cutoff = (nowMillis - 8 * 86_400_000L).toString()
         db.delete("intervals", "to_ts < ?", arrayOf(cutoff))
         db.delete("interval_apps", "to_ts < ?", arrayOf(cutoff))
+        setMeta(META_PRUNED, nowMillis.toString())
     }
 
     fun clear() {
@@ -163,7 +166,7 @@ class WakeupStore private constructor(context: Context) : SQLiteOpenHelper(conte
         const val FILE = "wakeups.db"
         const val META_MORNING_DAY = "morning_day"
         const val META_MORNING_TS = "morning_ts"
-        const val META_PRUNED = "pruned_ts"
+        private const val META_PRUNED = "pruned_ts"
 
         /** In the order of Counters' fields, so [counters] can read them by position. */
         private val COLUMNS = listOf("cpu_ms", "wl_ms", "wl_count", "wakeups", "jobs", "job_ms", "syncs", "gps_ms")

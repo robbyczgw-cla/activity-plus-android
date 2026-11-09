@@ -181,12 +181,15 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         writableDatabase.insertWithOnConflict("meta", null, ContentValues().apply { put("k", key); put("v", value) }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun prune(nowMillis: Long, zone: ZoneId, keepDays: Int = 30) {
-        val cutoff = nowMillis - keepDays * 86_400_000L
+    /** Drops what is past its keeping time, at most once a day. The last time is kept in the file, so a restart does not repeat it. */
+    fun pruneDaily(nowMillis: Long, zone: ZoneId) {
+        if (nowMillis - (meta(META_PRUNED)?.toLongOrNull() ?: 0L) <= 86_400_000L) return
+        val cutoff = nowMillis - 30 * 86_400_000L
         val db = writableDatabase
         db.delete("days", "day < ?", arrayOf(xyz.activityplus.android.pro.BackgroundSchedule.dayKey(cutoff, zone)))
         db.delete("intervals", "to_ts < ?", arrayOf(cutoff.toString()))
         db.delete("interval_apps", "to_ts < ?", arrayOf(cutoff.toString()))
+        setMeta(META_PRUNED, nowMillis.toString())
     }
 
     /**
@@ -273,7 +276,7 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         const val META_MORNING_DAY = "morning_day"
         const val META_MORNING_TS = "morning_ts"
         const val META_UNPLUGGED = "unplugged_ts"
-        const val META_PRUNED = "pruned_ts"
+        private const val META_PRUNED = "pruned_ts"
         /** Apps the last report gave impossible values for (see ProParser.BROKEN_FACTOR). */
         const val META_LEFT_OUT = "left_out"
         /** Units per mAh of this phone's battery report, once confirmed (see ChargeUnit, [noteUnit]). */

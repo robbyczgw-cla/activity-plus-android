@@ -131,11 +131,7 @@ class BackgroundSampler(private val context: Context, private val scope: Corouti
         store.save(next, interval, zone)
         lastRun = time
         if (trigger == Trigger.MORNING) store.setMeta(BackgroundStore.META_MORNING_TS, time.toString())
-        val pruned = store.meta(BackgroundStore.META_PRUNED)?.toLongOrNull() ?: 0L
-        if (time - pruned > 86_400_000L) {
-            store.prune(time, zone)
-            store.setMeta(BackgroundStore.META_PRUNED, time.toString())
-        }
+        store.pruneDaily(time, zone)
     }
 
     companion object {

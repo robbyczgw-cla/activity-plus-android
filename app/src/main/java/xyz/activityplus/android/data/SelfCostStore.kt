@@ -63,15 +63,18 @@ class SelfCostStore private constructor(context: Context) : SQLiteOpenHelper(con
         return out
     }
 
-    fun meta(key: String): String? =
+    private fun meta(key: String): String? =
         readableDatabase.rawQuery("SELECT v FROM meta WHERE k = ?", arrayOf(key)).use { c -> if (c.moveToFirst()) c.getString(0) else null }
 
-    fun setMeta(key: String, value: String) {
+    private fun setMeta(key: String, value: String) {
         writableDatabase.insertWithOnConflict("meta", null, ContentValues().apply { put("k", key); put("v", value) }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun prune(nowMillis: Long, zone: ZoneId, keepDays: Int = 30) {
-        writableDatabase.delete("days", "day < ?", arrayOf(BackgroundSchedule.dayKey(nowMillis - keepDays * 86_400_000L, zone)))
+    /** Drops what is past its keeping time, at most once a day. The last time is kept in the file, so a restart does not repeat it. */
+    fun pruneDaily(nowMillis: Long, zone: ZoneId) {
+        if (nowMillis - (meta(META_PRUNED)?.toLongOrNull() ?: 0L) <= 86_400_000L) return
+        writableDatabase.delete("days", "day < ?", arrayOf(BackgroundSchedule.dayKey(nowMillis - 30 * 86_400_000L, zone)))
+        setMeta(META_PRUNED, nowMillis.toString())
     }
 
     fun clear() {
@@ -88,7 +91,7 @@ class SelfCostStore private constructor(context: Context) : SQLiteOpenHelper(con
 
     companion object {
         const val FILE = "selfcost.db"
-        const val META_PRUNED = "pruned_ts"
+        private const val META_PRUNED = "pruned_ts"
 
         /** In the order of Counters' fields, so [counters] can read them by position. */
         private val COLUMNS = listOf("cpu_ms", "wl_ms", "wl_count", "wakeups", "jobs", "data_bytes", "service_ms")

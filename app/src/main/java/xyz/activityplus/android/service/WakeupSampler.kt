@@ -110,11 +110,7 @@ object WakeupSampler {
         store.save(next, interval, zone)
         lastRun = next.timeMillis
         if (trigger == Trigger.MORNING) store.setMeta(WakeupStore.META_MORNING_TS, next.timeMillis.toString())
-        val pruned = store.meta(WakeupStore.META_PRUNED)?.toLongOrNull() ?: 0L
-        if (next.timeMillis - pruned > 86_400_000L) {
-            store.prune(next.timeMillis, zone)
-            store.setMeta(WakeupStore.META_PRUNED, next.timeMillis.toString())
-        }
+        store.pruneDaily(next.timeMillis, zone)
         return true
     }
 }
