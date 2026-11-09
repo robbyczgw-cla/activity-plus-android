@@ -2,8 +2,6 @@ package xyz.activityplus.android.ui.screens
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Intent
-import android.net.Uri
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -51,6 +49,7 @@ import xyz.activityplus.android.pro.ProReport
 import xyz.activityplus.android.pro.ProShell
 import xyz.activityplus.android.pro.ProShell.ready
 import xyz.activityplus.android.pro.ShellService
+import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.AppIcon
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
@@ -177,21 +176,18 @@ private fun AccessCard(access: ProShell.Access, running: Boolean, onMeasure: () 
             }
             ProShell.Access.SHIZUKU_NOT_RUNNING -> {
                 Note(stringResource(R.string.pro_not_running_body))
-                OutlinedButton(onClick = {
-                    context.packageManager.getLaunchIntentForPackage(ProShell.SHIZUKU_PACKAGE)?.let { context.startActivity(it) }
-                }, modifier = Modifier.padding(top = 10.dp)) { Text(stringResource(R.string.pro_open_shizuku)) }
+                OutlinedButton(onClick = { Actions.openShizuku(context) }, modifier = Modifier.padding(top = 10.dp)) {
+                    Text(stringResource(R.string.pro_open_shizuku))
+                }
             }
             ProShell.Access.SHIZUKU_NOT_INSTALLED, ProShell.Access.SHIZUKU_TOO_OLD -> {
                 Step(1, stringResource(R.string.pro_step_install))
                 Step(2, stringResource(R.string.pro_step_debugging))
                 Step(3, stringResource(R.string.pro_step_start))
                 Step(4, stringResource(R.string.pro_step_back))
-                OutlinedButton(onClick = {
-                    val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${ProShell.SHIZUKU_PACKAGE}"))
-                    runCatching { context.startActivity(market) }.onFailure {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/")))
-                    }
-                }, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.pro_get_shizuku)) }
+                OutlinedButton(onClick = { Actions.getShizuku(context) }, modifier = Modifier.padding(top = 8.dp)) {
+                    Text(stringResource(R.string.pro_get_shizuku))
+                }
                 Spacer(Modifier.height(10.dp))
                 Text(stringResource(R.string.pro_pc_title), style = MaterialTheme.typography.titleSmall)
                 Note(stringResource(R.string.pro_pc_body))

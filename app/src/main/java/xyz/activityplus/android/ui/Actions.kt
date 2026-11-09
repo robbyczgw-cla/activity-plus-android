@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import xyz.activityplus.android.core.Diagnosis
+import xyz.activityplus.android.pro.ProShell
 
 /** Deep links into the system screens that actually fix things. */
 object Actions {
@@ -65,6 +66,26 @@ object Actions {
 
     fun website(context: Context) = launch(context, Intent(Intent.ACTION_VIEW, Uri.parse("https://activityplus.xyz")))
 
+    /** Android asks before it removes the app, every time; App info where that dialog is missing. */
+    fun uninstall(context: Context, pkg: String) {
+        if (!launch(context, Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg")))) appInfo(context, pkg)
+    }
+
+    /** The Shizuku app itself; nothing happens when it is not installed. */
+    fun openShizuku(context: Context) {
+        context.packageManager.getLaunchIntentForPackage(ProShell.SHIZUKU_PACKAGE)?.let { launch(context, it) }
+    }
+
+    /** Where to get Shizuku: its store page, or its website on a phone without a store. */
+    fun getShizuku(context: Context) {
+        val store = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${ProShell.SHIZUKU_PACKAGE}"))
+        if (!launch(context, store)) launch(context, Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/")))
+    }
+
+    /**
+     * The one place that starts another app's screen. A phone may lack any of them (vendors remove settings
+     * pages, some have no store or browser) or refuse it, so the callers get false and take their fallback.
+     */
     private fun launch(context: Context, intent: Intent): Boolean = try {
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true

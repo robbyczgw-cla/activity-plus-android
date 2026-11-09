@@ -2,11 +2,8 @@ package xyz.activityplus.android.ui.screens
 
 import android.app.usage.StorageStatsManager
 import android.app.usage.UsageStatsManager
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.net.Uri
 import android.os.Environment
 import android.os.Process
 import android.os.StatFs
@@ -266,17 +263,6 @@ private fun AppLine(
 
 // 4. Unused apps
 
-/** Android shows its own confirmation every time; nothing is removed without it. */
-private fun uninstall(context: Context, pkg: String) {
-    try {
-        context.startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    } catch (_: ActivityNotFoundException) {
-        Actions.appInfo(context, pkg)
-    } catch (_: SecurityException) {
-        Actions.appInfo(context, pkg)
-    }
-}
-
 private const val COLLAPSED_ROWS = 8
 
 @Composable
@@ -335,7 +321,7 @@ internal fun StorageUnusedContent(access: Boolean, data: StorageAppsData?) {
                 AppLine(
                     a, "", detail = stringResource(R.string.storageapps_detail, Format.bytes(a.sizeBytes).toString(), last),
                     trailing = {
-                        TextButton(onClick = { uninstall(context, a.pkg) }) { Text(stringResource(R.string.storageapps_uninstall)) }
+                        TextButton(onClick = { Actions.uninstall(context, a.pkg) }) { Text(stringResource(R.string.storageapps_uninstall)) }
                     },
                 )
             }
