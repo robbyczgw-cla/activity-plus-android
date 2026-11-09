@@ -105,7 +105,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        if (app.prefs.current.onboarded && app.prefs.current.live) runCatching { MonitorService.start(this) }
+        if (app.prefs.current.onboarded && app.prefs.current.live) MonitorService.start(this)
     }
 
     private val app get() = ActivityPlusApp.instance

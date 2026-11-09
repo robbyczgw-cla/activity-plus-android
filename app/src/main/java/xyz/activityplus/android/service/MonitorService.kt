@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -215,8 +216,14 @@ class MonitorService : Service() {
     companion object {
         private const val CLIENT = "service"
 
+        /**
+         * Android refuses a foreground service started from the background (12 and later), and some vendors
+         * refuse it after a restart too. Then nothing measures until the app is opened, which starts it again;
+         * caught here so no caller can crash on it.
+         */
         fun start(context: Context) {
-            context.startForegroundService(Intent(context, MonitorService::class.java))
+            runCatching { context.startForegroundService(Intent(context, MonitorService::class.java)) }
+                .onFailure { Log.w("MonitorService", "start refused", it) }
         }
 
         fun stop(context: Context) {
