@@ -4,9 +4,7 @@
     <string name="bg_setting_title">Medición automática de la batería</string>
     <string name="bg_setting_hint">Lee el informe de batería de Android cada 3 horas y al conectar el cargador, para 30 días de batería por app.</string>
     <string name="bg_night_title">Anoche</string>
-    <string name="bg_night_lost">de la batería usada durante la noche</string>
     <string name="bg_night_quiet">Ninguna app destacó.</string>
-    <string name="bg_note_report">Del informe de batería de Android.</string>
     <string name="bg_today_title">Consumo total de batería hoy</string>
     <string name="bg_today_caption">Informe de Android</string>
     <string name="bg_today_empty">Todavía no hay nada medido hoy. El informe de Android se lee cada 3 horas y al conectar el cargador.</string>

@@ -4,7 +4,6 @@
     <string name="sc_caption">アプリが設定した内容</string>
     <string name="sc_hint">次に端末を起こすアプリと、アプリがどのくらいの頻度で予定しているかを確認できます。プロページでパソコンからの許可か Shizuku が必要です。</string>
     <string name="sc_reading">アプリが設定したアラームとジョブを読み取っています …</string>
-    <string name="sc_failed">Android からアラームの一覧を取得できませんでした。後でもう一度お試しください。</string>
     <string name="sc_shizuku">Shizuku 経由で、アプリが設定したアラームとジョブを読み取ります。バックグラウンドでは何も読み取りません。</string>
     <string name="sc_read_now">今すぐ読み取る</string>
     <string name="sc_read_again">もう一度読み取る</string>

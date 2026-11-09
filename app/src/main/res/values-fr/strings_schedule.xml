@@ -4,7 +4,6 @@
     <string name="sc_caption">Ce que les apps ont programmé</string>
     <string name="sc_hint">Voyez quelle app va réveiller le téléphone ensuite et à quelle fréquence les apps prévoient de le faire. Nécessite l\'autorisation depuis un ordinateur ou Shizuku sur la page pro.</string>
     <string name="sc_reading">Lecture des alarmes et tâches programmées par les apps …</string>
-    <string name="sc_failed">Android n\'a pas fourni sa liste d\'alarmes. Réessayez plus tard.</string>
     <string name="sc_shizuku">Lisez les alarmes et tâches programmées par les apps, via Shizuku. Rien n\'est lu en arrière-plan.</string>
     <string name="sc_read_now">Lire maintenant</string>
     <string name="sc_read_again">Relire</string>

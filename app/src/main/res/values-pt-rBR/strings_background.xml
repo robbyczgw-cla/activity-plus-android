@@ -4,9 +4,7 @@
     <string name="bg_setting_title">Medição automática da bateria</string>
     <string name="bg_setting_hint">Lê o relatório de bateria do Android a cada 3 horas e quando o celular é conectado ao carregador, para 30 dias de bateria por app.</string>
     <string name="bg_night_title">Noite passada</string>
-    <string name="bg_night_lost">da bateria usada durante a noite</string>
     <string name="bg_night_quiet">Nenhum app se destacou.</string>
-    <string name="bg_note_report">Do relatório de bateria do próprio Android.</string>
     <string name="bg_today_title">Uso total de bateria hoje</string>
     <string name="bg_today_caption">Relatório do Android</string>
     <string name="bg_today_empty">Nada medido ainda hoje. O relatório do Android é lido a cada 3 horas e quando o celular é conectado ao carregador.</string>

@@ -10,8 +10,6 @@
     <string name="not_reported">No informado</string>
     <string name="delete">Eliminar</string>
     <string name="cancel">Cancelar</string>
-    <string name="move_up">Subir</string>
-    <string name="move_down">Bajar</string>
 
     <string name="channel_live">Estado en directo</string>
     <string name="channel_live_desc">Los valores de la barra de estado. Desactívalo en los ajustes de Activity+.</string>
@@ -34,7 +32,6 @@
     <string name="card_memory">Memoria</string>
     <string name="card_network">Red</string>
     <string name="card_storage">Almacenamiento</string>
-    <string name="card_cpu">CPU</string>
     <string name="card_temperature">Temperatura</string>
     <string name="battery_no_current">Este teléfono no informa de la corriente</string>
     <string name="battery_charging">Entrando en la batería</string>
@@ -60,9 +57,6 @@
     <string name="storage_of">de %1$s</string>
     <string name="storage_free">Libre</string>
     <string name="storage_used">Usado</string>
-    <string name="cpu_cores">%1$d núcleos</string>
-    <string name="cpu_clock_note">Frecuencia media</string>
-    <string name="cpu_own">Activity+ en sí</string>
     <string name="temp_battery">Temperatura de la batería</string>
     <string name="temp_headroom">Hasta la limitación</string>
     <string name="thermal_none">Normal</string>
@@ -70,8 +64,6 @@
     <string name="thermal_moderate">Limitado</string>
     <string name="thermal_severe">Caliente</string>
     <string name="thermal_critical">Crítico</string>
-    <string name="busiest_title">Lo que más consume hoy</string>
-    <string name="busiest_caption">Parte de la batería</string>
     <string name="method_foreground">Medido: la potencia consumida mientras una app está en pantalla se atribuye a esa app. Android no permite que las apps vean el consumo de batería en segundo plano de las demás.</string>
 
     <string name="apps_subtitle">Todas las apps, con batería, tiempo en pantalla, datos y almacenamiento</string>
@@ -119,7 +111,6 @@
     <string name="plug_usb">USB</string>
     <string name="plug_wireless">Inalámbrica</string>
     <string name="plug_dock">Base</string>
-    <string name="charging_into_battery">A la batería</string>
     <string name="charging_adapter_offers">El cargador ofrece</string>
     <string name="charging_time_to_full">Llena en</string>
     <string name="not_charging_badge">Sin cargar</string>
@@ -285,7 +276,6 @@
     <string name="hw_governor">Governor</string>
     <string name="hw_abi">Arquitectura</string>
     <string name="hw_gpu">Gráficos</string>
-    <string name="hw_memory_storage">Memoria y almacenamiento</string>
     <string name="hw_ram">RAM</string>
     <string name="hw_zram">Comprimida (zram)</string>
     <string name="hw_internal">Almacenamiento interno</string>

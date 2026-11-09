@@ -25,9 +25,4 @@
     <string name="wk_detail_gps">Posizione oggi</string>
     <string name="wk_detail_usual">Giorno abituale</string>
     <string name="wk_detail_chart">Risvegli al giorno</string>
-    <plurals name="wk_night_line">
-        <item quantity="one">%1$s ha svegliato il telefono %2$d volta la notte scorsa</item>
-        <item quantity="other">%1$s ha svegliato il telefono %2$d volte la notte scorsa</item>
-    </plurals>
-    <string name="wk_night_awake">%1$s ha avuto %2$s di tempo di wakelock la notte scorsa (somma limitata)</string>
 </resources>

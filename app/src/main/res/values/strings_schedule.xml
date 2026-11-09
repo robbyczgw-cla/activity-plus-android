@@ -5,7 +5,6 @@
     <string name="sc_caption">What apps have set</string>
     <string name="sc_hint">See which app will wake the phone next and how often apps plan to. Needs the computer grant or Shizuku on the pro page.</string>
     <string name="sc_reading">Reading the alarms and jobs apps have set …</string>
-    <string name="sc_failed">Android did not hand out its alarm list. Try again later.</string>
     <string name="sc_shizuku">Read the alarms and jobs apps have set, through Shizuku. Nothing is read in the background.</string>
     <string name="sc_read_now">Read now</string>
     <string name="sc_read_again">Read again</string>

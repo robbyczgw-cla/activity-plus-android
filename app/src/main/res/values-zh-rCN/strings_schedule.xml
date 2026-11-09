@@ -4,7 +4,6 @@
     <string name="sc_caption">应用设置的内容</string>
     <string name="sc_hint">查看下一个会唤醒手机的应用，以及应用计划唤醒的频率。需要在专业页面授予电脑权限或使用 Shizuku。</string>
     <string name="sc_reading">正在读取应用设置的闹钟和任务…</string>
-    <string name="sc_failed">Android 未返回闹钟列表。请稍后再试。</string>
     <string name="sc_shizuku">通过 Shizuku 读取应用设置的闹钟和任务。后台不会读取任何内容。</string>
     <string name="sc_read_now">立即读取</string>
     <string name="sc_read_again">再次读取</string>

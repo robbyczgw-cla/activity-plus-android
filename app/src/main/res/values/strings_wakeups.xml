@@ -25,9 +25,4 @@
     <string name="wk_detail_gps">Location today</string>
     <string name="wk_detail_usual">Usual day</string>
     <string name="wk_detail_chart">Wakeups per day</string>
-    <plurals name="wk_night_line">
-        <item quantity="one">%1$s woke the phone %2$d time last night</item>
-        <item quantity="other">%1$s woke the phone %2$d times last night</item>
-    </plurals>
-    <string name="wk_night_awake">%1$s had %2$s wakelock time last night (capped sum)</string>
 </resources>

@@ -13,7 +13,6 @@
     <string name="a11y_series_power">Leistung in den letzten Minuten</string>
     <string name="a11y_series_memory">Belegter Arbeitsspeicher in den letzten Minuten</string>
     <string name="a11y_series_download">Download-Geschwindigkeit in den letzten Minuten</string>
-    <string name="a11y_series_temperature">Akkutemperatur in den letzten Minuten</string>
     <string name="a11y_cpu_cores">CPU-Takt pro Kern</string>
     <string name="a11y_ram_day">Belegter Arbeitsspeicher in den letzten 24 Stunden</string>
     <string name="a11y_history_subject">%1$s, letzte %2$s</string>
