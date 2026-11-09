@@ -27,6 +27,7 @@ import xyz.activityplus.android.R
 import xyz.activityplus.android.core.AppUsage
 import xyz.activityplus.android.core.DrainTracker
 import xyz.activityplus.android.core.SYSTEM_ROW
+import xyz.activityplus.android.core.appLabel
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
@@ -71,9 +72,7 @@ fun appName(context: Context, pkg: String, labels: Map<String, String>): String 
     DrainTracker.SCREEN_OFF -> context.getString(R.string.row_screen_off)
     DrainTracker.SCREEN_ON_OTHER -> context.getString(R.string.row_screen_on_other)
     SYSTEM_ROW -> context.getString(R.string.row_system)
-    else -> labels[pkg] ?: runCatching {
-        context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString()
-    }.getOrDefault(pkg)
+    else -> labels[pkg] ?: context.appLabel(pkg)
 }
 
 /** Per-app usage plus measured energy for a range of days ending today. */

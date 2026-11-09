@@ -20,6 +20,7 @@ import xyz.activityplus.android.data.ChargingStore
 import xyz.activityplus.android.core.SessionTracker
 import xyz.activityplus.android.widget.WidgetUpdater
 import xyz.activityplus.android.core.Snapshot
+import xyz.activityplus.android.core.appLabel
 
 /**
  * Keeps measuring while the app is closed: the status notification, one history row per minute,
@@ -190,10 +191,7 @@ class MonitorService : Service() {
         }
     }
 
-    private fun label(pkg: String): String = labels.getOrPut(pkg) {
-        runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() }
-            .getOrDefault(pkg)
-    }
+    private fun label(pkg: String): String = labels.getOrPut(pkg) { appLabel(pkg) }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
