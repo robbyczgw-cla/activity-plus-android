@@ -4,9 +4,7 @@ import android.app.usage.StorageStatsManager
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import android.os.Environment
 import android.os.Process
-import android.os.StatFs
 import android.os.storage.StorageManager
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -40,6 +38,7 @@ import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.core.ForegroundTracker
 import xyz.activityplus.android.core.PackageStorage
 import xyz.activityplus.android.core.StorageApps
+import xyz.activityplus.android.core.readStorage
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.AppIcon
 import xyz.activityplus.android.ui.components.Card
@@ -124,15 +123,9 @@ private fun <T> keepLast(value: T?): T? {
 private class BreakdownResult(val parts: StorageApps.Breakdown, val detailed: Boolean)
 
 private fun loadBreakdown(context: Context, access: Boolean): BreakdownResult {
-    val stats = context.getSystemService(StorageStatsManager::class.java)
-    var total = runCatching { stats.getTotalBytes(StorageManager.UUID_DEFAULT) }.getOrNull()
-    var free = runCatching { stats.getFreeBytes(StorageManager.UUID_DEFAULT) }.getOrNull()
-    if (total == null || free == null) {
-        val fs = StatFs(Environment.getDataDirectory().path)
-        total = fs.totalBytes
-        free = fs.availableBytes
-    }
+    val device = readStorage(context)
     if (access) {
+        val stats = context.getSystemService(StorageStatsManager::class.java)
         val user = Process.myUserHandle()
         val internal = runCatching { stats.queryStatsForUser(StorageManager.UUID_DEFAULT, user) }.getOrNull()
         val external = runCatching { stats.queryExternalStatsForUser(StorageManager.UUID_DEFAULT, user) }.getOrNull()
@@ -141,11 +134,11 @@ private fun loadBreakdown(context: Context, access: Boolean): BreakdownResult {
             // adding ExternalStorageStats.getAppBytes() would count them twice.
             val apps = internal.appBytes + internal.dataBytes
             return BreakdownResult(
-                StorageApps.breakdown(total, free, apps, external.imageBytes, external.videoBytes, external.audioBytes), true,
+                StorageApps.breakdown(device.totalBytes, device.freeBytes, apps, external.imageBytes, external.videoBytes, external.audioBytes), true,
             )
         }
     }
-    return BreakdownResult(StorageApps.breakdown(total, free, 0, 0, 0, 0), false)
+    return BreakdownResult(StorageApps.breakdown(device.totalBytes, device.freeBytes, 0, 0, 0, 0), false)
 }
 
 @Composable

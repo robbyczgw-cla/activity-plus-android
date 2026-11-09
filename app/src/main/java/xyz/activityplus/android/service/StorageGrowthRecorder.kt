@@ -2,9 +2,7 @@ package xyz.activityplus.android.service
 
 import android.app.usage.StorageStatsManager
 import android.content.Context
-import android.os.Environment
 import android.os.Process
-import android.os.StatFs
 import android.os.storage.StorageManager
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
@@ -13,6 +11,7 @@ import kotlinx.coroutines.launch
 import xyz.activityplus.android.core.AppStorageSize
 import xyz.activityplus.android.core.ForegroundTracker
 import xyz.activityplus.android.core.StorageGrowth
+import xyz.activityplus.android.core.readStorage
 import xyz.activityplus.android.data.StorageGrowthStore
 import java.time.Instant
 import java.time.LocalDateTime
@@ -59,10 +58,10 @@ object StorageGrowthRecorder {
             }
             val now = local(nowMillis)
             if (!StorageGrowth.due(now, lastDay)) return false
-            val (total, free) = device(context)
+            val device = readStorage(context)
             val apps = if (ForegroundTracker.hasUsageAccess(context)) apps(context) else null
             val today = now.toLocalDate()
-            store.save(today, nowMillis, total, free, apps)
+            store.save(today, nowMillis, device.totalBytes, device.freeBytes, apps)
             store.prune(today.minusDays(StorageGrowth.RETENTION_DAYS - 1))
             lastDay = today
             true
@@ -76,14 +75,6 @@ object StorageGrowthRecorder {
     }
 
     private fun local(millis: Long) = LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneId.systemDefault())
-
-    private fun device(context: Context): Pair<Long, Long> = try {
-        val stats = context.getSystemService(StorageStatsManager::class.java)
-        stats.getTotalBytes(StorageManager.UUID_DEFAULT) to stats.getFreeBytes(StorageManager.UUID_DEFAULT)
-    } catch (_: Exception) {
-        val fs = StatFs(Environment.getDataDirectory().path)
-        fs.totalBytes to fs.availableBytes
-    }
 
     /** Only the storage of every installed package; nothing of AppUsageReader's events and network work. */
     private fun apps(context: Context): Map<String, AppStorageSize> {

@@ -21,6 +21,18 @@ import android.os.storage.StorageManager
 import java.io.File
 
 /**
+ * Size and free space of the internal storage, as Android's own storage screen counts them. A phone that
+ * refuses that (StorageStatsManager is a system service call) still has the data partition's numbers.
+ */
+fun readStorage(context: Context): StorageState = try {
+    val stats = context.getSystemService(StorageStatsManager::class.java)
+    StorageState(stats.getTotalBytes(StorageManager.UUID_DEFAULT), stats.getFreeBytes(StorageManager.UUID_DEFAULT))
+} catch (_: Exception) {
+    val fs = StatFs(Environment.getDataDirectory().path)
+    StorageState(fs.totalBytes, fs.availableBytes)
+}
+
+/**
  * Builds one [Snapshot] per call. Keeps the previous counters for rates, so call it from one
  * coroutine only (the [Monitor] loop).
  */
@@ -29,7 +41,6 @@ class SystemSampler(private val context: Context) {
     private val activityManager = context.getSystemService(ActivityManager::class.java)
     private val powerManager = context.getSystemService(PowerManager::class.java)
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
-    private val storageStats = context.getSystemService(StorageStatsManager::class.java)
     val foreground = ForegroundTracker(context)
 
     private var lastRx = -1L
@@ -203,15 +214,7 @@ class SystemSampler(private val context: Context) {
 
     private fun storage(now: Long): StorageState {
         storageCache?.let { if (now - storageTime < 30_000) return it }
-        val state = try {
-            StorageState(
-                totalBytes = storageStats.getTotalBytes(StorageManager.UUID_DEFAULT),
-                freeBytes = storageStats.getFreeBytes(StorageManager.UUID_DEFAULT),
-            )
-        } catch (_: Exception) {
-            val fs = StatFs(Environment.getDataDirectory().path)
-            StorageState(fs.totalBytes, fs.availableBytes)
-        }
+        val state = readStorage(context)
         storageCache = state
         storageTime = now
         return state
