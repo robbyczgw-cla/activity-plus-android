@@ -63,19 +63,19 @@ class StorageGrowthStore private constructor(context: Context) : SQLiteOpenHelpe
         writableDatabase.delete("apps", "day < ?", arrayOf(key))
     }
 
+    // The day columns hold LocalDate.toString(): written by [save], or by the import, which only lets plain
+    // dates through (DataTables.validDay). So the reads below parse them without a second check.
+
     fun lastDay(): LocalDate? =
         readableDatabase.rawQuery("SELECT MAX(day) FROM device", null).use { c ->
-            if (c.moveToFirst() && !c.isNull(0)) runCatching { LocalDate.parse(c.getString(0)) }.getOrNull() else null
+            if (c.moveToFirst() && !c.isNull(0)) LocalDate.parse(c.getString(0)) else null
         }
 
     /** From [from] on, oldest first. */
     fun device(from: LocalDate): List<DeviceStorageDay> {
         val out = ArrayList<DeviceStorageDay>()
         readableDatabase.rawQuery("SELECT day, ts, total, free FROM device WHERE day >= ? ORDER BY day", arrayOf(from.toString())).use { c ->
-            while (c.moveToNext()) {
-                val day = runCatching { LocalDate.parse(c.getString(0)) }.getOrNull() ?: continue
-                out += DeviceStorageDay(day, c.getLong(1), c.getLong(2), c.getLong(3))
-            }
+            while (c.moveToNext()) out += DeviceStorageDay(LocalDate.parse(c.getString(0)), c.getLong(1), c.getLong(2), c.getLong(3))
         }
         return out
     }
@@ -91,9 +91,7 @@ class StorageGrowthStore private constructor(context: Context) : SQLiteOpenHelpe
                 entry.second[c.getString(2)] = AppStorageSize(c.getLong(3), c.getLong(4), c.getLong(5))
             }
         }
-        return days.mapNotNull { (key, v) ->
-            runCatching { LocalDate.parse(key) }.getOrNull()?.let { AppStorageSnapshot(it, v.first, v.second) }
-        }
+        return days.map { (day, v) -> AppStorageSnapshot(LocalDate.parse(day), v.first, v.second) }
     }
 
     companion object {
