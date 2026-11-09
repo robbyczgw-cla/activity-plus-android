@@ -21,8 +21,14 @@
 ## 0.6.0 (21.10.2026)
 - Today at a glance, grouped and foldable cards, no silent gaps, Activity+'s own cost, landscape/tablet, import, accessibility, reviewed translations
 
+## 0.6.1 to 0.6.3 (28.10.2026)
+- "Since the update" without absurd factors; the battery report's unit read from the report; fixes from two code reviews (units decided once per phone, import, no hangs, honest wording)
+
+## 0.6.4 (07.11.2026)
+- Fixes from tests on a real phone: counters read in portions, real wakers first, impossible rows of the battery report left out, jobs when the alarm list is hidden
+
 ## Next
 - [ ] Test on real phones (fuel gauge sign and units differ per vendor; per-core clocks; thermal headroom)
-- [ ] Data cap alert, "unusual for this app" for data and screen time
-- [ ] Publish: GitHub releases, IzzyOnDroid, F-Droid (draft metadata in docs/fdroid)
+- [ ] "Unusual for this app" for data and screen time
+- [ ] Publish: IzzyOnDroid, F-Droid (draft metadata in docs/fdroid)
 - [ ] Real-device check of the maker settings texts (vivo, Xiaomi, Samsung, OnePlus) in all languages
