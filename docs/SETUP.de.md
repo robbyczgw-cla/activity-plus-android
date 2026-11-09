@@ -73,7 +73,7 @@ Ohne Computer empfehlen wir den geführten Shizuku-Weg unten. Ein Computer ist d
 5. USB-Debugging und Entwickleroptionen wieder ausschalten.
 6. In Activity+ steht unter *Genau messen* jetzt **Bereit (PC-Freigabe, nur Akku)**.
 
-Mit dieser Freigabe liest Activity+ den Akkubericht auch selbst: beim Einstecken, jeden Morgen und alle drei Stunden im Akkubetrieb. Daraus entstehen die Karte „Letzte Nacht“, „Hintergrund heute“ und 30 Tage Hintergrund-Verlauf pro App. Ausschalten unter Einstellungen → *Automatische Hintergrundmessung*.
+Mit dieser Freigabe liest Activity+ den Akkubericht auch selbst: beim Einstecken, jeden Morgen und alle drei Stunden im Akkubetrieb. Daraus entstehen die Karte „Letzte Nacht“, „Gesamter Akkuverbrauch heute“ und 30 Tage Akku pro App. Ausschalten unter Einstellungen → *Automatische Akku-Messung*.
 
 Ohne Kabel? *Debugging über WLAN* (ab Android 11) geht genauso: einmal mit `adb pair <ip>:<port> <code>` koppeln,
 dann `adb connect <ip>:<port>` und die Zeile oben ausführen.
@@ -111,7 +111,8 @@ Den Zugriff kannst du jederzeit unter App-Info → Berechtigungen zurücknehmen.
 - Nach dem Koppeln eines Computers für Debugging über WLAN: ihn unter *Debugging über WLAN → Gekoppelte Geräte*
   entfernen und in den Entwickleroptionen *USB-Debugging-Autorisierungen aufheben* antippen.
 - Die Freigabe erlaubt Activity+, Systemberichte zu lesen, die grundsätzlich mehr als Akkuwerte enthalten.
-  Activity+ liest nur den Akkubericht, hat keine Internet-Berechtigung, und der Quellcode liegt in diesem Repo.
+  Activity+ führt nur die lesenden Berichte aus Abschnitt 4 aus, hat keine Internet-Berechtigung, und der
+  Quellcode liegt in diesem Repo.
   Mit der Deinstallation von Activity+ ist die Freigabe weg.
 
 ## 7. Wenn die Freigabe fehlt

@@ -73,7 +73,7 @@ For setup without a computer, use the guided Shizuku route below. A computer is 
 5. Turn USB debugging and developer options off again.
 6. In Activity+, *Measure precisely* now says **Ready (computer grant, battery only)**.
 
-With this grant Activity+ also reads the battery report on its own: when you plug in, each morning and every three hours on battery. That gives the "Last night" card, "Background today" and a 30-day background history per app. Turn it off in Settings → *Automatic background measurement*.
+With this grant Activity+ also reads the battery report on its own: when you plug in, each morning and every three hours on battery. That gives the "Last night" card, "Total battery use today" and 30 days of battery per app. Turn it off in Settings → *Automatic battery measurement*.
 
 No cable? *Wireless debugging* (Android 11+) works the same way: pair once with `adb pair <ip>:<port> <code>`,
 then `adb connect <ip>:<port>` and run the line above.
@@ -110,7 +110,8 @@ You can take the access back any time in app info → Permissions.
 - After pairing a computer for wireless debugging, remove it under *Wireless debugging → Paired devices* and
   tap *Revoke USB debugging authorizations* in developer options.
 - The grant lets Activity+ read system reports, which in principle include more than battery figures.
-  Activity+ reads only the battery report, has no internet permission, and the source is in this repository.
+  Activity+ runs only the read-only reports listed in section 4, has no internet permission, and the source is
+  in this repository.
   Uninstalling Activity+ removes the grant.
 
 ## 7. When the grant is gone
