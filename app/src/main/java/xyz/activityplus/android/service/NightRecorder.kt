@@ -66,7 +66,7 @@ class NightRecorder(private val context: Context, private val scope: CoroutineSc
     }
 
     fun stop() {
-        runCatching { context.unregisterReceiver(receiver) }
+        context.unregisterReceiver(receiver)
         open = null
     }
 

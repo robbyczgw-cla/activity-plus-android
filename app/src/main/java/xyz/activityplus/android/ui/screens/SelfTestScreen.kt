@@ -106,7 +106,7 @@ private suspend fun collectSelfTest(c: Context): Checks {
             (if (count == 0) empty else works) to "$count apps"
         }
     }
-    val monitors = runCatching { PowerMonitors.read(c) }.getOrNull()
+    val monitors = PowerMonitors.read(c)
     rows += Check(c.getString(R.string.st_monitors), if (!PowerMonitors.possible()) absent else if (monitors == null) absent else works, "${monitors?.size ?: 0} monitors")
     add(c.getString(R.string.st_exits)) {
         if (Build.VERSION.SDK_INT < 30) absent to "" else if (c.checkSelfPermission("android.permission.DUMP") != android.content.pm.PackageManager.PERMISSION_GRANTED) grant to "" else {

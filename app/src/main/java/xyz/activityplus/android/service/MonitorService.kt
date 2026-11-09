@@ -197,7 +197,8 @@ class MonitorService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
-        runCatching { unregisterReceiver(receiver) }
+        // All registered in onCreate, which has run in full when Android calls this.
+        unregisterReceiver(receiver)
         night.stop()
         updates.stop()
         thermal.stop()

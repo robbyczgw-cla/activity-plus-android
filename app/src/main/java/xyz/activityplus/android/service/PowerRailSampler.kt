@@ -34,12 +34,13 @@ object PowerRailSampler {
         if (!PowerMonitors.possible() || nowMillis - lastTick < PERIOD_MS) return
         lastTick = nowMillis
         val appContext = context.applicationContext
-        scope.launch(Dispatchers.IO) { runCatching { sample(appContext, PERIOD_MS / 2) } }
+        scope.launch(Dispatchers.IO) { sample(appContext, PERIOD_MS / 2) }
     }
 
     /**
      * Reads the monitors and stores the energy since the last stored reading, unless that was less than
      * [minGapMs] ago. Returns the readings (also when nothing was stored), or null when the phone has no monitors.
+     * Never throws: the reading is guarded in [PowerMonitors], the storing here.
      */
     suspend fun sample(context: Context, minGapMs: Long): Map<String, RailReading>? {
         val readings = PowerMonitors.read(context) ?: return null
