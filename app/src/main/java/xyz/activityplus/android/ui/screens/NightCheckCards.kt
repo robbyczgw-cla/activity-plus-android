@@ -90,7 +90,7 @@ fun loadNightCheck(context: Context, nowMillis: Long = System.currentTimeMillis(
     val spans = if (NightStore.exists(context)) {
         NightStore.get(context).spans(NightCheck.window(dates.first(), zone).first - NightCheck.MAX_GAP_MS, nowMillis)
     } else emptyList()
-    val capacity = if (storedOnly) app.monitor.latest.value?.battery?.capacityMah else runCatching { app.monitor.batteryNow().capacityMah }.getOrNull()
+    val capacity = if (storedOnly) app.monitor.latest.value?.battery?.capacityMah else app.monitor.batteryNow()?.capacityMah
     val wakeups = ProShell.hasBatteryStats(context)
     // The last half hour of the night is counted at the next reading; take it now if it is due.
     if (wakeups && !storedOnly) WakeupSampler.recordIfDue(context, WakeupSchedule.Trigger.SCREEN)

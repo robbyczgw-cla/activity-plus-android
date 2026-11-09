@@ -94,7 +94,7 @@ fun ProScreen(onGrantSetup: () -> Unit, onSelfTest: () -> Unit = {}) {
                     // One report after the other through the same service; any one may fail on a given
                     // phone, the others still count.
                     val battery = runCatching {
-                        val raw = ProParser.batteryCheckin(ProShell.run(context, ShellService.BATTERY), app.monitor.batteryNow().designMah)
+                        val raw = ProParser.batteryCheckin(ProShell.run(context, ShellService.BATTERY), app.monitor.batteryNow()?.designMah)
                         // This report counts towards confirming the phone's unit (see ChargeUnit); a confirmed one
                         // also brings the stored background history into it, once (BackgroundStore.applyUnit).
                         val confirmed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {

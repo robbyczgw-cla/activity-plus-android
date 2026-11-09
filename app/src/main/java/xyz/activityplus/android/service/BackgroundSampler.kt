@@ -86,7 +86,7 @@ class BackgroundSampler(private val context: Context, private val scope: Corouti
             lastRun = store.lastSnapshot()?.timeMillis
             loaded = true
         }
-        val plugged = pluggedHint ?: runCatching { app.monitor.batteryNow().plugged }.getOrDefault(false)
+        val plugged = pluggedHint ?: app.monitor.batteryNow()?.plugged ?: false
         if (trigger == Trigger.MORNING) {
             val stored = store.meta(BackgroundStore.META_MORNING_DAY)
             if (!BackgroundSchedule.isMorning(nowMillis, stored, zone)) {
@@ -106,7 +106,7 @@ class BackgroundSampler(private val context: Context, private val scope: Corouti
 
         // Streamed: the report is megabytes, and the start clock is picked from the same pass.
         var startClock: Long? = null
-        val capacity = runCatching { ActivityPlusApp.instance.monitor.batteryNow().designMah }.getOrNull()
+        val capacity = app.monitor.batteryNow()?.designMah
         val raw = ProShell.streamWithGrant(context, ShellService.BATTERY) { lines ->
             ProParser.batteryCheckin(lines.onEach { if (startClock == null) startClock = BackgroundDelta.startClockOf(it) }, capacity)
         }

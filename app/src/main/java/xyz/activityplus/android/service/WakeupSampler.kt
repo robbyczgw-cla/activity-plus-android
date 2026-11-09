@@ -86,7 +86,7 @@ object WakeupSampler {
             lastRun = store.lastSnapshot()?.timeMillis
             loaded = true
         }
-        val plugged = pluggedHint ?: runCatching { ActivityPlusApp.instance.monitor.batteryNow().plugged }.getOrDefault(false)
+        val plugged = pluggedHint ?: ActivityPlusApp.instance.monitor.batteryNow()?.plugged ?: false
         if (trigger == Trigger.MORNING) {
             val stored = store.meta(WakeupStore.META_MORNING_DAY)
             if (!BackgroundSchedule.isMorning(nowMillis, stored, zone)) {

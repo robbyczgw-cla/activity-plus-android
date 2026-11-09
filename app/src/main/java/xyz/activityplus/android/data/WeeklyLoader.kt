@@ -44,7 +44,7 @@ object WeeklyLoader {
         val before = WeekData(energy(weeks.previousFirstDay, weeks.previousLastDay), screenBefore, dataBefore, sessions,
             measuredDays(weeks.previousFirstDay, weeks.previousLastDay))
 
-        val battery = app.monitor.latest.value?.battery ?: runCatching { app.monitor.batteryNow() }.getOrNull()
+        val battery = app.monitor.latest.value?.battery ?: app.monitor.batteryNow()
         val report = WeeklyReport.build(weeks, last, before, battery?.capacityMah, battery?.voltageV, context.packageName)
 
         // Energy rows have no label of their own; apps with usage got theirs above.

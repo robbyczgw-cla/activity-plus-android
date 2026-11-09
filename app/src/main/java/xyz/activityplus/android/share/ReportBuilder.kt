@@ -35,7 +35,7 @@ object ReportBuilder {
 
     /** Blocking (store reads); call off the main thread. */
     fun build(context: Context, nowMillis: Long = System.currentTimeMillis()): Report {
-        val battery = runCatching { app.monitor.batteryNow() }.getOrNull()
+        val battery = app.monitor.batteryNow()
         val storage = app.monitor.latest.value?.storage
             ?: runCatching { SystemSampler(context.applicationContext).sample().storage }.getOrNull()
         return Report(

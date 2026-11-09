@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import xyz.activityplus.android.core.BatteryState
 import xyz.activityplus.android.core.Snapshot
 import xyz.activityplus.android.core.SystemSampler
 
@@ -48,8 +49,12 @@ class Monitor(context: Context) {
         }
     }
 
-    /** A fresh battery reading outside the loop; battery() keeps no counters, so this is safe. */
-    fun batteryNow() = sampler.battery()
+    /**
+     * A fresh battery reading outside the loop; battery() keeps no counters, so this is safe. Null when the
+     * phone refuses: the reading is several calls into Android's battery service, and a vendor's may throw.
+     * Caught here once, so no caller needs a guard of its own.
+     */
+    fun batteryNow(): BatteryState? = runCatching { sampler.battery() }.getOrNull()
 
     @Synchronized
     private fun interval(): Long = clients.values.minOrNull() ?: 5_000L

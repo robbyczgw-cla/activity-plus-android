@@ -66,7 +66,7 @@ class MonitorService : Service() {
                     lastShown = null
                     // A fresh reading: the last one is from before the phone slept.
                     scope.launch {
-                        val fresh = runCatching { app.monitor.batteryNow() }.getOrNull()
+                        val fresh = app.monitor.batteryNow()
                         if (fresh != null) {
                             drain.onScreenOn(
                                 now, fresh.chargeMah, fresh.levelFraction, fresh.voltageV, !fresh.plugged,
@@ -119,7 +119,7 @@ class MonitorService : Service() {
             // Resume before processing samples so the tracker cannot race its initialization.
             runCatching {
                 app.history.sessions(1).firstOrNull()?.let { last ->
-                    val plugged = app.monitor.batteryNow().plugged
+                    val plugged = app.monitor.batteryNow()?.plugged
                     if (last.charging == plugged && System.currentTimeMillis() - last.endMillis < 6 * 3_600_000L) sessions.resume(last)
                 }
             }
