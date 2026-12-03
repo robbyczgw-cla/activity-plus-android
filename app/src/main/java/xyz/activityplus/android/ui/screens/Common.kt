@@ -26,6 +26,7 @@ import xyz.activityplus.android.R
 import xyz.activityplus.android.core.AppUsage
 import xyz.activityplus.android.core.DrainTracker
 import xyz.activityplus.android.core.SYSTEM_ROW
+import xyz.activityplus.android.core.UsageCost
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
@@ -82,7 +83,7 @@ data class AppsData(
     val apps: List<AppUsage>,
     /** pkg to (mWh, seconds on screen while measured). */
     val energy: Map<String, Pair<Double, Double>>,
-    /** Average daily energy of the seven days before the range, for "unusual" badges. */
+    /** Each app's usual day over the seven days before today, for "unusual" badges; empty for longer ranges. */
     val usualEnergy: Map<String, Double>,
 ) {
     val labels: Map<String, String> = apps.associate { it.pkg to it.label }
@@ -99,9 +100,7 @@ fun loadApps(days: Int, withStorage: Boolean): AppsData {
     val energy = app.history.energy(firstDay.toString(), today.toString())
         .associate { it.pkg to (it.mwh to it.seconds) }
     val usual = if (days == 1) {
-        app.history.energyByDay(today.minusDays(7).toString()).mapValues { (_, byDay) ->
-            byDay.filterKeys { it != today.toString() }.values.sum() / 7
-        }
+        UsageCost.usualDay(app.history.energyByDay(today.minusDays(7).toString()), today.toString())
     } else emptyMap()
     return AppsData(apps, energy, usual)
 }

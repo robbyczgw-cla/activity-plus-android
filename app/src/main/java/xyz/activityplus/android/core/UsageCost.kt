@@ -34,4 +34,18 @@ object UsageCost {
         }
         return sorted.take(limit)
     }
+
+    /** Days with anything measured that an app's usual day needs, like the two other "unusual" rules. */
+    const val MIN_USUAL_DAYS = 3
+
+    /**
+     * Each app's usual day in mWh from [byDay] (app to day to mWh), over the days before [today] on which
+     * anything was measured: an app without a row on such a day used nothing then. Empty with fewer than
+     * [MIN_USUAL_DAYS], or every app would look unusual in the first days after installing.
+     */
+    fun usualDay(byDay: Map<String, Map<String, Double>>, today: String): Map<String, Double> {
+        val measured = byDay.values.flatMapTo(HashSet()) { it.keys }.count { it < today }
+        if (measured < MIN_USUAL_DAYS) return emptyMap()
+        return byDay.mapValues { (_, days) -> days.filterKeys { it < today }.values.sum() / measured }
+    }
 }
