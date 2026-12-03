@@ -41,10 +41,10 @@ import xyz.activityplus.android.ui.rememberUsageAccess
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
 
-enum class AppSort { BATTERY, SCREEN, DATA, BACKGROUND, STORAGE }
+enum class AppSort { BATTERY, SCREEN, DATA, BACKGROUND, STORAGE, INTERRUPTIONS }
 
 /** One row: everything known about an app for the range, including measured battery. */
-data class AppRow(val usage: AppUsage, val mwh: Double, val usualMwh: Double?) {
+data class AppRow(val usage: AppUsage, val mwh: Double, val usualMwh: Double?, val interruptions: Int = 0) {
     /** "3.2×" when today is far above the app's usual day. */
     val unusual: Double? get() = usualMwh?.takeIf { it >= 50 }?.let { mwh / it }?.takeIf { it >= 2.5 && mwh >= 200 }
 }
@@ -60,8 +60,12 @@ fun AppsScreen(onPro: () -> Unit = {}) {
     val updates = rememberAfterUpdates()
 
     val rows = data?.let { d ->
-        d.apps.map { AppRow(it, d.energy[it.pkg]?.first ?: 0.0, d.usualEnergy[it.pkg]) }
-            .filter { it.mwh > 0 || it.usage.screenSeconds > 0 || it.usage.totalBytes > 0 || it.usage.serviceSeconds > 0 || sort == AppSort.STORAGE }
+        val interruptions = d.interruptions.total().associate { it.pkg to it.times }
+        d.apps.map { AppRow(it, d.energy[it.pkg]?.first ?: 0.0, d.usualEnergy[it.pkg], interruptions[it.pkg] ?: 0) }
+            .filter {
+                it.mwh > 0 || it.usage.screenSeconds > 0 || it.usage.totalBytes > 0 || it.usage.serviceSeconds > 0 ||
+                    sort == AppSort.STORAGE || (sort == AppSort.INTERRUPTIONS && it.interruptions > 0)
+            }
             .sortedWith(
                 compareByDescending<AppRow> {
                     when (sort) {
@@ -70,6 +74,7 @@ fun AppsScreen(onPro: () -> Unit = {}) {
                         AppSort.DATA -> it.usage.totalBytes.toDouble()
                         AppSort.BACKGROUND -> it.usage.backgroundBytes.toDouble() + it.usage.serviceSeconds * 1e5
                         AppSort.STORAGE -> it.usage.storageBytes.toDouble()
+                        AppSort.INTERRUPTIONS -> it.interruptions.toDouble()
                     }
                 }.thenByDescending { it.usage.screenSeconds }.thenByDescending { it.usage.totalBytes }
             )
@@ -96,6 +101,7 @@ fun AppsScreen(onPro: () -> Unit = {}) {
         items(rows.take(80), key = { it.usage.pkg }) { row -> AppRowView(row, sort) { selected = row.usage.pkg } }
         updates?.takeIf { it.changed.isEmpty() }?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }
         item { CostPerHourCard() }
+        data?.let { d -> item { InterruptersCard(d.interruptions, days, d.labels) } }
         item { Note(stringResource(R.string.method_apps), Modifier.padding(horizontal = 4.dp)) }
     }
 
@@ -115,6 +121,7 @@ private fun sortLabel(s: AppSort) = stringResource(
         AppSort.DATA -> R.string.sort_data
         AppSort.BACKGROUND -> R.string.sort_background
         AppSort.STORAGE -> R.string.sort_storage
+        AppSort.INTERRUPTIONS -> R.string.sort_interruptions
     }
 )
 
@@ -128,6 +135,7 @@ private fun AppRowView(row: AppRow, sort: AppSort, onClick: () -> Unit) {
         AppSort.DATA -> Format.bytes(u.totalBytes).toString()
         AppSort.BACKGROUND -> if (u.serviceSeconds > 0) Format.duration(u.serviceSeconds) else Format.bytes(u.backgroundBytes).toString()
         AppSort.STORAGE -> Format.bytes(u.storageBytes).toString()
+        AppSort.INTERRUPTIONS -> if (row.interruptions > 0) context.resources.getQuantityString(R.plurals.irq_times, row.interruptions, row.interruptions) else "–"
     }
     val secondary = listOfNotNull(
         u.screenSeconds.takeIf { it > 0 && sort != AppSort.SCREEN }?.let { context.getString(R.string.row_on_screen, Format.duration(it)) },

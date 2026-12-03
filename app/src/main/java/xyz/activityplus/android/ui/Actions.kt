@@ -24,6 +24,12 @@ object Actions {
     fun appInfo(context: Context, pkg: String) =
         launch(context, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg")))
 
+    /** The app's notification page, where sound and pop-ups can be turned off per kind; App info where it is missing. */
+    fun notificationSettings(context: Context, pkg: String) {
+        val direct = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
+        if (!launch(context, direct)) appInfo(context, pkg)
+    }
+
     /**
      * The app's own "Alarms & reminders" page (Android 12+), where its exact alarms can be taken away;
      * App info where that page is missing (older Android, or an app that never asked for exact alarms).

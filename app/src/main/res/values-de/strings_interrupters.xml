@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="irq_title">Wer dich unterbricht</string>
+    <string name="irq_caption">Benachrichtigungen, die einen Ton gemacht, vibriert oder sich eingeblendet haben, pro App. Activity+ zählt sie nur und sieht nie, was darin steht.</string>
+    <string name="irq_needs_access">Dafür braucht Activity+ den Nutzungszugriff: Nur dort hält Android diese Benachrichtigungen fest.</string>
+    <string name="irq_none_today">Heute hat dich bisher keine App unterbrochen.</string>
+    <plurals name="irq_not_reported">
+        <item quantity="one">An %d Tag mit Nutzung hat Android keine einzige dieser Benachrichtigungen gemeldet. Dieses Handy meldet sie vielleicht gar nicht, also kann diese Karte nicht sagen, wer dich unterbricht.</item>
+        <item quantity="other">An %d Tagen mit Nutzung hat Android keine einzige dieser Benachrichtigungen gemeldet. Dieses Handy meldet sie vielleicht gar nicht, also kann diese Karte nicht sagen, wer dich unterbricht.</item>
+    </plurals>
+    <string name="irq_too_early">Bisher hat dich keine App unterbrochen. Bleibt es über ein paar Tage Nutzung bei null, meldet dieses Handy diese Benachrichtigungen vielleicht nicht.</string>
+    <plurals name="irq_times">
+        <item quantity="one">einmal</item>
+        <item quantity="other">%d-mal</item>
+    </plurals>
+    <plurals name="irq_row_screen">
+        <item quantity="one">Bildschirm ging danach einmal an</item>
+        <item quantity="other">Bildschirm ging danach %d-mal an</item>
+    </plurals>
+    <plurals name="irq_more">
+        <item quantity="one">und %d weitere App</item>
+        <item quantity="other">und %d weitere Apps</item>
+    </plurals>
+    <string name="irq_screen_note">„Bildschirm ging danach an“ heißt: innerhalb von %d Sekunden nach einer Benachrichtigung bei ausgeschaltetem Bildschirm. Entweder hat das Handy ihn dafür eingeschaltet, oder du hast es in die Hand genommen.</string>
+    <string name="irq_settings">Benachrichtigungseinstellungen</string>
+    <string name="irq_fix">Benachrichtigungen von %s einstellen</string>
+    <string name="irq_finding_title">%1$s hat dich heute %2$d-mal unterbrochen</string>
+    <string name="irq_finding_body">So oft haben ihre Benachrichtigungen seit Mitternacht einen Ton gemacht, vibriert oder sich eingeblendet. In den Benachrichtigungseinstellungen der App kannst du Ton oder Einblenden für einzelne Arten von Benachrichtigungen ausschalten oder die App ganz stummschalten.</string>
+    <plurals name="irq_finding_screen">
+        <item quantity="one">Der Bildschirm ging direkt nach einer davon an.</item>
+        <item quantity="other">Der Bildschirm ging direkt nach %d davon an.</item>
+    </plurals>
+    <string name="sort_interruptions">Unterbrechungen</string>
+    <string name="st_interruptions">Unterbrechungen durch Benachrichtigungen (7 Tage)</string>
+</resources>
