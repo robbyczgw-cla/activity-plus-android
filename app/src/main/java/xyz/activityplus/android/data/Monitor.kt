@@ -86,28 +86,16 @@ class Monitor(context: Context) {
         }
     }
 
-    /** Sparkline data: one point per tick, capped at [CAPACITY]. */
+    /** Sparkline data: one point per tick, capped at [CAPACITY]. Only what a screen draws. */
     data class Series(
-        val times: List<Long> = emptyList(),
         val power: List<Double?> = emptyList(),
-        val current: List<Double?> = emptyList(),
         val memory: List<Double> = emptyList(),
-        val clock: List<Double?> = emptyList(),
         val rx: List<Double> = emptyList(),
-        val tx: List<Double> = emptyList(),
-        val temperature: List<Double> = emptyList(),
-        val level: List<Double> = emptyList(),
     ) {
         fun adding(s: Snapshot) = Series(
-            times = (times + s.timeMillis).takeLast(CAPACITY),
             power = (power + s.battery.powerMw).takeLast(CAPACITY),
-            current = (current + s.battery.currentMa).takeLast(CAPACITY),
             memory = (memory + s.memory.usedFraction).takeLast(CAPACITY),
-            clock = (clock + s.cpu.clockFraction).takeLast(CAPACITY),
             rx = (rx + s.network.rxBytesPerSecond).takeLast(CAPACITY),
-            tx = (tx + s.network.txBytesPerSecond).takeLast(CAPACITY),
-            temperature = (temperature + s.battery.temperatureC).takeLast(CAPACITY),
-            level = (level + s.battery.levelFraction).takeLast(CAPACITY),
         )
 
         companion object {
