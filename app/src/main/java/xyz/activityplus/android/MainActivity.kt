@@ -166,7 +166,7 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
             Tab.OVERVIEW -> OverviewScreen(onOpen = { tab = it }, onSettings = { showSettings = true })
             Tab.APPS -> AppsScreen(onPro = { tab = Tab.PRO })
             Tab.BATTERY -> BatteryScreen(onPro = { tab = Tab.PRO }, onSelfCost = { showSettings = true }, onOpen = { tab = it })
-            Tab.HISTORY -> HistoryScreen()
+            Tab.HISTORY -> HistoryScreen(onPro = { tab = Tab.PRO })
             Tab.HARDWARE -> HardwareScreen(onOpen = { tab = it })
             Tab.DIAGNOSIS -> DiagnosisScreen(onOpen = { tab = it })
             Tab.PRO -> ProScreen(onGrantSetup = { tab = Tab.GRANT_SETUP }, onSelfTest = { tab = Tab.SELFTEST })
