@@ -62,9 +62,9 @@ object StatusText {
         StatusItem.BATTERY -> Format.number(s.battery.levelFraction * 100, 0) to "%"
         StatusItem.TEMPERATURE -> Format.temperature(s.battery.temperatureC, settings.fahrenheit).let { it.value to it.unit }
         StatusItem.MEMORY -> Format.number(s.memory.usedFraction * 100, 0) to "RAM"
+        // Three characters: the value has three significant digits, so this only cuts decimals.
         StatusItem.NETWORK -> Format.rate(s.network.rxBytesPerSecond, settings.bits).let { r ->
-            val v = r.value.toDoubleOrNull()?.let { if (it >= 100) Format.number(it, 0) else r.value.take(3).trimEnd('.', ',') } ?: r.value
-            v to r.unit.substringBefore("/")
+            r.value.take(3).trimEnd('.', ',') to r.unit.substringBefore("/")
         }
         StatusItem.CLOCK -> s.cpu.averageMhz?.let { Format.number(it / 1000, 1) to "GHz" }
         StatusItem.STORAGE -> Format.bytes(s.storage.freeBytes).let { it.value.substringBefore('.').substringBefore(',') to it.unit }
