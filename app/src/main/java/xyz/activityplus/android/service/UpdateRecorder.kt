@@ -48,7 +48,7 @@ class UpdateRecorder(private val context: Context, private val scope: CoroutineS
     }
 
     fun stop() {
-        context.unregisterReceiver(receiver)
+        runCatching { context.unregisterReceiver(receiver) }
     }
 
     /** From every sample of the service; one date check unless a new day began. */

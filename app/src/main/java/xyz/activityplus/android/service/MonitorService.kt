@@ -197,8 +197,9 @@ class MonitorService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
-        // All registered in onCreate, which has run in full when Android calls this.
-        unregisterReceiver(receiver)
+        // Guarded although onCreate registered it: a throw here would skip the rest of the teardown and
+        // leave the monitor registered and the scope alive.
+        runCatching { unregisterReceiver(receiver) }
         night.stop()
         updates.stop()
         thermal.stop()
