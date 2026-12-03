@@ -153,15 +153,17 @@ class AppUsageReader(private val context: Context) {
             } catch (_: Exception) {
                 null
             } ?: continue
-            val b = NetworkStats.Bucket()
-            while (summary.hasNextBucket()) {
-                summary.getNextBucket(b)
-                val bytes = b.rxBytes + b.txBytes
-                val n = out.getOrPut(b.uid) { Net() }
-                if (type == ConnectivityManager.TYPE_WIFI) n.wifi += bytes else n.mobile += bytes
-                if (b.state == NetworkStats.Bucket.STATE_DEFAULT) n.background += bytes
+            // use: the summary holds a native buffer, which must go even when reading it throws.
+            summary.use {
+                val b = NetworkStats.Bucket()
+                while (summary.hasNextBucket()) {
+                    summary.getNextBucket(b)
+                    val bytes = b.rxBytes + b.txBytes
+                    val n = out.getOrPut(b.uid) { Net() }
+                    if (type == ConnectivityManager.TYPE_WIFI) n.wifi += bytes else n.mobile += bytes
+                    if (b.state == NetworkStats.Bucket.STATE_DEFAULT) n.background += bytes
+                }
             }
-            summary.close()
         }
         return out
     }
