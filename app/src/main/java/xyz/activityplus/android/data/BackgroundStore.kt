@@ -273,11 +273,11 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         /** Apps the last report gave impossible values for (see ProParser.BROKEN_FACTOR). */
         const val META_LEFT_OUT = "left_out"
         /** Units per mAh of this phone's battery report, once confirmed (see ChargeUnit, [noteUnit]). */
-        private const val META_UNIT_SCALE = "unit_scale"
+        const val META_UNIT_SCALE = "unit_scale"
         /** The unit the stored rows are in (see [applyUnit]). */
-        private const val META_UNIT_APPLIED = "unit_applied"
-        private const val META_UNIT_CANDIDATE = "unit_candidate"
-        private const val META_UNIT_VOTES = "unit_votes"
+        const val META_UNIT_APPLIED = "unit_applied"
+        const val META_UNIT_CANDIDATE = "unit_candidate"
+        const val META_UNIT_VOTES = "unit_votes"
 
         @Volatile private var instance: BackgroundStore? = null
 

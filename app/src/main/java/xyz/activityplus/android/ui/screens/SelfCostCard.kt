@@ -77,7 +77,7 @@ suspend fun loadSelfCost(context: Context, settings: Settings): SelfCostData {
 
 private fun readSelfCost(context: Context, settings: Settings, env: SelfCost.Env): SelfCostData {
     SelfCostSampler.record(context, minGapMs = 10 * 60_000L)
-    val store = SelfCostStore.ifExists(context)
+    val store = if (SelfCostStore.exists(context)) SelfCostStore.get(context) else null
     val readable = store?.lastReading() != null || SelfCostSampler.readable(context)
     val days = BackgroundSchedule.lastDays(LocalDate.now(ZoneId.systemDefault()), 7)
     val series = store?.series(days.first(), days.last()).orEmpty()

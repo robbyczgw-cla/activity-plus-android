@@ -239,7 +239,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
                     NightStore.ifExists(context)?.clear()
                     UpdateLog.ifExists(context)?.clear()
                     ThermalStore.ifExists(context)?.clear()
-                    SelfCostStore.ifExists(context)?.clear()
+                    if (SelfCostStore.exists(context)) SelfCostStore.get(context).clear()
                     cleared++; confirmClear = false
                 }) { Text(stringResource(R.string.delete)) }
             },

@@ -49,8 +49,9 @@ class Monitor(context: Context) {
     }
 
     /**
-     * A fresh battery reading outside the loop; battery() keeps no counters, so this is safe. Null when the
-     * phone refuses: the reading is several calls into Android's battery service, and a vendor's may throw.
+     * A fresh battery reading outside the loop. battery() keeps no rate counters; it only feeds the unit
+     * learner (GaugeUnits), where a count lost between two threads costs nothing. Null when the phone
+     * refuses: the reading is several calls into Android's battery service, and a vendor's may throw.
      * Caught here once, so no caller needs a guard of its own.
      */
     fun batteryNow() = runCatching { sampler.battery() }.getOrNull()

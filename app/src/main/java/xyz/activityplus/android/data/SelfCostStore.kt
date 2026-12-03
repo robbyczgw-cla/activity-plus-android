@@ -100,7 +100,7 @@ class SelfCostStore private constructor(context: Context) : SQLiteOpenHelper(con
         fun get(context: Context): SelfCostStore =
             instance ?: synchronized(this) { instance ?: SelfCostStore(context.applicationContext).also { instance = it } }
 
-        /** For readers: null when nothing was read yet, so that asking does not open (and so create) the file. */
-        fun ifExists(context: Context): SelfCostStore? = if (instance != null || context.getDatabasePath(FILE).exists()) get(context) else null
+        /** Without opening (and so creating) the file when nothing was read yet. */
+        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
     }
 }
