@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import xyz.activityplus.android.R
@@ -113,7 +114,7 @@ fun BatteryExemptCard(onPro: () -> Unit) {
                 if (data.packages.isEmpty()) Note(stringResource(R.string.idle_none))
                 data.packages.sortedWith(compareByDescending<String> { data.night?.get(it) ?: 0L }.thenBy { it }).forEach { pkg ->
                     val count = data.night?.get(pkg)
-                    Note(if (count != null) stringResource(R.string.idle_woke, appName(context, pkg, emptyMap()), count) else appName(context, pkg, emptyMap()))
+                    Note(if (count != null) pluralStringResource(R.plurals.idle_woke, count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), appName(context, pkg, emptyMap()), count) else appName(context, pkg, emptyMap()))
                 }
             }
         }

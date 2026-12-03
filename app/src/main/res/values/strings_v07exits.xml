@@ -15,7 +15,10 @@
     <string name="idle_legitimate">Exemptions are often useful, for example for messages and alarms.</string>
     <string name="idle_failed">Android’s battery saving list could not be read.</string>
     <string name="idle_none">Android reports no user exemptions.</string>
-    <string name="idle_woke">%1$s is exempt and woke the phone %2$d times last night.</string>
+    <plurals name="idle_woke">
+        <item quantity="one">%1$s is exempt and woke the phone %2$d time last night.</item>
+        <item quantity="other">%1$s is exempt and woke the phone %2$d times last night.</item>
+    </plurals>
     <string name="idle_own_yes">Activity+ is exempt from battery saving.</string>
     <string name="idle_own_no">Activity+ is not exempt from battery saving.</string>
     <string name="idle_open">Open Android’s battery optimisation list</string>
