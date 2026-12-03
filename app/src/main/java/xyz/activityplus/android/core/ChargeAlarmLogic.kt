@@ -33,7 +33,8 @@ class ChargeAlarmLogic(
         }
         val out = ArrayList<ChargeAlarmKind>(1)
         val percent = Math.round(level * 100).toInt()
-        if (status == ChargeStatus.CHARGING) sawCharging = true
+        // Below 100 only: many phones say "charging" for a while when a full phone is plugged in.
+        if (status == ChargeStatus.CHARGING && percent < 100) sawCharging = true
 
         // Only a rise through the limit counts; plugging in above it is not "reached".
         if (!limitDone && limitPercent > 0 && prevPercent in 0 until limitPercent && percent >= limitPercent) {
