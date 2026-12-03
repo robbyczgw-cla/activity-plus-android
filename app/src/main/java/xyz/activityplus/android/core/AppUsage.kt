@@ -136,7 +136,10 @@ class AppUsageReader(private val context: Context) {
                 // Only the open activity ends the session; a late STOPPED of an earlier one does not.
                 UsageEvents.Event.ACTIVITY_PAUSED ->
                     if (e.packageName == openPkg && e.className == openClass) close(e.timeStamp)
-                UsageEvents.Event.SCREEN_NON_INTERACTIVE -> close(e.timeStamp)
+                // A phone that died with an app open never paused it: without these the session would run
+                // on until the first app is opened after the restart, hours later.
+                UsageEvents.Event.SCREEN_NON_INTERACTIVE, UsageEvents.Event.DEVICE_SHUTDOWN, UsageEvents.Event.DEVICE_STARTUP ->
+                    close(e.timeStamp)
             }
         }
         close(minOf(to, System.currentTimeMillis()))
