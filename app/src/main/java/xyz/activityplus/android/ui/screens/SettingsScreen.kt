@@ -43,6 +43,11 @@ import xyz.activityplus.android.data.ActionLog
 import xyz.activityplus.android.data.NightStore
 import xyz.activityplus.android.data.UpdateLog
 import xyz.activityplus.android.data.ThermalStore
+import xyz.activityplus.android.data.UpdateLoader
+import xyz.activityplus.android.data.WeeklyLoader
+import xyz.activityplus.android.data.PowerRailStore
+import xyz.activityplus.android.data.SensorLogStore
+import xyz.activityplus.android.data.StorageGrowthStore
 import xyz.activityplus.android.data.ColorMode
 import xyz.activityplus.android.data.MAX_STATUS_ITEMS
 import xyz.activityplus.android.data.StatusItem
@@ -100,7 +105,8 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
                 ordered.forEach { item ->
                     val index = settings.items.indexOf(item)
                     val on = index >= 0
-                    val enabled = on || settings.items.size < MAX_STATUS_ITEMS
+                    // The last value stays: a notification without any would be an empty box.
+                    val enabled = if (on) settings.items.size > 1 else settings.items.size < MAX_STATUS_ITEMS
                     val label = StatusText.label(context, item)
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         // Box, label and current value are one checkbox; the move buttons stay outside it.
@@ -240,6 +246,11 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
                     if (UpdateLog.exists(context)) UpdateLog.get(context).clear()
                     if (ThermalStore.exists(context)) ThermalStore.get(context).clear()
                     if (SelfCostStore.exists(context)) SelfCostStore.get(context).clear()
+                    if (SensorLogStore.exists(context)) SensorLogStore.get(context).clear()
+                    if (StorageGrowthStore.exists(context)) StorageGrowthStore.get(context).clear()
+                    if (PowerRailStore.exists(context)) PowerRailStore.get(context).clear()
+                    WeeklyLoader.forget()
+                    UpdateLoader.forget()
                     cleared++; confirmClear = false
                 }) { Text(stringResource(R.string.delete)) }
             },

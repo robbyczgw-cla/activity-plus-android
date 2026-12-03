@@ -4,7 +4,6 @@
     <string name="sc_caption">Cosa hanno programmato le app</string>
     <string name="sc_hint">Scopri quale app sveglierà il telefono dopo e con quale frequenza le app prevedono di farlo. Richiede l\'autorizzazione dal computer o Shizuku nella pagina pro.</string>
     <string name="sc_reading">Lettura delle sveglie e dei job programmati dalle app …</string>
-    <string name="sc_failed">Android non ha fornito la sua lista di sveglie. Riprova più tardi.</string>
     <string name="sc_shizuku">Leggi le sveglie e i job programmati dalle app, tramite Shizuku. Niente viene letto in background.</string>
     <string name="sc_read_now">Leggi ora</string>
     <string name="sc_read_again">Leggi di nuovo</string>

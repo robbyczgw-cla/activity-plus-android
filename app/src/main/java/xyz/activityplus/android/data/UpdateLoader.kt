@@ -22,10 +22,10 @@ object UpdateLoader {
     /** Overview, apps page and diagnosis all ask; the numbers move by the day, so ten minutes of reuse is plenty. */
     private const val CACHE_MS = 10 * 60_000L
 
-    /** StorageGrowthStore's file; asked for before opening it, so a phone without snapshots does not get an empty one. */
-    private const val STORAGE_FILE = "storage.db"
-
     @Volatile private var cached: Pair<Long, List<SinceUpdate.Result>>? = null
+
+    /** After "Delete history" or an import: the stores no longer hold what the cached results were built from. */
+    fun forget() { cached = null }
 
     /** The updates of the last three weeks, newest first, without Activity+'s own. */
     fun load(context: Context, now: Long = System.currentTimeMillis()): List<SinceUpdate.Result> {
@@ -98,7 +98,8 @@ object UpdateLoader {
 
     /** Every app's app-plus-data size per snapshot; empty if no snapshot with app rows was ever taken. */
     private fun storageSnapshots(context: Context, from: LocalDate): Map<String, List<StorageAt>> {
-        if (!context.getDatabasePath(STORAGE_FILE).exists()) return emptyMap()
+        // Asked before opening it, so a phone without snapshots does not get an empty file.
+        if (!StorageGrowthStore.exists(context)) return emptyMap()
         val out = HashMap<String, ArrayList<StorageAt>>()
         for (snapshot in StorageGrowthStore.get(context).apps(from)) {
             for ((pkg, size) in snapshot.apps) out.getOrPut(pkg) { ArrayList() } += StorageAt(snapshot.timeMillis, size.sizeBytes)

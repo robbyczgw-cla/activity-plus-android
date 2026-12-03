@@ -25,9 +25,4 @@
     <string name="wk_detail_gps">Standort heute</string>
     <string name="wk_detail_usual">Normaler Tag</string>
     <string name="wk_detail_chart">Wecken pro Tag</string>
-    <plurals name="wk_night_line">
-        <item quantity="one">%1$s hat das Handy letzte Nacht %2$d-mal geweckt</item>
-        <item quantity="other">%1$s hat das Handy letzte Nacht %2$d-mal geweckt</item>
-    </plurals>
-    <string name="wk_night_awake">%1$s hatte letzte Nacht %2$s Wakelock-Zeit (begrenzte Summe)</string>
 </resources>

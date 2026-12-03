@@ -212,6 +212,10 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         setMeta(META_UNIT_CANDIDATE, detected.toString())
         setMeta(META_UNIT_VOTES, votes.toString())
         if (votes < 2) return confirmed
+        // The rows are in the unit applied so far. That is written down before the new unit is: without a
+        // record appliedUnit() reads the confirmed unit, would take the new one for theirs, and applyUnit
+        // would find nothing to convert.
+        if (meta(META_UNIT_APPLIED) == null) setMeta(META_UNIT_APPLIED, appliedUnit().toString())
         setMeta(META_UNIT_SCALE, detected.toString())
         return detected
     }
@@ -230,7 +234,8 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
             val applied = appliedUnit()
             if (unit != applied) {
                 val factor = unit / applied
-                db.execSQL("UPDATE days SET mah = mah / ?", arrayOf(factor))
+                // Not the days an import filled while the unit was unknown: those came in mAh (noteImportedDays).
+                db.execSQL("UPDATE days SET mah = mah / ? WHERE day > ?", arrayOf<Any>(factor, meta(META_IMPORTED_UNTIL) ?: ""))
                 db.execSQL("UPDATE interval_apps SET mah = mah / ?", arrayOf(factor))
                 db.execSQL("UPDATE intervals SET hw_mah = hw_mah / ?", arrayOf(factor))
                 db.delete("last", null, null)
@@ -243,13 +248,26 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
     }
 
     /**
+     * From the import, after it added rows to `days` up to [lastDay]. An export is in mAh, while this phone's
+     * own rows are as reported until its unit is confirmed. So while it is not, the imported days are
+     * remembered and [applyUnit] leaves them alone: dividing them by the phone's unit would empty the history
+     * the user just brought over. Own rows on those same days are left too; where the report is not in mAh
+     * they end as "nothing known" in dropImpossible.
+     */
+    @Synchronized
+    fun noteImportedDays(lastDay: String) {
+        if (confirmedUnit() != null) return
+        val known = meta(META_IMPORTED_UNTIL)
+        if (known == null || lastDay > known) setMeta(META_IMPORTED_UNTIL, lastDay)
+    }
+
+    /**
      * The unit the stored rows are in. Before 0.6.3 there was no record of it: 0.6.2 converted the rows
      * when it saved its unit, so that unit is the one they are in; without it they are as reported.
      */
     private fun appliedUnit(): Double =
         meta(META_UNIT_APPLIED)?.toDoubleOrNull() ?: confirmedUnit() ?: 1.0
 
-    /** The biggest single charge stored for an app and day: tells whether old rows are in a wrong unit. */
     /** Sets impossible charge (above [limitMah] for one app) to nothing known, keeping CPU and wakelocks. */
     fun dropImpossible(limitMah: Double) {
         val db = writableDatabase
@@ -257,6 +275,7 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         db.execSQL("UPDATE interval_apps SET mah = 0 WHERE mah > ?", arrayOf(limitMah))
     }
 
+    /** The biggest single charge stored for an app and day: tells whether old rows are in a wrong unit. */
     fun maxDayMah(): Double =
         readableDatabase.rawQuery("SELECT MAX(mah) FROM days", null).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getDouble(0) else 0.0 }
 
@@ -280,6 +299,8 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         const val META_UNIT_SCALE = "unit_scale"
         /** The unit the stored rows are in (see [applyUnit]). */
         const val META_UNIT_APPLIED = "unit_applied"
+        /** The last day (yyyy-MM-dd) with rows an import wrote before the unit was confirmed. */
+        const val META_IMPORTED_UNTIL = "imported_until"
         const val META_UNIT_CANDIDATE = "unit_candidate"
         const val META_UNIT_VOTES = "unit_votes"
 

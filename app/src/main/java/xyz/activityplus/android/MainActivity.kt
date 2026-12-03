@@ -75,7 +75,7 @@ import xyz.activityplus.android.ui.screens.WeeklyReportScreen
 import xyz.activityplus.android.ui.theme.ActivityPlusTheme
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 
-/** DIAGNOSIS, PRO, GRANT_SETUP, SELFTEST, WEEKLY, MEDIA and SENSORS have no tab of their own; the overview, apps, battery and settings screens open them. */
+/** DIAGNOSIS, PRO, GRANT_SETUP, SELFTEST, WEEKLY, STORAGE, MEDIA and SENSORS have no tab of their own; the other screens and the settings open them. */
 enum class Tab { OVERVIEW, APPS, BATTERY, HISTORY, HARDWARE, DIAGNOSIS, PRO, GRANT_SETUP, SELFTEST, WEEKLY, STORAGE, MEDIA, SENSORS }
 
 class MainActivity : ComponentActivity() {

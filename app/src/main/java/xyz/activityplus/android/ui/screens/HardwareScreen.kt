@@ -259,7 +259,7 @@ private fun BatteryHwCard(s: Snapshot) {
         StatLine(stringResource(R.string.health_design), b.designMah?.let { Format.number(it, 0) + " mAh" } ?: stringResource(R.string.not_reported))
         b.estimatedFullMah?.let { StatLine(stringResource(R.string.health_measured), Format.number(it, 0) + " mAh") }
         StatLine(stringResource(R.string.health_cycles), b.cycleCount?.toString() ?: stringResource(R.string.not_reported))
-        StatLine(stringResource(R.string.health_system), if (b.health == BatteryHealth.GOOD) stringResource(R.string.health_good) else b.health.name.lowercase())
+        StatLine(stringResource(R.string.health_system), stringResource(healthLabel(b.health)))
         StatLine(stringResource(R.string.battery_voltage), Format.number(b.voltageV, 3) + " V")
         StatLine(stringResource(R.string.battery_current), b.currentMa?.let { Format.number(it, 0) + " mA" } ?: stringResource(R.string.not_reported))
     }

@@ -95,6 +95,12 @@ class SensorLogStore private constructor(context: Context) : SQLiteOpenHelper(co
         writableDatabase.delete("events", "ts < ?", arrayOf((nowMillis - KEEP_MS).toString()))
     }
 
+    /** "Delete history": the log and the note since when it runs. */
+    fun clear() {
+        writableDatabase.delete("events", null, null)
+        writableDatabase.delete("meta", null, null)
+    }
+
     companion object {
         const val FILE = "sensors.db"
         const val KEEP_MS = 30 * 86_400_000L

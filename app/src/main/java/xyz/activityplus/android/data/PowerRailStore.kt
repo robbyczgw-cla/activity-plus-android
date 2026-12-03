@@ -13,7 +13,7 @@ import xyz.activityplus.android.core.SlotRow
  * Energy per power monitor in 15-minute slots for 30 days, in its own file. The last reading of each monitor
  * is kept too, so the energy between the last sample before the app was killed and the first one after is not lost.
  */
-class PowerRailStore private constructor(context: Context) : SQLiteOpenHelper(context, "power.db", null, 1) {
+class PowerRailStore private constructor(context: Context) : SQLiteOpenHelper(context, FILE, null, 1) {
 
     override fun onCreate(db: SQLiteDatabase) {
         // uws may be slightly negative: coarse readings carry noise that only cancels out in sums.
@@ -70,8 +70,17 @@ class PowerRailStore private constructor(context: Context) : SQLiteOpenHelper(co
         writableDatabase.delete("energy", "slot < ?", arrayOf(firstKept.toString()))
     }
 
+    /** "Delete history". The baselines stay: they are the meters' last readings, not history. */
+    fun clear() {
+        writableDatabase.delete("energy", null, null)
+    }
+
     companion object {
+        const val FILE = "power.db"
+
         @Volatile private var instance: PowerRailStore? = null
+
+        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
 
         fun get(context: Context): PowerRailStore =
             instance ?: synchronized(this) { instance ?: PowerRailStore(context.applicationContext).also { instance = it } }

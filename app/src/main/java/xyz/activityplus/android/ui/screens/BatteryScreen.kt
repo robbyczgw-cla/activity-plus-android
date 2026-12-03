@@ -363,6 +363,15 @@ private fun NowDrawingCard(s: Snapshot, data: AppsData) {
     }
 }
 
+/** What Android says about the battery, in words; also on the Hardware page. */
+fun healthLabel(health: BatteryHealth): Int = when (health) {
+    BatteryHealth.GOOD -> R.string.health_good
+    BatteryHealth.OVERHEAT -> R.string.health_overheat
+    BatteryHealth.COLD -> R.string.health_cold
+    BatteryHealth.DEAD, BatteryHealth.FAILURE, BatteryHealth.OVER_VOLTAGE -> R.string.health_problem
+    BatteryHealth.UNKNOWN -> R.string.not_reported
+}
+
 @Composable
 private fun HealthCard(b: BatteryState) {
     Card {
@@ -371,15 +380,7 @@ private fun HealthCard(b: BatteryState) {
         // Two numbers on purpose: what Android says, and what the fuel gauge measures.
         StatLine(
             stringResource(R.string.health_system),
-            stringResource(
-                when (b.health) {
-                    BatteryHealth.GOOD -> R.string.health_good
-                    BatteryHealth.OVERHEAT -> R.string.health_overheat
-                    BatteryHealth.COLD -> R.string.health_cold
-                    BatteryHealth.DEAD, BatteryHealth.FAILURE, BatteryHealth.OVER_VOLTAGE -> R.string.health_problem
-                    BatteryHealth.UNKNOWN -> R.string.not_reported
-                }
-            ),
+            stringResource(healthLabel(b.health)),
         )
         StatLine(
             stringResource(R.string.health_measured),
@@ -421,7 +422,7 @@ private fun DrainByAppCard(b: BatteryState, energy: Map<String, Pair<Double, Dou
         }
         energy[DrainTracker.SCREEN_OFF]?.let { off ->
             val cap = b.capacityMah
-            if (cap != null && off.second > 1800) {
+            if (cap != null && b.voltageV > 0 && off.second > 1800) {
                 val pph = off.first / (off.second / 3600) / (cap * b.voltageV) * 100
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {

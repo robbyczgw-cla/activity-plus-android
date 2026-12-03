@@ -13,8 +13,6 @@
     <string name="not_reported">Not reported</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
-    <string name="move_up">Move up</string>
-    <string name="move_down">Move down</string>
 
     <!-- Notification channels -->
     <string name="channel_live">Live status</string>
@@ -40,7 +38,6 @@
     <string name="card_memory">Memory</string>
     <string name="card_network">Network</string>
     <string name="card_storage">Storage</string>
-    <string name="card_cpu">CPU</string>
     <string name="card_temperature">Temperature</string>
     <string name="battery_no_current">This phone does not report the current</string>
     <string name="battery_charging">Going into the battery</string>
@@ -66,9 +63,6 @@
     <string name="storage_of">of %1$s</string>
     <string name="storage_free">Free</string>
     <string name="storage_used">Used</string>
-    <string name="cpu_cores">%1$d cores</string>
-    <string name="cpu_clock_note">Average clock</string>
-    <string name="cpu_own">Activity+ itself</string>
     <string name="temp_battery">Battery temperature</string>
     <string name="temp_headroom">Until throttling</string>
     <string name="thermal_none">Normal</string>
@@ -76,8 +70,6 @@
     <string name="thermal_moderate">Throttling</string>
     <string name="thermal_severe">Hot</string>
     <string name="thermal_critical">Critical</string>
-    <string name="busiest_title">Busiest today</string>
-    <string name="busiest_caption">Share of battery</string>
     <string name="method_foreground">Measured: the power drawn while an app was on screen counts toward that app. Android does not let apps see each other\'s background battery use.</string>
 
     <!-- Apps -->
@@ -127,7 +119,6 @@
     <string name="plug_usb">USB</string>
     <string name="plug_wireless">Wireless</string>
     <string name="plug_dock">Dock</string>
-    <string name="charging_into_battery">Into the battery</string>
     <string name="charging_adapter_offers">Charger offers</string>
     <string name="charging_time_to_full">Full in</string>
     <string name="not_charging_badge">Not charging</string>
@@ -300,7 +291,6 @@
     <string name="hw_governor">Governor</string>
     <string name="hw_abi">Architecture</string>
     <string name="hw_gpu">Graphics</string>
-    <string name="hw_memory_storage">Memory and storage</string>
     <string name="hw_ram">RAM</string>
     <string name="hw_zram">Compressed (zram)</string>
     <string name="hw_internal">Internal storage</string>
@@ -366,7 +356,7 @@
     <string name="ram_cache">Cache Android can free at once</string>
     <string name="ram_free">Free</string>
     <string name="ram_day_chart">Last 24 hours: on average %1$s used, at most %2$s</string>
-    <string name="ram_per_app_note">Android does not let apps see how much memory other apps use. That needs Shizuku, which is planned.</string>
+    <string name="ram_per_app_note">Android does not let apps see how much memory other apps use. With Shizuku, Measure precisely shows it.</string>
     <string name="ram_pressure">Memory pressure</string>
     <string name="ram_pressure_high">High: apps are being closed</string>
     <string name="ram_pressure_medium">Medium</string>

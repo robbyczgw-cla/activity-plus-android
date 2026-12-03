@@ -64,6 +64,9 @@ import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
 import xyz.activityplus.android.ui.theme.forText
 
+/** The measurements offered as chips, newest first. */
+private const val SHOWN_REPORTS = 5
+
 @Composable
 fun ProScreen(onGrantSetup: () -> Unit, onSelfTest: () -> Unit = {}) {
     val context = LocalContext.current
@@ -80,7 +83,7 @@ fun ProScreen(onGrantSetup: () -> Unit, onSelfTest: () -> Unit = {}) {
     val missingGrants = remember(checks) { ProShell.missingExtraGrants(context) }
     val grantedFully = remember(checks) { ProShell.hasComputerGrant(context) && ProShell.missingExtraGrants(context).isEmpty() }
     var saved by remember { mutableIntStateOf(0) }
-    val reports = rememberLoaded(saved) { app.history.proReports(10, knownUnitScale(context)) }
+    val reports = rememberLoaded(saved) { app.history.proReports(SHOWN_REPORTS, knownUnitScale(context)) }
     var selected by remember { mutableIntStateOf(0) }
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -130,7 +133,7 @@ fun ProScreen(onGrantSetup: () -> Unit, onSelfTest: () -> Unit = {}) {
         if (report != null) {
             if (reports.size > 1) {
                 item {
-                    Chips(reports.indices.toList().take(5), selected, {
+                    Chips(reports.indices.toList(), selected, {
                         DateUtils.formatDateTime(context, reports[it].timeMillis, DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL or DateUtils.FORMAT_SHOW_DATE)
                     }) { selected = it }
                 }
@@ -272,7 +275,8 @@ private fun BatteryReportCard(r: ProReport) {
         val total = r.totalMah.coerceAtLeast(1e-9)
         apps.take(15).forEach { a ->
             val detail = listOfNotNull(
-                Format.percent(a.mah / total),
+                // Without mAh the share is the value itself; not twice in one row.
+                Format.percent(a.mah / total).takeIf { mah },
                 a.cpuMs.takeIf { it >= 60_000 }?.let { context.getString(R.string.pro_cpu_time, Format.duration(it / 1000)) },
                 a.wakelockMs.takeIf { it >= 60_000 }?.let { context.getString(R.string.pro_awake, Format.duration(it / 1000)) },
             ).joinToString(" · ")

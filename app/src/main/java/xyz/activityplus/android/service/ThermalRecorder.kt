@@ -45,7 +45,8 @@ class ThermalRecorder(private val context: Context, private val scope: Coroutine
     }
 
     fun stop() {
-        power.removeThermalStatusListener(listener)
+        // Throws for a listener that was not added yet: start() registers it from its executor.
+        runCatching { power.removeThermalStatusListener(listener) }
         executor.shutdown()
     }
 

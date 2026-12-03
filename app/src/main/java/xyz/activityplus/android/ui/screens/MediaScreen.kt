@@ -142,7 +142,8 @@ fun MediaScreen() {
     var refresh by remember { mutableIntStateOf(0) }
     var items by remember { mutableStateOf<List<Item>?>(null) }
     var selected by remember { mutableStateOf(setOf<String>()) }
-    LaunchedEffect(access, refresh) {
+    // Also on every return: on Android 10 files are deleted in another app, and "Change access" may pick other photos.
+    LaunchedEffect(access, refresh, resumes) {
         if (!access.any) {
             items = emptyList()
             return@LaunchedEffect

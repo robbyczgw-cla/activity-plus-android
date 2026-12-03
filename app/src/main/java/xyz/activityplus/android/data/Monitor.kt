@@ -5,12 +5,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import xyz.activityplus.android.core.Snapshot
 import xyz.activityplus.android.core.SystemSampler
 
@@ -24,6 +25,8 @@ class Monitor(context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val clients = HashMap<String, Long>()
     private var loop: Job? = null
+    /** Ends the wait between two samples early. */
+    private val wake = Channel<Unit>(Channel.CONFLATED)
 
     private val _latest = MutableStateFlow<Snapshot?>(null)
     val latest: StateFlow<Snapshot?> = _latest.asStateFlow()
@@ -33,9 +36,14 @@ class Monitor(context: Context) {
 
     @Synchronized
     fun register(client: String, intervalMillis: Long) {
+        val shortest = clients.values.minOrNull()
         clients[client] = intervalMillis
         if (loop?.isActive != true) {
             loop = scope.launch { run() }
+        } else if (shortest != null && intervalMillis < shortest) {
+            // The loop may be in the middle of a screen-off minute: without this the first values
+            // after the screen comes on would be up to a minute old.
+            wake.trySend(Unit)
         }
     }
 
@@ -48,7 +56,10 @@ class Monitor(context: Context) {
         }
     }
 
-    /** A fresh battery reading outside the loop; battery() keeps no counters, so this is safe. */
+    /**
+     * A fresh battery reading outside the loop. battery() keeps no rate counters; it only feeds the unit
+     * learner (GaugeUnits), where a count lost between two threads costs nothing.
+     */
     fun batteryNow() = sampler.battery()
 
     @Synchronized
@@ -68,37 +79,26 @@ class Monitor(context: Context) {
 
     private suspend fun run() {
         while (scope.isActive) {
+            wake.tryReceive() // a request from before this sample is answered by it
             val snapshot = runCatching { smoothed(sampler.sample()) }.getOrNull()
             if (snapshot != null) {
                 _latest.value = snapshot
                 _series.value = _series.value.adding(snapshot)
             }
-            delay(interval())
+            withTimeoutOrNull(interval()) { wake.receive() }
         }
     }
 
-    /** Sparkline data: one point per tick, capped at [CAPACITY]. */
+    /** Sparkline data: one point per tick, capped at [CAPACITY]. Only what a screen draws. */
     data class Series(
-        val times: List<Long> = emptyList(),
         val power: List<Double?> = emptyList(),
-        val current: List<Double?> = emptyList(),
         val memory: List<Double> = emptyList(),
-        val clock: List<Double?> = emptyList(),
         val rx: List<Double> = emptyList(),
-        val tx: List<Double> = emptyList(),
-        val temperature: List<Double> = emptyList(),
-        val level: List<Double> = emptyList(),
     ) {
         fun adding(s: Snapshot) = Series(
-            times = (times + s.timeMillis).takeLast(CAPACITY),
             power = (power + s.battery.powerMw).takeLast(CAPACITY),
-            current = (current + s.battery.currentMa).takeLast(CAPACITY),
             memory = (memory + s.memory.usedFraction).takeLast(CAPACITY),
-            clock = (clock + s.cpu.clockFraction).takeLast(CAPACITY),
             rx = (rx + s.network.rxBytesPerSecond).takeLast(CAPACITY),
-            tx = (tx + s.network.txBytesPerSecond).takeLast(CAPACITY),
-            temperature = (temperature + s.battery.temperatureC).takeLast(CAPACITY),
-            level = (level + s.battery.levelFraction).takeLast(CAPACITY),
         )
 
         companion object {

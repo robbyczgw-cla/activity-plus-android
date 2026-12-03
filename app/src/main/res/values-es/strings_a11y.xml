@@ -13,7 +13,6 @@
     <string name="a11y_series_power">Potencia durante los últimos minutos</string>
     <string name="a11y_series_memory">Memoria en uso durante los últimos minutos</string>
     <string name="a11y_series_download">Velocidad de descarga durante los últimos minutos</string>
-    <string name="a11y_series_temperature">Temperatura de la batería durante los últimos minutos</string>
     <string name="a11y_cpu_cores">Frecuencia de CPU por núcleo</string>
     <string name="a11y_ram_day">Memoria en uso durante las últimas 24 horas</string>
     <string name="a11y_history_subject">%1$s, periodo: %2$s</string>

@@ -78,7 +78,9 @@ class AppUsageReader(private val context: Context) {
                 dataBytes = storage?.dataBytes,
                 cacheBytes = storage?.cacheBytes,
                 lastUsedMillis = s?.lastTimeUsed ?: 0,
-                installedMillis = runCatching { pm.getPackageInfo(app.packageName, 0).firstInstallTime }.getOrDefault(0),
+                // Only the "unused and large" finding reads it, and that needs the sizes too: one call per app
+                // less on the loads without storage, which the Overview and the Battery screen repeat every minute.
+                installedMillis = if (withStorage) runCatching { pm.getPackageInfo(app.packageName, 0).firstInstallTime }.getOrDefault(0) else 0,
             )
         }
 
@@ -134,7 +136,10 @@ class AppUsageReader(private val context: Context) {
                 // Only the open activity ends the session; a late STOPPED of an earlier one does not.
                 UsageEvents.Event.ACTIVITY_PAUSED ->
                     if (e.packageName == openPkg && e.className == openClass) close(e.timeStamp)
-                UsageEvents.Event.SCREEN_NON_INTERACTIVE -> close(e.timeStamp)
+                // A phone that died with an app open never paused it: without these the session would run
+                // on until the first app is opened after the restart, hours later.
+                UsageEvents.Event.SCREEN_NON_INTERACTIVE, UsageEvents.Event.DEVICE_SHUTDOWN, UsageEvents.Event.DEVICE_STARTUP ->
+                    close(e.timeStamp)
             }
         }
         close(minOf(to, System.currentTimeMillis()))
@@ -153,27 +158,19 @@ class AppUsageReader(private val context: Context) {
             } catch (_: Exception) {
                 null
             } ?: continue
-            val b = NetworkStats.Bucket()
-            while (summary.hasNextBucket()) {
-                summary.getNextBucket(b)
-                val bytes = b.rxBytes + b.txBytes
-                val n = out.getOrPut(b.uid) { Net() }
-                if (type == ConnectivityManager.TYPE_WIFI) n.wifi += bytes else n.mobile += bytes
-                if (b.state == NetworkStats.Bucket.STATE_DEFAULT) n.background += bytes
+            // use: the summary holds a native buffer, which must go even when reading it throws.
+            summary.use {
+                val b = NetworkStats.Bucket()
+                while (summary.hasNextBucket()) {
+                    summary.getNextBucket(b)
+                    val bytes = b.rxBytes + b.txBytes
+                    val n = out.getOrPut(b.uid) { Net() }
+                    if (type == ConnectivityManager.TYPE_WIFI) n.wifi += bytes else n.mobile += bytes
+                    if (b.state == NetworkStats.Bucket.STATE_DEFAULT) n.background += bytes
+                }
             }
-            summary.close()
         }
         return out
-    }
-
-    /** Total bytes per network type for the whole device. */
-    fun deviceData(from: Long, to: Long): Pair<Long, Long> {
-        fun total(type: Int) = try {
-            netStats.querySummaryForDevice(type, null, from, to).let { it.rxBytes + it.txBytes }
-        } catch (_: Exception) {
-            0L
-        }
-        return total(ConnectivityManager.TYPE_WIFI) to total(ConnectivityManager.TYPE_MOBILE)
     }
 
     private data class Storage(val appBytes: Long, val dataBytes: Long, val cacheBytes: Long)

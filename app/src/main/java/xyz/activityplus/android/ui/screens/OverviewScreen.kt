@@ -180,7 +180,8 @@ fun diagnose(
     val animator = runCatching {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
     }.getOrDefault(1f)
-    return repeated + Diagnosis.run(
+    // Sorted again (stable): a repeated crash is a warning and must not stand before a BAD finding.
+    return (repeated + Diagnosis.run(
         Diagnosis.Input(
             storageFreeBytes = s.storage.freeBytes,
             storageTotalBytes = s.storage.totalBytes,
@@ -208,7 +209,7 @@ fun diagnose(
             backgroundLocation = backgroundLocation,
             dozeAlarms = cachedDozeAlarms(context, data.labels),
         )
-    )
+    )).sortedByDescending { it.severity }
 }
 
 /** The finding the verdict card tells: the first warning, else the app that used the most. */

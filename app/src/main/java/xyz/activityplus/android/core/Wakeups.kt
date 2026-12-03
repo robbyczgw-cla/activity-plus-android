@@ -136,14 +136,14 @@ object Wakeups {
         return out
     }
 
+    /** A first screen-on at or after this hour does not end a night. */
+    const val LATEST_MORNING_HOUR = 12
+
     /**
      * Last night: from local midnight to [morningMillis], the reading at the first screen-on after
      * 05:00 (the same morning as the background report). Null when that morning is not today's, or
      * when the first screen-on came after noon: then the "night" would be most of the day.
      */
-    /** A first screen-on at or after this hour does not end a night. */
-    const val LATEST_MORNING_HOUR = 12
-
     fun nightWindow(nowMillis: Long, morningMillis: Long?, zone: ZoneId): LongRange? {
         if (morningMillis == null || morningMillis > nowMillis) return null
         val today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()
@@ -257,7 +257,7 @@ object Wakeups {
     }
 }
 
-/** When the wakeup reading runs; one binder call each, so it can be frequent. */
+/** When the wakeup reading runs; a few binder calls each (one per 50 apps), so it can be frequent. */
 object WakeupSchedule {
     enum class Trigger { PERIODIC, PLUG, UNPLUG, MORNING, SCREEN }
 

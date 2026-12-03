@@ -25,9 +25,4 @@
     <string name="wk_detail_gps">Ubicación hoy</string>
     <string name="wk_detail_usual">Día habitual</string>
     <string name="wk_detail_chart">Despertares por día</string>
-    <plurals name="wk_night_line">
-        <item quantity="one">%1$s despertó el teléfono %2$d vez anoche</item>
-        <item quantity="other">%1$s despertó el teléfono %2$d veces anoche</item>
-    </plurals>
-    <string name="wk_night_awake">%1$s tuvo %2$s de tiempo de wakelock anoche (suma limitada)</string>
 </resources>

@@ -17,6 +17,9 @@ object WeeklyLoader {
     // The finished week never changes, so the overview does not read two weeks of stats on every visit.
     @Volatile private var cached: Pair<Key, Loaded>? = null
 
+    /** After "Delete history" or an import: the stores no longer hold what the cached report was built from. */
+    fun forget() { cached = null }
+
     fun load(context: Context, now: Long = System.currentTimeMillis()): Loaded {
         val app = ActivityPlusApp.instance
         val weeks = WeeklyReport.weeks(now)

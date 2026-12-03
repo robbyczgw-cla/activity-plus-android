@@ -133,13 +133,6 @@ fun WeeklyHeadline(text: String, onClick: (() -> Unit)? = null) {
     }
 }
 
-/** The overview card, Monday to Wednesday. */
-@Composable
-fun WeeklyCard(loaded: WeeklyLoader.Loaded, onClick: () -> Unit) {
-    val text = WeeklyText.headline(LocalContext.current, loaded) ?: return
-    WeeklyHeadline(text, onClick)
-}
-
 @Composable
 private fun TopCard(
     title: String, color: Color, entries: List<WeeklyReport.Entry>, loaded: WeeklyLoader.Loaded, value: (Double) -> String,

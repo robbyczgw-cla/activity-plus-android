@@ -13,7 +13,7 @@ import java.time.LocalDate
  * One storage snapshot per day: the device's total and free bytes, and every app's size when usage
  * access allows it. Its own file with 90 days, because growth needs a longer view than history.db's 30.
  */
-class StorageGrowthStore private constructor(context: Context) : SQLiteOpenHelper(context, "storage.db", null, 1) {
+class StorageGrowthStore private constructor(context: Context) : SQLiteOpenHelper(context, FILE, null, 1) {
 
     override fun onCreate(db: SQLiteDatabase) {
         // Days as ISO dates (2026-10-10); a second snapshot on the same day replaces the first.
@@ -96,8 +96,17 @@ class StorageGrowthStore private constructor(context: Context) : SQLiteOpenHelpe
         }
     }
 
+    fun clear() {
+        writableDatabase.delete("device", null, null)
+        writableDatabase.delete("apps", null, null)
+    }
+
     companion object {
+        const val FILE = "storage.db"
+
         @Volatile private var instance: StorageGrowthStore? = null
+
+        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
 
         fun get(context: Context): StorageGrowthStore =
             instance ?: synchronized(this) { instance ?: StorageGrowthStore(context.applicationContext).also { instance = it } }

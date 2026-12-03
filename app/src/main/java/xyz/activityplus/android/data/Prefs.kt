@@ -60,8 +60,9 @@ class Prefs(context: Context) {
         return Settings(
             live = sp.getBoolean("live", d.live),
             iconItem = enumOr(sp.getString("iconItem", null), d.iconItem),
+            // An empty list (all unticked in an earlier version) is the default again: it made an empty notification.
             items = sp.getString("items", null)?.split(",")?.mapNotNull { n -> StatusItem.entries.find { it.name == n } }
-                ?: d.items,
+                ?.takeIf { it.isNotEmpty() } ?: d.items,
             colorMode = enumOr(sp.getString("colorMode", null), d.colorMode),
             fahrenheit = sp.getBoolean("fahrenheit", d.fahrenheit),
             bits = sp.getBoolean("bits", d.bits),

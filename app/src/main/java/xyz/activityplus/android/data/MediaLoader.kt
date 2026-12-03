@@ -4,6 +4,7 @@ import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
 import android.provider.MediaStore
+import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -78,6 +79,9 @@ object MediaLoader {
             }
         } catch (_: SecurityException) {
             // Permission revoked while the screen was open: nothing of this kind.
+        } catch (e: Exception) {
+            // A media provider that refuses a column or fails: this kind is left out, the others still show.
+            Log.w("MediaLoader", "Could not read $kind", e)
         }
         return out
     }

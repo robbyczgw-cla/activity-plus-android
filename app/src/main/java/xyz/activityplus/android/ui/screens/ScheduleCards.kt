@@ -34,7 +34,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.core.Schedule
@@ -84,13 +86,18 @@ suspend fun readSchedule(context: Context, viaShizuku: Boolean): Schedule.Plan {
     val alarmText = read(ShellService.ALARMS)
     // A vivo X300 answers with nothing at all and no error, while the job report works: the jobs still make the card.
     val alarmsHidden = alarmText.isBlank()
-    check(alarmsHidden || AlarmParser.recognised(alarmText)) { "Alarm report not recognised" }
-    val alarms = AlarmParser.parse(alarmText)
+    // Parsed on a worker thread: "Read now" calls this from the main thread, and both reports are long.
+    val alarms = withContext(Dispatchers.Default) {
+        check(alarmsHidden || AlarmParser.recognised(alarmText)) { "Alarm report not recognised" }
+        AlarmParser.parse(alarmText)
+    }
     val jobText = read(ShellService.JOBS)
-    check(JobParser.recognised(jobText)) { "Job report not recognised" }
-    val jobs = JobParser.parse(jobText, zone)
     val now = System.currentTimeMillis()
-    val plan = Schedule.plan(alarms, jobs, now, zone, ignore = setOf("android", context.packageName), alarmsHidden = alarmsHidden)
+    val plan = withContext(Dispatchers.Default) {
+        check(JobParser.recognised(jobText)) { "Job report not recognised" }
+        val jobs = JobParser.parse(jobText, zone)
+        Schedule.plan(alarms, jobs, now, zone, ignore = setOf("android", context.packageName), alarmsHidden = alarmsHidden)
+    }
     PlanCache.last = now to plan
     return plan
 }

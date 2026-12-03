@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Today
@@ -349,22 +348,6 @@ private fun HiddenRow(card: CardId) {
         )
         TextButton(onClick = { app.prefs.update { it.copy(hiddenCards = it.hiddenCards - card.key) } }) {
             Text(stringResource(R.string.glance_show))
-        }
-    }
-}
-
-/** Behind the folded "Background today" row when the measurement is off: why, and the way to the grant. */
-@Composable
-fun BackgroundHintCard(onPro: () -> Unit) {
-    Card(onClick = onPro) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.History, null, tint = Metric.Energy)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.bg_today_title), style = MaterialTheme.typography.titleMedium)
-                Note(stringResource(R.string.glance_background_hint))
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
         }
     }
 }

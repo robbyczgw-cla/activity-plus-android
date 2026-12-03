@@ -144,10 +144,9 @@ fun PowerRailCard(battery: BatteryState, onPro: () -> Unit) {
         enough = PowerRails.enoughData(coveredMs, fine)
     }
 
-    PowerRailContent(
-        options, window, { chosen = it }, rates, coveredMs, enough, drawMw, fine,
-        canGetExact = !fine && ProShell.finePowerMonitorsExist(context), onPro = onPro,
-    )
+    // Remembered: the card recomposes with every battery sample, and the question is a call to the system.
+    val canGetExact = remember(fine) { !fine && ProShell.finePowerMonitorsExist(context) }
+    PowerRailContent(options, window, { chosen = it }, rates, coveredMs, enough, drawMw, fine, canGetExact = canGetExact, onPro = onPro)
 }
 
 /** The card for readings already taken; [rates] is null while the stored ones load. */

@@ -5,7 +5,6 @@
     <string name="sc_caption">Was Apps gestellt haben</string>
     <string name="sc_hint">Sieh, welche App das Handy als Nächstes weckt und wie oft Apps das vorhaben. Dafür brauchst du die Freigabe vom Computer oder Shizuku auf der Pro-Seite.</string>
     <string name="sc_reading">Lese die Alarme und Jobs, die Apps gestellt haben …</string>
-    <string name="sc_failed">Android hat seine Alarmliste nicht herausgegeben. Versuch es später noch einmal.</string>
     <string name="sc_shizuku">Lies über Shizuku die Alarme und Jobs, die Apps gestellt haben. Im Hintergrund wird nichts gelesen.</string>
     <string name="sc_read_now">Jetzt lesen</string>
     <string name="sc_read_again">Neu lesen</string>

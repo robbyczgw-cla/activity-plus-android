@@ -19,8 +19,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Reads Android's per-app counters (HealthReader) every 30 minutes on battery, at plug-in and
- * unplug, and at the first screen-on of the morning, which closes the night. One binder call per
- * reading, no shell; only with BATTERY_STATS. The Battery screen also reads when it opens, so the
+ * unplug, and at the first screen-on of the morning, which closes the night. A few binder calls per
+ * reading (one per 50 apps), no shell; only with BATTERY_STATS. The Battery screen also reads when it opens, so the
  * card is fresh while the service is off. Failures are logged and otherwise ignored.
  */
 object WakeupSampler {

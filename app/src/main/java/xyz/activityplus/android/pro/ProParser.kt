@@ -69,7 +69,9 @@ object ProParser {
                 f[2] != "l" -> Unit
                 // 9,<uid>,l,pwi,uid,<mAh>,<hidden>,...   and 9,0,l,pwi,<component>,<mAh>,...
                 f[3] == "pwi" && f.size >= 6 -> {
-                    val v = f[5].toDoubleOrNull() ?: continue
+                    // "NaN", "Infinity" or a negative charge is no reading. A NaN would also spread: into the
+                    // "#system" sum, into the stored day (SQLite keeps it as NULL) and into the saved report.
+                    val v = f[5].toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 } ?: continue
                     if (f[4] == "uid") mah[uid] = (mah[uid] ?: 0.0) + v
                     else if (v > 0) system[f[4]] = (system[f[4]] ?: 0.0) + v
                 }

@@ -13,7 +13,6 @@
     <string name="a11y_series_power">Power over the last few minutes</string>
     <string name="a11y_series_memory">Memory in use over the last few minutes</string>
     <string name="a11y_series_download">Download speed over the last few minutes</string>
-    <string name="a11y_series_temperature">Battery temperature over the last few minutes</string>
     <string name="a11y_cpu_cores">CPU clock per core</string>
     <string name="a11y_ram_day">Memory in use over the last 24 hours</string>
     <string name="a11y_history_subject">%1$s, last %2$s</string>

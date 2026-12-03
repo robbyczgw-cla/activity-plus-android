@@ -99,7 +99,11 @@ fun AppsScreen(onPro: () -> Unit = {}) {
         item { Note(stringResource(R.string.method_apps), Modifier.padding(horizontal = 4.dp)) }
     }
 
-    val sel = rows?.find { it.usage.pkg == selected }
+    // Among all apps, not only the listed rows: an app from "After updates" may have no use in the range.
+    val sel = selected?.let { pkg ->
+        rows?.find { it.usage.pkg == pkg }
+            ?: data?.let { d -> d.apps.find { it.pkg == pkg }?.let { AppRow(it, d.energy[pkg]?.first ?: 0.0, d.usualEnergy[pkg]) } }
+    }
     if (sel != null) {
         ModalBottomSheet(onDismissRequest = { selected = null }, containerColor = LocalSurfaces.current.card) {
             AppDetail(sel, days, onPro)
@@ -166,7 +170,8 @@ private fun AppDetail(row: AppRow, days: Int, onPro: () -> Unit) {
             Spacer(Modifier.width(14.dp))
             Column {
                 Text(u.label, style = MaterialTheme.typography.titleLarge)
-                Note(u.pkg)
+                // "#system" is this app's own key for the shared-uid row, not a package name.
+                if (!u.pkg.startsWith("#")) Note(u.pkg)
             }
         }
         Spacer(Modifier.height(14.dp))

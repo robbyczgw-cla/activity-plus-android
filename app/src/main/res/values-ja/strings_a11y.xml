@@ -13,7 +13,6 @@
     <string name="a11y_series_power">直近数分間の電力</string>
     <string name="a11y_series_memory">直近数分間のメモリ使用量</string>
     <string name="a11y_series_download">直近数分間のダウンロード速度</string>
-    <string name="a11y_series_temperature">直近数分間のバッテリー温度</string>
     <string name="a11y_cpu_cores">コアごとの CPU クロック</string>
     <string name="a11y_ram_day">直近 24 時間のメモリ使用量</string>
     <string name="a11y_history_subject">%1$s、期間: %2$s</string>

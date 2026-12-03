@@ -14,7 +14,6 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
 import android.os.PowerManager
-import android.os.Process
 import android.os.StatFs
 import android.os.SystemClock
 import android.os.storage.StorageManager
@@ -35,8 +34,6 @@ class SystemSampler(private val context: Context) {
     private var lastRx = -1L
     private var lastTx = -1L
     private var lastNetTime = 0L
-    private var lastOwnCpuMs = Process.getElapsedCpuTime()
-    private var lastOwnWall = SystemClock.elapsedRealtime()
     private val designMah: Double? by lazy { readDesignCapacity() }
     private val unitPrefs by lazy { context.getSharedPreferences("gauge_units", Context.MODE_PRIVATE) }
     private val units: GaugeUnits by lazy {
@@ -110,7 +107,7 @@ class SystemSampler(private val context: Context) {
         val rawCurrent = batteryManager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
         val rawCounter = batteryManager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
         // The phone's units, learned once (see GaugeUnits); saved the moment one is decided.
-        if (units.observe(rawCurrent, rawCounter, powerManager.isInteractive, levelFraction, designMah)) {
+        if (units.observe(rawCurrent, rawCounter, powerManager.isInteractive && plug == PlugType.NONE, levelFraction, designMah)) {
             unitPrefs.edit().apply {
                 units.currentMicro?.let { putBoolean(KEY_CURRENT_MICRO, it) }
                 units.counterMicro?.let { putBoolean(KEY_COUNTER_MICRO, it) }
@@ -276,15 +273,13 @@ class SystemSampler(private val context: Context) {
         val cores = (0 until cpuCount).map { i ->
             val base = "/sys/devices/system/cpu/cpu$i"
             val online = if (i == 0) true else readLong("$base/online")?.let { it == 1L } ?: true
-            val max = maxFreq.getOrPut(i) { readLong("$base/cpufreq/cpuinfo_max_freq")?.takeIf { it >= MIN_KHZ }?.div(1000.0) }
+            // containsKey, not getOrPut: that reads the file again on every sample where it gave nothing.
+            if (i !in maxFreq) maxFreq[i] = readLong("$base/cpufreq/cpuinfo_max_freq")?.takeIf { it >= MIN_KHZ }?.div(1000.0)
+            val max = maxFreq[i]
             val cur = if (online) readLong("$base/cpufreq/scaling_cur_freq")?.takeIf { it >= MIN_KHZ }?.div(1000.0) else null
             CoreClock(i, cur, max, online)
         }
-        val cpuMs = Process.getElapsedCpuTime()
-        val wall = SystemClock.elapsedRealtime()
-        val own = if (wall > lastOwnWall) (cpuMs - lastOwnCpuMs).toDouble() / (wall - lastOwnWall) else 0.0
-        lastOwnCpuMs = cpuMs; lastOwnWall = wall
-        return CpuState(cores, own.coerceAtLeast(0.0))
+        return CpuState(cores)
     }
 
     private fun readPossibleCpus(): Int = try {

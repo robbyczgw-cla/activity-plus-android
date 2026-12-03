@@ -125,8 +125,9 @@ object SensorLog {
     fun nightWindow(nowMillis: Long, zone: ZoneId): LongRange {
         val now = Instant.ofEpochMilli(nowMillis).atZone(zone)
         val day = if (now.hour < NIGHT_END_HOUR) now.toLocalDate().minusDays(1) else now.toLocalDate()
-        val start = day.atStartOfDay(zone)
-        return start.toInstant().toEpochMilli()..start.plusHours(NIGHT_END_HOUR.toLong()).toInstant().toEpochMilli()
+        // 06:00 on the clock, not six hours after midnight: the night of a clock change has five or seven.
+        val end = day.atTime(NIGHT_END_HOUR, 0).atZone(zone)
+        return day.atStartOfDay(zone).toInstant().toEpochMilli()..end.toInstant().toEpochMilli()
     }
 
     const val NIGHT_END_HOUR = 6

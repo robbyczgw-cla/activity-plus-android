@@ -10,8 +10,6 @@
     <string name="not_reported">報告なし</string>
     <string name="delete">削除</string>
     <string name="cancel">キャンセル</string>
-    <string name="move_up">上へ</string>
-    <string name="move_down">下へ</string>
 
     <string name="channel_live">ライブステータス</string>
     <string name="channel_live_desc">ステータスバーに表示される値です。Activity+ の設定でオフにできます。</string>
@@ -33,7 +31,6 @@
     <string name="card_memory">メモリ</string>
     <string name="card_network">ネットワーク</string>
     <string name="card_storage">ストレージ</string>
-    <string name="card_cpu">CPU</string>
     <string name="card_temperature">温度</string>
     <string name="battery_no_current">この端末は電流を報告しません</string>
     <string name="battery_charging">バッテリーへ流入</string>
@@ -59,9 +56,6 @@
     <string name="storage_of">全 %1$s 中</string>
     <string name="storage_free">空き</string>
     <string name="storage_used">使用中</string>
-    <string name="cpu_cores">%1$d コア</string>
-    <string name="cpu_clock_note">平均クロック</string>
-    <string name="cpu_own">Activity+ 自身</string>
     <string name="temp_battery">バッテリーの温度</string>
     <string name="temp_headroom">性能制限まで</string>
     <string name="thermal_none">通常</string>
@@ -69,8 +63,6 @@
     <string name="thermal_moderate">制限中</string>
     <string name="thermal_severe">高温</string>
     <string name="thermal_critical">危険</string>
-    <string name="busiest_title">今日最も消費したアプリ</string>
-    <string name="busiest_caption">バッテリーに占める割合</string>
     <string name="method_foreground">計測値です。アプリが画面に表示されている間の消費電力は、そのアプリの分として数えます。Android では、アプリ同士がバックグラウンドのバッテリー使用量を見ることはできません。</string>
 
     <string name="apps_subtitle">すべてのアプリ。バッテリー、画面表示時間、データ通信、ストレージを表示</string>
@@ -118,7 +110,6 @@
     <string name="plug_usb">USB</string>
     <string name="plug_wireless">ワイヤレス</string>
     <string name="plug_dock">ドック</string>
-    <string name="charging_into_battery">バッテリーへ</string>
     <string name="charging_adapter_offers">充電器の供給能力</string>
     <string name="charging_time_to_full">満充電まで</string>
     <string name="not_charging_badge">充電されていません</string>
@@ -283,7 +274,6 @@
     <string name="hw_governor">ガバナー</string>
     <string name="hw_abi">アーキテクチャ</string>
     <string name="hw_gpu">グラフィックス</string>
-    <string name="hw_memory_storage">メモリとストレージ</string>
     <string name="hw_ram">RAM</string>
     <string name="hw_zram">圧縮（zram）</string>
     <string name="hw_internal">内部ストレージ</string>
