@@ -38,7 +38,8 @@ object ExitLogSampler {
                 ExitStore.get(context).save(exits, now)
                 lastSuccess = now
             } catch (e: Exception) { Log.w("ExitLogSampler", "Could not read process exits", e) }
-            finally { running.set(false) }
-        }
+        // Not in a finally: on a scope that was just cancelled (the service stopping) the block never starts,
+        // and the flag of this process-wide object would stay set until the process ends.
+        }.invokeOnCompletion { running.set(false) }
     }
 }
