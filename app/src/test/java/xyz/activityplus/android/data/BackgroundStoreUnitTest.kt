@@ -65,6 +65,26 @@ class BackgroundStoreUnitTest {
         assertEquals(285_078_419.0 / 3_600_000.0, store.maxDayMah(), 1e-6)
     }
 
+    @Test fun importedDaysAreNotConvertedWithThePhonesOwn() {
+        // A new phone: the old phone's history is imported (mAh) before this phone's unit is known.
+        store.writableDatabase.execSQL("INSERT INTO days(day, pkg, mah, cpu_ms, wakelock_ms) VALUES('2026-09-30', 'a.app', 12.0, 0, 0)")
+        store.noteImportedDays("2026-09-30")
+        assertNull(store.noteUnit(3_600_000.0))
+        store.applyUnit(1.0)
+        saveDay(285_078_419.0) // 14 October, as this phone reports it
+        store.noteUnit(3_600_000.0)
+        store.applyUnit(3_600_000.0)
+        assertEquals(12.0, store.day("2026-09-30").single().mah, 1e-9)
+        assertEquals(285_078_419.0 / 3_600_000.0, store.day("2026-10-14").single().mah, 1e-6)
+    }
+
+    @Test fun anImportIntoAStoreWithAKnownUnitNeedsNoMark() {
+        store.noteUnit(1.0)
+        store.noteUnit(1.0)
+        store.noteImportedDays("2026-09-30")
+        assertNull(store.meta(BackgroundStore.META_IMPORTED_UNTIL))
+    }
+
     @Test fun aStoreFromBeforeTheRecordIsInItsConfirmedUnit() {
         // 0.6.2 saved its unit and converted the rows, without a record of the latter.
         store.setMeta(BackgroundStore.META_UNIT_SCALE, "3600000.0")

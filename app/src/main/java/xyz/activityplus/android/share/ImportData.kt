@@ -8,6 +8,7 @@ import xyz.activityplus.android.core.Column
 import xyz.activityplus.android.core.DataTransfer
 import xyz.activityplus.android.core.Db
 import xyz.activityplus.android.core.Table
+import xyz.activityplus.android.core.Tables
 import xyz.activityplus.android.data.BackgroundStore
 import xyz.activityplus.android.data.ChargingStore
 import xyz.activityplus.android.data.NightStore
@@ -99,6 +100,11 @@ object ImportData {
                 }
                 // IGNORE on top of the key check: whatever is already stored is never replaced.
                 db.insertWithOnConflict(table.dbTable, null, v, SQLiteDatabase.CONFLICT_IGNORE)
+            }
+            if (table === Tables.BACKGROUND_DAYS && rows.isNotEmpty()) {
+                // These rows are mAh; the phone's own may not be yet (see noteImportedDays).
+                val day = table.stored.indexOfFirst { it.db == "day" }
+                BackgroundStore.get(context).noteImportedDays(rows.maxOf { it[day].toString() })
             }
         }
     }
