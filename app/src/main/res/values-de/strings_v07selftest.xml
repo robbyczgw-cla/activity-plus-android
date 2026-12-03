@@ -18,7 +18,7 @@
     <string name="st_network">Datenverbrauch</string>
     <string name="st_battery_props">Akkuwerte</string>
     <string name="st_capacity">Nennkapazität</string>
-    <string name="st_passport">Akku-Ausweis</string>
+    <string name="st_passport">Akku-Pass</string>
     <string name="st_health_own">Android-Zähler: Activity+</string>
     <string name="st_health_apps">Android-Zähler: alle Apps</string>
     <string name="st_monitors">Strommesser</string>

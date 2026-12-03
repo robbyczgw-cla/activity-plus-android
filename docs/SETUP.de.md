@@ -44,7 +44,7 @@ Erscheint der Wert nicht in der Statusleiste: prüfen, ob das Handy dort Benachr
 Android lässt Apps den Hintergrundverbrauch, den Arbeitsspeicher und die CPU anderer Apps nicht sehen. Der
 Profi-Modus liest die Berichte von Android einmal, wenn du *Jetzt messen* tippst (Apps oder Akku → *Genau
 messen*). Er führt nur die lesenden Berichte von Android aus (`dumpsys batterystats`, `meminfo`, `cpuinfo`, `appops`,
-`alarm`, `jobscheduler`, `thermalservice`, `deviceidle`) und gibt auf Wunsch nur seine eigenen festgelegten Leseberechtigungen frei; alles andere lehnt es ab. Activity+ hat keine Internet-Berechtigung, nichts davon kann das Handy verlassen.
+`alarm`, `jobscheduler`, `thermalservice`, `deviceidle`) und gibt auf Wunsch nur seine eigenen festgelegten Leseberechtigungen frei; alles andere lehnt er ab. Activity+ hat keine Internet-Berechtigung, nichts davon kann das Handy verlassen.
 
 Ohne Computer empfehlen wir den geführten Shizuku-Weg unten. Ein Computer ist die Alternative. Für Arbeitsspeicher und CPU kannst du Shizuku auch zeitweise nutzen.
 
@@ -106,7 +106,7 @@ Den Zugriff kannst du jederzeit unter App-Info → Berechtigungen zurücknehmen.
 
 ## 6. Banking-Apps und Sicherheit
 
-- Banking- und Ausweis-Apps verweigern oft den Dienst, solange die Entwickleroptionen an sind. Nach der dauerhaften Einrichtung auf beiden Wegen kannst du sie ausschalten und die Profi-Akkuwerte behalten. Für Arbeitsspeicher- und CPU-Messungen mit Shizuku wieder einschalten.
+- Banking- und Ausweis-Apps verweigern oft den Dienst, solange die Entwickleroptionen an sind. Nach der dauerhaften Einrichtung auf einem der beiden Wege kannst du sie ausschalten und die Profi-Akkuwerte behalten. Für Arbeitsspeicher- und CPU-Messungen mit Shizuku wieder einschalten.
 - Activity+ nutzt keine Bedienungshilfen, kein Overlay und kein Root, die üblichen Auslöser solcher Prüfungen.
 - Nach dem Koppeln eines Computers für Debugging über WLAN: ihn unter *Debugging über WLAN → Gekoppelte Geräte*
   entfernen und in den Entwickleroptionen *USB-Debugging-Autorisierungen aufheben* antippen.
