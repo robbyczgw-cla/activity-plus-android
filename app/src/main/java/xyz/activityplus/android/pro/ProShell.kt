@@ -110,12 +110,15 @@ object ProShell {
     fun shizukuState(context: Context): Access {
         val installed = runCatching { context.packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0) }.isSuccess
         val running = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
-        return when {
-            !running -> if (installed) Access.SHIZUKU_NOT_RUNNING else Access.SHIZUKU_NOT_INSTALLED
-            Shizuku.isPreV11() -> Access.SHIZUKU_TOO_OLD
-            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED -> Access.SHIZUKU
-            else -> Access.SHIZUKU_PERMISSION
-        }
+        if (!running) return if (installed) Access.SHIZUKU_NOT_RUNNING else Access.SHIZUKU_NOT_INSTALLED
+        // Both calls throw when Shizuku stops between the ping and them; screens ask this while composing.
+        return runCatching {
+            when {
+                Shizuku.isPreV11() -> Access.SHIZUKU_TOO_OLD
+                Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED -> Access.SHIZUKU
+                else -> Access.SHIZUKU_PERMISSION
+            }
+        }.getOrDefault(Access.SHIZUKU_NOT_RUNNING)
     }
 
     /** Shizuku first: it reads all three reports; the computer grant only the battery one. */
