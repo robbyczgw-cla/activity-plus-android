@@ -26,6 +26,7 @@ import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.AppUsage
 import xyz.activityplus.android.core.DrainTracker
+import xyz.activityplus.android.core.Interrupters
 import xyz.activityplus.android.core.SYSTEM_ROW
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.app
@@ -83,6 +84,8 @@ data class AppsData(
     val energy: Map<String, Pair<Double, Double>>,
     /** Average daily energy of the seven days before the range, for "unusual" badges. */
     val usualEnergy: Map<String, Double>,
+    /** Notification interruptions in the range, counted in the same pass over the usage events. */
+    val interruptions: Interrupters.Tally = Interrupters.Tally.EMPTY,
 ) {
     val labels: Map<String, String> = apps.associate { it.pkg to it.label }
 }
@@ -90,7 +93,8 @@ data class AppsData(
 fun loadApps(days: Int, withStorage: Boolean): AppsData {
     val now = System.currentTimeMillis()
     val from = ActivityPlusApp.startOfDay(now) - (days - 1) * DAY
-    val apps = app.usage.read(from, now, withStorage)
+    val interruptions = Interrupters.Counter(from, ActivityPlusApp::dayKey)
+    val apps = app.usage.read(from, now, withStorage, interruptions)
     val energy = app.history.energy(ActivityPlusApp.dayKey(from), ActivityPlusApp.dayKey(now))
         .associate { it.pkg to (it.mwh to it.seconds) }
     val usual = if (days == 1) {
@@ -99,7 +103,7 @@ fun loadApps(days: Int, withStorage: Boolean): AppsData {
             byDay.filterKeys { it != today }.values.sum() / 7
         }
     } else emptyMap()
-    return AppsData(apps, energy, usual)
+    return AppsData(apps, energy, usual, interruptions.result())
 }
 
 const val DAY = 86_400_000L

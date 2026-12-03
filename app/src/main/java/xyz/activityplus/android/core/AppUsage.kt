@@ -44,9 +44,10 @@ class AppUsageReader(private val context: Context) {
     private val netStats = context.getSystemService(NetworkStatsManager::class.java)
     private val storageStats = context.getSystemService(StorageStatsManager::class.java)
 
-    fun read(fromMillis: Long, toMillis: Long, withStorage: Boolean): List<AppUsage> {
+    /** [interruptions], if given, counts the notification interruptions in the same pass over the events. */
+    fun read(fromMillis: Long, toMillis: Long, withStorage: Boolean, interruptions: Interrupters.Counter? = null): List<AppUsage> {
         if (!ForegroundTracker.hasUsageAccess(context)) return emptyList()
-        val screen = screenTime(fromMillis, toMillis)
+        val screen = screenTime(fromMillis, toMillis, interruptions)
         val stats = usage.queryAndAggregateUsageStats(fromMillis, toMillis)
         val net = networkByUid(fromMillis, toMillis)
 
@@ -99,7 +100,7 @@ class AppUsageReader(private val context: Context) {
     }
 
     /** Foreground time and launches from RESUMED/PAUSED pairs; more exact than the aggregated stats. */
-    private fun screenTime(from: Long, to: Long): Map<String, Pair<Long, Int>> {
+    private fun screenTime(from: Long, to: Long, interruptions: Interrupters.Counter?): Map<String, Pair<Long, Int>> {
         val out = HashMap<String, Pair<Long, Int>>()
         // One day of lookback reconstructs a session already open at the range boundary.
         val events = usage.queryEvents((from - 86_400_000L).coerceAtLeast(0), to) ?: return out
@@ -117,6 +118,7 @@ class AppUsageReader(private val context: Context) {
         }
         while (events.hasNextEvent()) {
             events.getNextEvent(e)
+            interruptions?.add(e.eventType, e.packageName, e.timeStamp)
             when (e.eventType) {
                 UsageEvents.Event.ACTIVITY_RESUMED -> {
                     if (openPkg != e.packageName) {
