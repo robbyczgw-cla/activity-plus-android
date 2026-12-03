@@ -356,7 +356,7 @@
     <string name="ram_cache">Cache Android can free at once</string>
     <string name="ram_free">Free</string>
     <string name="ram_day_chart">Last 24 hours: on average %1$s used, at most %2$s</string>
-    <string name="ram_per_app_note">Android does not let apps see how much memory other apps use. That needs Shizuku, which is planned.</string>
+    <string name="ram_per_app_note">Android does not let apps see how much memory other apps use. With Shizuku, Measure precisely shows it.</string>
     <string name="ram_pressure">Memory pressure</string>
     <string name="ram_pressure_high">High: apps are being closed</string>
     <string name="ram_pressure_medium">Medium</string>

@@ -342,7 +342,7 @@
     <string name="ram_cache">Cache, den Android sofort freigeben kann</string>
     <string name="ram_free">Frei</string>
     <string name="ram_day_chart">Letzte 24 Stunden: im Schnitt %1$s belegt, höchstens %2$s</string>
-    <string name="ram_per_app_note">Android lässt Apps nicht sehen, wie viel Arbeitsspeicher andere Apps belegen. Dafür braucht es Shizuku, das ist geplant.</string>
+    <string name="ram_per_app_note">Android lässt Apps nicht sehen, wie viel Arbeitsspeicher andere Apps belegen. Mit Shizuku zeigt „Genau messen“ das.</string>
     <string name="ram_pressure">Speicherdruck</string>
     <string name="ram_pressure_high">Hoch: Apps werden geschlossen</string>
     <string name="ram_pressure_medium">Mittel</string>
