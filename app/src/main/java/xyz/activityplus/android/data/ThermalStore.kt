@@ -81,8 +81,8 @@ class ThermalStore private constructor(context: Context) : SQLiteOpenHelper(cont
         writableDatabase.insertWithOnConflict("meta", null, ContentValues().apply { put("k", key); put("v", value) }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun prune(nowMillis: Long, keepDays: Int = KEEP_DAYS) {
-        writableDatabase.delete("events", "ts < ?", arrayOf((nowMillis - keepDays * 86_400_000L).toString()))
+    fun prune(nowMillis: Long) {
+        writableDatabase.delete("events", "ts < ?", arrayOf((nowMillis - KEEP_DAYS * 86_400_000L).toString()))
     }
 
     fun clear() {
@@ -92,7 +92,7 @@ class ThermalStore private constructor(context: Context) : SQLiteOpenHelper(cont
 
     companion object {
         const val FILE = "thermal.db"
-        const val KEEP_DAYS = 30
+        private const val KEEP_DAYS = 30
         /** The last time the recorder saw an episode still running, to close it if the service dies. */
         const val META_ALIVE = "alive_ts"
         private const val GAP = -1

@@ -208,8 +208,8 @@ class HistoryStore(context: Context) : SQLiteOpenHelper(context, "history.db", n
         return out
     }
 
-    fun prune(nowMillis: Long, keepDays: Int = 30) {
-        val cutoff = nowMillis - keepDays * 86_400_000L
+    fun prune(nowMillis: Long) {
+        val cutoff = nowMillis - 30 * 86_400_000L
         writableDatabase.delete("samples", "ts < ?", arrayOf(cutoff.toString()))
         val cutoffDay = xyz.activityplus.android.ActivityPlusApp.dayKey(cutoff)
         writableDatabase.delete("app_energy", "day < ?", arrayOf(cutoffDay))

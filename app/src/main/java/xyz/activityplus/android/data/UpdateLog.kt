@@ -123,9 +123,9 @@ class UpdateLog private constructor(context: Context) : SQLiteOpenHelper(context
         return out
     }
 
-    fun prune(nowMillis: Long, firstNetDay: String, keepDays: Int = 90) {
+    fun prune(nowMillis: Long, firstNetDay: String) {
         val db = writableDatabase
-        db.delete("updates", "ts < ?", arrayOf((nowMillis - keepDays * 86_400_000L).toString()))
+        db.delete("updates", "ts < ?", arrayOf((nowMillis - 90 * 86_400_000L).toString()))
         db.delete("net", "day < ?", arrayOf(firstNetDay))
         db.delete("net_days", "day < ?", arrayOf(firstNetDay))
     }
