@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.SensorLog
 import xyz.activityplus.android.pro.AppOpsParser
 
@@ -41,8 +42,7 @@ class SensorLogStore private constructor(context: Context) : SQLiteOpenHelper(co
         val cutoff = nowMillis - KEEP_MS
         val db = writableDatabase
         var added = 0
-        db.beginTransaction()
-        try {
+        db.transaction {
             for ((pkg, e) in report.events()) {
                 if (e.forOthers || e.timeMillis < cutoff) continue
                 val rejected = if (e.rejected) 1 else 0
@@ -58,9 +58,6 @@ class SensorLogStore private constructor(context: Context) : SQLiteOpenHelper(co
                     )
                 }
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
         return added
     }

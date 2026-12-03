@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.pro.BackgroundDelta
 import java.time.ZoneId
 
@@ -63,8 +64,7 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
     /** Keeps [snapshot] as the new base and books [interval] per day, all in one transaction. */
     fun save(snapshot: BackgroundDelta.Snapshot, interval: BackgroundDelta.Interval?, zone: ZoneId) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             db.insertWithOnConflict("last", null, ContentValues().apply {
                 put("id", 0); put("ts", snapshot.timeMillis); put("on_battery_ms", snapshot.onBatteryMs)
                 put("start_clock", snapshot.startClockMillis); put("hw_mah", snapshot.hardwareMah)
@@ -86,9 +86,6 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
                     for (a in interval.apps) addDay(db, day, a.scaled(share))
                 }
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 
@@ -228,8 +225,7 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
     @Synchronized
     fun applyUnit(unit: Double) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             val applied = appliedUnit()
             if (unit != applied) {
                 val factor = unit / applied
@@ -239,9 +235,6 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
                 db.delete("last", null, null)
                 setMeta(META_UNIT_APPLIED, unit.toString())
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 

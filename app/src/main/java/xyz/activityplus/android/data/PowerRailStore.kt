@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.EnergySlice
 import xyz.activityplus.android.core.RailBaseline
 import xyz.activityplus.android.core.RailReading
@@ -26,8 +27,7 @@ class PowerRailStore private constructor(context: Context) : SQLiteOpenHelper(co
     /** Adds to the slots (several writes into one slot sum up) and replaces the baselines, in one transaction. */
     fun record(slices: Map<String, List<EnergySlice>>, baselines: Map<String, RailBaseline>) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             for ((key, list) in slices) {
                 for (s in list) {
                     // UPDATE first: the upsert syntax needs a newer SQLite than Android 10 has.
@@ -42,9 +42,6 @@ class PowerRailStore private constructor(context: Context) : SQLiteOpenHelper(co
                 v.put("key", key); v.put("uws", b.reading.energyUws); v.put("ts", b.reading.timestampMs); v.put("boot", b.bootMillis)
                 db.insert("baseline", null, v)
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 

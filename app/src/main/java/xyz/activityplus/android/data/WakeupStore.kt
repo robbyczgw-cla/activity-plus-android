@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.Wakeups
 import xyz.activityplus.android.core.Wakeups.AppCounters
 import xyz.activityplus.android.core.Wakeups.Counters
@@ -39,8 +40,7 @@ class WakeupStore private constructor(context: Context) : SQLiteOpenHelper(conte
     /** Keeps [snapshot] as the new base and books [interval] per interval and per day, in one transaction. */
     fun save(snapshot: Wakeups.Snapshot, interval: Wakeups.Interval?, zone: ZoneId) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             db.insertWithOnConflict("last", null, ContentValues().apply {
                 put("id", 0); put("ts", snapshot.timeMillis); put("battery_ms", snapshot.batteryMs)
                 put("uids", Wakeups.encode(snapshot.byUid))
@@ -57,9 +57,6 @@ class WakeupStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 }
                 for ((day, apps) in Wakeups.byDay(interval, zone)) for (a in apps) addDay(db, day, a)
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 

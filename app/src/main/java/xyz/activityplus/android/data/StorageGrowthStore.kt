@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.AppStorageSize
 import xyz.activityplus.android.core.AppStorageSnapshot
 import xyz.activityplus.android.core.DeviceStorageDay
@@ -35,8 +36,7 @@ class StorageGrowthStore private constructor(context: Context) : SQLiteOpenHelpe
     fun save(day: LocalDate, timeMillis: Long, totalBytes: Long, freeBytes: Long, apps: Map<String, AppStorageSize>?) {
         val db = writableDatabase
         val key = day.toString()
-        db.beginTransaction()
-        try {
+        db.transaction {
             db.insertWithOnConflict("device", null, ContentValues().apply {
                 put("day", key); put("ts", timeMillis); put("total", totalBytes); put("free", freeBytes)
             }, SQLiteDatabase.CONFLICT_REPLACE)
@@ -50,9 +50,6 @@ class StorageGrowthStore private constructor(context: Context) : SQLiteOpenHelpe
                     db.insertWithOnConflict("apps", null, v, SQLiteDatabase.CONFLICT_REPLACE)
                 }
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 

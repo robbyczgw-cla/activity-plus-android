@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.Column
 import xyz.activityplus.android.core.DataTransfer
 import xyz.activityplus.android.core.Db
@@ -65,16 +66,7 @@ object ImportData {
             return keys
         }
 
-        override fun transaction(table: Table, block: () -> Unit) {
-            val db = open(table)
-            db.beginTransaction()
-            try {
-                block()
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
-            }
-        }
+        override fun transaction(table: Table, block: () -> Unit) = open(table).transaction { block() }
 
         override fun insert(table: Table, rows: List<List<Any?>>) {
             val db = open(table)

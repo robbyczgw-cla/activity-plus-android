@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.SelfCost
 import xyz.activityplus.android.core.SelfCost.Counters
 import xyz.activityplus.android.pro.BackgroundSchedule
@@ -32,15 +33,11 @@ class SelfCostStore private constructor(context: Context) : SQLiteOpenHelper(con
     /** Keeps [reading] as the new base and books [interval] per day, in one transaction. */
     fun save(reading: SelfCost.Reading, interval: SelfCost.Interval?, zone: ZoneId) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             db.insertWithOnConflict("last", null, values(reading.counters).apply {
                 put("id", 0); put("ts", reading.timeMillis); put("battery_ms", reading.batteryMs)
             }, SQLiteDatabase.CONFLICT_REPLACE)
             if (interval != null) for ((day, c) in SelfCost.byDay(interval, zone)) addDay(db, day, c)
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 

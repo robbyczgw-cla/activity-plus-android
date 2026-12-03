@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.BatterySession
 import xyz.activityplus.android.core.Snapshot
 import xyz.activityplus.android.pro.ProReport
@@ -123,8 +124,7 @@ class HistoryStore(context: Context) : SQLiteOpenHelper(context, "history.db", n
     /** Adds energy to an app's total for the day. No UPSERT: Android 10 ships SQLite 3.22. */
     fun addEnergy(day: String, entries: Map<String, Pair<Double, Double>>) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             for ((pkg, value) in entries) {
                 val (mwh, seconds) = value
                 db.execSQL(
@@ -138,9 +138,6 @@ class HistoryStore(context: Context) : SQLiteOpenHelper(context, "history.db", n
                     })
                 }
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 
