@@ -21,6 +21,16 @@ class FormatTest {
         assertEquals("0 B/s", Format.rate(0.0, bits = false).toString())
     }
 
+    @Test fun aZeroHasNoSign() {
+        // A full battery on the charger: -1 mA is "-0.0 %/h" without this.
+        assertEquals("0.0", Format.number(-0.02, 1))
+        assertEquals("0", Format.number(-0.4, 0))
+        assertEquals("0", Format.number(-0.0, 0))
+        assertEquals("-1", Format.number(-0.6, 0))
+        assertEquals("-0.1", Format.number(-0.08, 1))
+        assertEquals("0 mW", Format.watts(-0.3).toString())
+    }
+
     @Test fun wattsSwitchUnitAtOneWatt() {
         assertEquals("850 mW", Format.watts(850.0).toString())
         assertEquals("4.24 W", Format.watts(4_240.0).toString())
