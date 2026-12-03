@@ -14,7 +14,6 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
 import android.os.PowerManager
-import android.os.Process
 import android.os.StatFs
 import android.os.SystemClock
 import android.os.storage.StorageManager
@@ -35,8 +34,6 @@ class SystemSampler(private val context: Context) {
     private var lastRx = -1L
     private var lastTx = -1L
     private var lastNetTime = 0L
-    private var lastOwnCpuMs = Process.getElapsedCpuTime()
-    private var lastOwnWall = SystemClock.elapsedRealtime()
     private val designMah: Double? by lazy { readDesignCapacity() }
     private val unitPrefs by lazy { context.getSharedPreferences("gauge_units", Context.MODE_PRIVATE) }
     private val units: GaugeUnits by lazy {
@@ -280,11 +277,7 @@ class SystemSampler(private val context: Context) {
             val cur = if (online) readLong("$base/cpufreq/scaling_cur_freq")?.takeIf { it >= MIN_KHZ }?.div(1000.0) else null
             CoreClock(i, cur, max, online)
         }
-        val cpuMs = Process.getElapsedCpuTime()
-        val wall = SystemClock.elapsedRealtime()
-        val own = if (wall > lastOwnWall) (cpuMs - lastOwnCpuMs).toDouble() / (wall - lastOwnWall) else 0.0
-        lastOwnCpuMs = cpuMs; lastOwnWall = wall
-        return CpuState(cores, own.coerceAtLeast(0.0))
+        return CpuState(cores)
     }
 
     private fun readPossibleCpus(): Int = try {

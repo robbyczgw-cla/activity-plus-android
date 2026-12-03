@@ -130,11 +130,7 @@ data class NetworkState(
 
 data class CoreClock(val index: Int, val curMhz: Double?, val maxMhz: Double?, val online: Boolean)
 
-data class CpuState(
-    val cores: List<CoreClock>,
-    /** Busy time of Activity+ itself, as a fraction of one core. */
-    val ownCpuFraction: Double,
-) {
+data class CpuState(val cores: List<CoreClock>) {
     /** Clock speed against the maximum over all online cores; Android hides real CPU usage from apps. */
     val clockFraction: Double?
         get() {
