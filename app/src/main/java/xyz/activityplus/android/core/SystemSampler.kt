@@ -107,7 +107,7 @@ class SystemSampler(private val context: Context) {
         val rawCurrent = batteryManager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
         val rawCounter = batteryManager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
         // The phone's units, learned once (see GaugeUnits); saved the moment one is decided.
-        if (units.observe(rawCurrent, rawCounter, powerManager.isInteractive, levelFraction, designMah)) {
+        if (units.observe(rawCurrent, rawCounter, powerManager.isInteractive && plug == PlugType.NONE, levelFraction, designMah)) {
             unitPrefs.edit().apply {
                 units.currentMicro?.let { putBoolean(KEY_CURRENT_MICRO, it) }
                 units.counterMicro?.let { putBoolean(KEY_COUNTER_MICRO, it) }
