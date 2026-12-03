@@ -421,7 +421,7 @@ private fun DrainByAppCard(b: BatteryState, energy: Map<String, Pair<Double, Dou
         }
         energy[DrainTracker.SCREEN_OFF]?.let { off ->
             val cap = b.capacityMah
-            if (cap != null && off.second > 1800) {
+            if (cap != null && b.voltageV > 0 && off.second > 1800) {
                 val pph = off.first / (off.second / 3600) / (cap * b.voltageV) * 100
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
