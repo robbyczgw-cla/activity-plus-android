@@ -85,7 +85,7 @@ fun GrantSetupScreen() {
                 else -> R.string.setup_start_first
             }))
             if (state == ProShell.Access.SHIZUKU_PERMISSION) Button(onClick = {
-                runCatching { ProShell.requestPermission { granted -> denied = !granted; checks++ } }.onFailure { denied = true; checks++ }
+                ProShell.requestPermission { granted -> denied = !granted; checks++ }
             }) { Text(stringResource(R.string.pro_permission_button)) }
             if (denied) OutlinedButton(onClick = ::openShizuku) { Text(stringResource(R.string.pro_open_shizuku)) }
         } }

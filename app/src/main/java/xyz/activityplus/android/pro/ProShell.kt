@@ -162,7 +162,7 @@ object ProShell {
         }
     }
 
-    /** Shows Shizuku's own dialog; [onResult] gets true when the user allows Activity+. */
+    /** Shows Shizuku's own dialog; [onResult] gets true when the user allows Activity+, false also when Shizuku is gone. */
     fun requestPermission(onResult: (Boolean) -> Unit) {
         val listener = object : Shizuku.OnRequestPermissionResultListener {
             override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
@@ -172,7 +172,13 @@ object ProShell {
             }
         }
         Shizuku.addRequestPermissionResultListener(listener)
-        Shizuku.requestPermission(REQUEST_CODE)
+        try {
+            Shizuku.requestPermission(REQUEST_CODE)
+        } catch (e: Exception) {
+            // Shizuku throws without its binder: it stopped after the screen last looked.
+            Shizuku.removeRequestPermissionResultListener(listener)
+            onResult(false)
+        }
     }
 
     /** Runs one of [ShellService.ALLOWED] and returns its output. */
