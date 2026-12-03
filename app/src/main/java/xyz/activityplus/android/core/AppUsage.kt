@@ -78,7 +78,9 @@ class AppUsageReader(private val context: Context) {
                 dataBytes = storage?.dataBytes,
                 cacheBytes = storage?.cacheBytes,
                 lastUsedMillis = s?.lastTimeUsed ?: 0,
-                installedMillis = runCatching { pm.getPackageInfo(app.packageName, 0).firstInstallTime }.getOrDefault(0),
+                // Only the "unused and large" finding reads it, and that needs the sizes too: one call per app
+                // less on the loads without storage, which the Overview and the Battery screen repeat every minute.
+                installedMillis = if (withStorage) runCatching { pm.getPackageInfo(app.packageName, 0).firstInstallTime }.getOrDefault(0) else 0,
             )
         }
 
