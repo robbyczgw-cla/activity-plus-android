@@ -24,6 +24,9 @@ object UpdateLoader {
 
     @Volatile private var cached: Pair<Long, List<SinceUpdate.Result>>? = null
 
+    /** After "Delete history" or an import: the stores no longer hold what the cached results were built from. */
+    fun forget() { cached = null }
+
     /** The updates of the last three weeks, newest first, without Activity+'s own. */
     fun load(context: Context, now: Long = System.currentTimeMillis()): List<SinceUpdate.Result> {
         cached?.takeIf { now - it.first < CACHE_MS }?.let { return it.second }

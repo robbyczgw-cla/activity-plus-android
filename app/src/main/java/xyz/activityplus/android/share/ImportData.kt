@@ -14,8 +14,10 @@ import xyz.activityplus.android.data.NightStore
 import xyz.activityplus.android.data.SensorLogStore
 import xyz.activityplus.android.data.StorageGrowthStore
 import xyz.activityplus.android.data.ThermalStore
+import xyz.activityplus.android.data.UpdateLoader
 import xyz.activityplus.android.data.UpdateLog
 import xyz.activityplus.android.data.WakeupStore
+import xyz.activityplus.android.data.WeeklyLoader
 import xyz.activityplus.android.ui.app
 
 /**
@@ -29,7 +31,13 @@ object ImportData {
 
     /** Throws when the file cannot be read or a database fails; tables merged before that stay merged, and a second run adds the rest. */
     fun run(context: Context, uri: Uri, format: Int, nowMillis: Long = System.currentTimeMillis()): DataTransfer.Report =
-        context.contentResolver.openInputStream(uri)!!.use { DataTransfer.import(it, format, Database(context), nowMillis) }
+        try {
+            context.contentResolver.openInputStream(uri)!!.use { DataTransfer.import(it, format, Database(context), nowMillis) }
+        } finally {
+            // Also after a failure: tables merged before it stay merged.
+            WeeklyLoader.forget()
+            UpdateLoader.forget()
+        }
 
     private class Database(private val context: Context) : DataTransfer.Sink {
         // Opening a store here creates its file when this phone never ran the feature; that is wanted, it is going to hold rows.
