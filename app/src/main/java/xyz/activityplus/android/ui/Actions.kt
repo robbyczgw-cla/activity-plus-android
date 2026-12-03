@@ -17,12 +17,19 @@ object Actions {
             Diagnosis.Fix.BATTERY_SAVER -> launch(context, Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
             Diagnosis.Fix.BATTERY_USAGE -> launch(context, Intent(Intent.ACTION_POWER_USAGE_SUMMARY))
             Diagnosis.Fix.DEVELOPER_OPTIONS -> launch(context, Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+            Diagnosis.Fix.NOTIFICATION_SETTINGS -> if (pkg != null) notificationSettings(context, pkg)
             Diagnosis.Fix.NONE -> Unit
         }
     }
 
     fun appInfo(context: Context, pkg: String) =
         launch(context, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg")))
+
+    /** The app's notification page, where sound and pop-ups can be turned off per kind; App info where it is missing. */
+    fun notificationSettings(context: Context, pkg: String) {
+        val direct = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
+        if (!launch(context, direct)) appInfo(context, pkg)
+    }
 
     /**
      * The app's own "Alarms & reminders" page (Android 12+), where its exact alarms can be taken away;

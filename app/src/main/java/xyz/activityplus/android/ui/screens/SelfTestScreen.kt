@@ -37,6 +37,7 @@ import xyz.activityplus.android.core.ForegroundTracker
 import xyz.activityplus.android.core.CrashLog
 import xyz.activityplus.android.core.SelfTest
 import xyz.activityplus.android.data.BatteryPassportReader
+import xyz.activityplus.android.data.InterruptionReader
 import xyz.activityplus.android.data.PowerMonitors
 import xyz.activityplus.android.pro.*
 import xyz.activityplus.android.pro.DeviceIdleParser
@@ -64,6 +65,17 @@ private suspend fun collectSelfTest(c: Context): Checks {
         if (!ForegroundTracker.hasUsageAccess(c)) grant to "" else {
             val list = c.getSystemService(UsageStatsManager::class.java).queryUsageStats(UsageStatsManager.INTERVAL_DAILY, now - 86_400_000L, now)
             (if (list.isEmpty()) empty else works) to "${list.size} apps"
+        }
+    }
+    add(c.getString(R.string.st_interruptions)) {
+        if (!ForegroundTracker.hasUsageAccess(c)) grant to "" else {
+            val (week, types) = InterruptionReader.selfTest(c, now)
+            val apps = week.total()
+            val top = apps.take(3).joinToString { "${it.pkg} ${it.times}/${it.screenOn}" }
+            // Empty, not broken: with zero events the integrator reads the type counts to tell why.
+            (if (week.events == 0) empty else works) to "${week.events} events from ${apps.size} apps, " +
+                "${apps.sumOf { it.screenOn }} followed by screen on, ${week.usedDays} days of use, " +
+                "top (times/screen on): ${top.ifEmpty { "-" }}, event types $types, API ${Build.VERSION.SDK_INT}"
         }
     }
     add(c.getString(R.string.st_network)) {

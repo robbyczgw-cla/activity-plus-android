@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.AppUsage
 import xyz.activityplus.android.core.DrainTracker
+import xyz.activityplus.android.core.Interrupters
 import xyz.activityplus.android.core.SYSTEM_ROW
 import xyz.activityplus.android.core.UsageCost
 import xyz.activityplus.android.ui.Actions
@@ -85,6 +86,8 @@ data class AppsData(
     val energy: Map<String, Pair<Double, Double>>,
     /** Each app's usual day over the seven days before today, for "unusual" badges; empty for longer ranges. */
     val usualEnergy: Map<String, Double>,
+    /** Notification interruptions in the range, counted in the same pass over the usage events. */
+    val interruptions: Interrupters.Tally = Interrupters.Tally.EMPTY,
 ) {
     val labels: Map<String, String> = apps.associate { it.pkg to it.label }
 }
@@ -96,13 +99,15 @@ fun loadApps(days: Int, withStorage: Boolean): AppsData {
     val zone = ZoneId.systemDefault()
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
     val firstDay = today.minusDays(days - 1L)
-    val apps = app.usage.read(firstDay.atStartOfDay(zone).toInstant().toEpochMilli(), now, withStorage)
+    val from = firstDay.atStartOfDay(zone).toInstant().toEpochMilli()
+    val interruptions = Interrupters.Counter(from, ActivityPlusApp::dayKey)
+    val apps = app.usage.read(from, now, withStorage, interruptions)
     val energy = app.history.energy(firstDay.toString(), today.toString())
         .associate { it.pkg to (it.mwh to it.seconds) }
     val usual = if (days == 1) {
         UsageCost.usualDay(app.history.energyByDay(today.minusDays(7).toString()), today.toString())
     } else emptyMap()
-    return AppsData(apps, energy, usual)
+    return AppsData(apps, energy, usual, interruptions.result())
 }
 
 const val DAY = 86_400_000L
