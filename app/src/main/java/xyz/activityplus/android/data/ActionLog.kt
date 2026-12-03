@@ -40,7 +40,7 @@ class ActionLog private constructor(context: Context) : SQLiteOpenHelper(context
             "SELECT id, pkg, kind, ts, metrics, state, result FROM actions WHERE ts >= ? AND ts <= ? ORDER BY ts",
             arrayOf(fromMillis.toString(), toMillis.toString()),
         ).use { c ->
-            while (c.moveToNext()) out += Action(c.getLong(0), if (c.isNull(1)) null else c.getString(1), c.getString(2), c.getLong(3), c.getString(4).split(',').filter { it.isNotEmpty() }, c.getString(5), if (c.isNull(6)) null else c.getString(6))
+            while (c.moveToNext()) out += Action(c.getLong(0), if (c.isNull(1)) null else c.getString(1), c.getString(2), c.getLong(3), c.getString(4).split(',').filter { it.isNotEmpty() }, if (c.getString(5) == FINISHED && !c.isNull(6)) c.getString(6) else null)
         }
         return out
     }

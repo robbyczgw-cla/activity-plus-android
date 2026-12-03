@@ -57,6 +57,7 @@ import xyz.activityplus.android.ui.components.Meter
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.rememberChartWords
 import xyz.activityplus.android.ui.Loaded
+import xyz.activityplus.android.ui.rememberLoaded
 import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.theme.LocalSurfaces
