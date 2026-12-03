@@ -58,7 +58,7 @@ install)
   fi
   echo installed ;;
 shot)
-  name="$2"; tab="${3:-OVERVIEW}"; mkdir -p shots
+  name="${2:?usage: scripts/emu.sh shot NAME [TAB]}"; tab="${3:-OVERVIEW}"; mkdir -p shots
   if [ "$tab" = SETTINGS ]; then extra=(--ez settings true); else extra=(-e tab "$tab"); fi
   $ADB shell am force-stop $PKG
   $ADB shell am start -n $PKG/.MainActivity "${extra[@]}" >/dev/null
@@ -96,6 +96,7 @@ widgets)
   mkdir -p shots; $ADB exec-out screencap -p > shots/widgets.png
   echo shots/widgets.png ;;
 tap)
+  : "${2:?usage: scripts/emu.sh tap TEXT}"
   $ADB shell uiautomator dump /sdcard/ui.xml >/dev/null
   bounds=$($ADB shell cat /sdcard/ui.xml | grep -o "text=\"$2\"[^>]*bounds=\"[^\"]*\"" | head -1 | grep -o 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ')
   [ -n "$bounds" ] || { echo "not found: $2" >&2; exit 1; }
