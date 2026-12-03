@@ -23,7 +23,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.AppCost
 import xyz.activityplus.android.core.BatteryPassport
@@ -47,6 +46,7 @@ import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.rememberLoaded
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.Metric
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
@@ -265,7 +265,8 @@ private fun CostRow(c: AppCost) {
 
 /** Runs on IO: the energy per app for the seven days ending today. */
 private fun loadMeasuredApps(): List<MeasuredApp> {
-    val now = System.currentTimeMillis()
-    return app.history.energy(ActivityPlusApp.dayKey(now - 6 * DAY), ActivityPlusApp.dayKey(now))
+    // Six calendar days back, not 144 hours: after the spring clock change that could be a day more.
+    val today = LocalDate.now()
+    return app.history.energy(today.minusDays(6).toString(), today.toString())
         .map { MeasuredApp(it.pkg, it.mwh, it.seconds) }
 }

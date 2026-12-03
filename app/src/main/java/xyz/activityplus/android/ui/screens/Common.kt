@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.AppUsage
 import xyz.activityplus.android.core.DrainTracker
@@ -32,6 +31,8 @@ import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.theme.LocalSurfaces
+import java.time.Instant
+import java.time.ZoneId
 
 @Composable
 fun UsageAccessCard() {
@@ -89,14 +90,17 @@ data class AppsData(
 
 fun loadApps(days: Int, withStorage: Boolean): AppsData {
     val now = System.currentTimeMillis()
-    val from = ActivityPlusApp.startOfDay(now) - (days - 1) * DAY
-    val apps = app.usage.read(from, now, withStorage)
-    val energy = app.history.energy(ActivityPlusApp.dayKey(from), ActivityPlusApp.dayKey(now))
+    // Calendar days, not multiples of 24 hours: the week of a clock change has a day of 23 or 25 hours,
+    // and the range would start an hour off, on the day before in spring.
+    val zone = ZoneId.systemDefault()
+    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    val firstDay = today.minusDays(days - 1L)
+    val apps = app.usage.read(firstDay.atStartOfDay(zone).toInstant().toEpochMilli(), now, withStorage)
+    val energy = app.history.energy(firstDay.toString(), today.toString())
         .associate { it.pkg to (it.mwh to it.seconds) }
     val usual = if (days == 1) {
-        val today = ActivityPlusApp.dayKey(now)
-        app.history.energyByDay(ActivityPlusApp.dayKey(from - 7 * DAY)).mapValues { (_, byDay) ->
-            byDay.filterKeys { it != today }.values.sum() / 7
+        app.history.energyByDay(today.minusDays(7).toString()).mapValues { (_, byDay) ->
+            byDay.filterKeys { it != today.toString() }.values.sum() / 7
         }
     } else emptyMap()
     return AppsData(apps, energy, usual)
