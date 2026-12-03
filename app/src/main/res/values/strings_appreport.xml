@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App report card: marks A–F per category, compared with the user's other apps over 7 days (app detail) -->
+    <string name="ar_title">Report card</string>
+    <string name="ar_caption">Compared with your other apps, last 7 days</string>
+    <string name="ar_failed">The report card could not be read this time. Close this sheet and open it again to retry.</string>
+    <string name="ar_not_app">No report card here: this row is not a single app.</string>
+    <string name="ar_no_access">Needs usage access: without it Activity+ sees no other apps to compare with.</string>
+
+    <string name="ar_overall">Overall %1$s</string>
+    <string name="ar_overall_a11y">Overall mark %1$s</string>
+    <string name="ar_overall_weakest">Set by its weakest category: %1$s</string>
+    <string name="ar_overall_even">No category stands out.</string>
+    <string name="ar_overall_from">From %1$d of %2$d categories; the others have no mark yet.</string>
+    <string name="ar_overall_none">No overall mark yet: no category has enough data to compare.</string>
+    <string name="ar_mark_a11y">mark %1$s</string>
+    <string name="ar_no_mark">no mark</string>
+
+    <string name="ar_cat_screen">Battery on screen</string>
+    <string name="ar_cat_background">Background battery</string>
+    <string name="ar_cat_wakeups">Wakeups and wakelocks</string>
+    <string name="ar_cat_data">Background data</string>
+    <string name="ar_cat_storage">Storage</string>
+    <string name="ar_cat_crashes">Crashes and freezes</string>
+    <string name="ar_cat_sensors">Location, camera, microphone in the background</string>
+    <string name="ar_cat_interruptions">Interrupting notifications</string>
+
+    <string name="ar_v_screen">%1$s an hour on screen</string>
+    <string name="ar_v_background">%1$s a day in the background</string>
+    <plurals name="ar_v_wakeups">
+        <item quantity="one">%1$d wakeup a day</item>
+        <item quantity="other">%1$d wakeups a day</item>
+    </plurals>
+    <string name="ar_v_wakelock">Kept the phone awake %1$s a day</string>
+    <string name="ar_v_data">%1$s a day while not on screen</string>
+    <string name="ar_v_size">%1$s on the phone</string>
+    <plurals name="ar_v_growth">
+        <item quantity="one">Grew by %1$s in %2$d day</item>
+        <item quantity="other">Grew by %1$s in %2$d days</item>
+    </plurals>
+    <string name="ar_v_crashes_none">No crashes or freezes in %1$d days</string>
+    <plurals name="ar_v_crashes">
+        <item quantity="one">%1$d crash or freeze in %2$d days</item>
+        <item quantity="other">%1$d crashes or freezes in %2$d days</item>
+    </plurals>
+    <string name="ar_v_sensors_none">No use in the background in %1$d days</string>
+    <plurals name="ar_v_sensors">
+        <item quantity="one">%1$d use in the background (%2$s) in %3$d days</item>
+        <item quantity="other">%1$d uses in the background (%2$s) in %3$d days</item>
+    </plurals>
+    <plurals name="ar_v_interruptions">
+        <item quantity="one">%1$d interrupting notification a day</item>
+        <item quantity="other">%1$d interrupting notifications a day</item>
+    </plurals>
+
+    <string name="ar_more_than">more than %1$d %% of your apps</string>
+    <string name="ar_more_than_all">more than all your other apps</string>
+    <string name="ar_not_more">no more than your other apps</string>
+    <string name="ar_low">low in any case</string>
+
+    <string name="ar_m_access">No mark: needs usage access</string>
+    <string name="ar_m_grant">No mark: needs a grant on the pro page</string>
+    <string name="ar_m_off">No mark: the automatic background measurement is off (pro page)</string>
+    <string name="ar_m_unsupported">No mark: needs Android 11 or later</string>
+    <string name="ar_m_not_yet">No mark: nothing recorded yet. Activity+ collects this while it runs.</string>
+    <string name="ar_m_days">No mark: too few days so far (%1$d recorded, %2$d needed)</string>
+    <string name="ar_m_little_use">No mark: on screen under %1$d min while measured, too little for a fair figure</string>
+    <string name="ar_m_new">No mark: installed within the week, no earlier size to compare</string>
+    <string name="ar_m_apps">No mark: too few apps to compare (%1$d others with data, %2$d needed)</string>
+    <string name="ar_m_not_connected">No mark: not measured in this version</string>
+
+    <string name="ar_scale" formatted="false">A: lower than half of your apps. B: up to 75 %. C: up to 90 %. D: up to 97 %. F: the top 3 %. Small amounts are always A.</string>
+    <string name="ar_fair">A mark compares, it does not judge: a navigation app needs location, a game takes space.</string>
+
+    <string name="ar_share_title">%1$s: report card</string>
+    <string name="ar_share_marks">Marks</string>
+    <string name="ar_share_unnamed">This app</string>
+    <string name="ar_share_footer">Activity+ for Android</string>
+</resources>
