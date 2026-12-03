@@ -192,6 +192,8 @@ private fun AppDetail(row: AppRow, days: Int, onPro: () -> Unit) {
             }
         }
         Spacer(Modifier.height(14.dp))
+        AppReportCard(u.pkg, u.label, onPro)
+        Spacer(Modifier.height(10.dp))
         row.unusual?.let {
             Card {
                 Text(
