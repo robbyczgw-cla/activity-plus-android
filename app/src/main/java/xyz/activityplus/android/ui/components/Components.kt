@@ -276,7 +276,7 @@ fun Sparkline(
     val stroke = color.forGraphic()
     Canvas(modifier.fillMaxWidth().height(height).semantics { contentDescription = spoken }) {
         val points = values
-        if (points.count { it != null } < 2) return@Canvas
+        if (points.all { it == null }) return@Canvas
         val lo = min ?: points.filterNotNull().min()
         val hi = (max ?: points.filterNotNull().max()).let { if (it - lo < 1e-9) lo + 1 else it }
         val stepX = size.width / (points.size - 1).coerceAtLeast(1)
@@ -309,6 +309,12 @@ fun Sparkline(
         }
         drawPath(fill, Brush.verticalGradient(listOf(stroke.copy(alpha = 0.38f), stroke.copy(alpha = 0.04f))))
         drawPath(line, stroke, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        // A value with a gap on both sides is part of no line: a dot, or a first day would be an empty chart.
+        points.forEachIndexed { i, v ->
+            if (v != null && points.getOrNull(i - 1) == null && points.getOrNull(i + 1) == null) {
+                drawCircle(stroke, radius = 2.5.dp.toPx(), center = Offset(i * stepX, y(v)))
+            }
+        }
     }
 }
 
