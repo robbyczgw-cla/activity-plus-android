@@ -35,7 +35,7 @@
     <string name="own_job_monitor">Live-Monitor</string>
     <string name="own_job_monitor_when">Alle %1$d s bei eingeschaltetem Display, einmal pro Minute bei ausgeschaltetem, und eine Verlaufszeile pro Minute. Hält im Tiefschlaf an.</string>
     <string name="own_job_wakeups">Weck-Zähler</string>
-    <string name="own_job_wakeups_when">Alle 30 Minuten im Akkubetrieb: ein Aufruf bei Android, keine Shell.</string>
+    <string name="own_job_wakeups_when">Alle 30 Minuten im Akkubetrieb: ein paar Aufrufe bei Android, keine Shell.</string>
     <string name="own_job_sensors">Sensor-Protokoll</string>
     <string name="own_job_sensors_when">Alle 30 Minuten: Androids App-Ops-Bericht (700 kB), als Datenstrom gelesen. Wartet bei ausgeschaltetem Display auf den Bildschirm.</string>
     <string name="own_job_rails">Stromschienen</string>
