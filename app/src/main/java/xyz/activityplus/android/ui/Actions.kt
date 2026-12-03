@@ -17,6 +17,7 @@ object Actions {
             Diagnosis.Fix.BATTERY_SAVER -> launch(context, Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
             Diagnosis.Fix.BATTERY_USAGE -> launch(context, Intent(Intent.ACTION_POWER_USAGE_SUMMARY))
             Diagnosis.Fix.DEVELOPER_OPTIONS -> launch(context, Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+            Diagnosis.Fix.NOTIFICATION_SETTINGS -> if (pkg != null) notificationSettings(context, pkg)
             Diagnosis.Fix.NONE -> Unit
         }
     }

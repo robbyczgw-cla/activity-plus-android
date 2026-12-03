@@ -46,12 +46,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.LaunchedEffect
+import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.Tab
 import xyz.activityplus.android.core.ChargeStatus
 import xyz.activityplus.android.core.Diagnosis
 import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.core.Glance
+import xyz.activityplus.android.core.Interrupters
 import xyz.activityplus.android.core.SinceUpdate
 import xyz.activityplus.android.core.SensorLog
 import xyz.activityplus.android.core.Snapshot
@@ -207,6 +209,9 @@ fun diagnose(
             throttlers = throttlers,
             backgroundLocation = backgroundLocation,
             dozeAlarms = cachedDozeAlarms(context, data.labels),
+            // Today's counts come from the same pass as data.apps (see loadApps).
+            noisyApps = Interrupters.noisy(data.interruptions.on(ActivityPlusApp.dayKey(s.timeMillis)))
+                .map { it to appName(context, it.pkg, data.labels) },
         )
     )
 }

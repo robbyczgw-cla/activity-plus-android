@@ -46,6 +46,9 @@ object FindingText {
             Kind.BACKGROUND_LOCATION -> c.getString(R.string.f_bgloc_title, app) to
                 c.getString(R.string.f_bgloc_body, (v["uses"] ?: 0.0).toInt())
             Kind.REPEATED_EXITS -> c.getString(R.string.exits_finding_title, app) to c.getString(R.string.exits_finding_body, (v["count"] ?: 0.0).toInt())
+            Kind.NOISY_NOTIFICATIONS -> c.getString(R.string.irq_finding_title, app, (v["times"] ?: 0.0).toInt()) to
+                (c.getString(R.string.irq_finding_body) + ((v["screenOn"] ?: 0.0).toInt().takeIf { it > 0 }
+                    ?.let { " " + c.resources.getQuantityString(R.plurals.irq_finding_screen, it, it) } ?: ""))
             Kind.DOZE_ALARM -> c.getString(R.string.f_dozealarm_title, app, dur("interval")) to
                 c.getString(R.string.f_dozealarm_body, dur("interval"))
             Kind.SCREEN_OFF_DRAIN -> c.getString(R.string.f_off_title) to
@@ -65,6 +68,7 @@ object FindingText {
             Diagnosis.Fix.BATTERY_SAVER -> c.getString(R.string.fix_saver)
             Diagnosis.Fix.BATTERY_USAGE -> c.getString(R.string.fix_battery_usage)
             Diagnosis.Fix.DEVELOPER_OPTIONS -> c.getString(R.string.fix_developer)
+            Diagnosis.Fix.NOTIFICATION_SETTINGS -> c.getString(R.string.irq_fix, app)
             Diagnosis.Fix.NONE -> null
         }
         return Text(title, body, action)
