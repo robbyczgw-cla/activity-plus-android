@@ -18,6 +18,7 @@ object ActionLoader {
         val zone = ZoneId.systemDefault()
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         return ActionLog.get(context).all(now).map { action ->
+            // A finished action keeps its comparison: the days it was made from leave the stores after a month.
             action.result?.let { saved ->
                 runCatching { decode(action, saved) }.getOrNull()?.let { return@map it }
             }
@@ -68,14 +69,17 @@ object ActionLoader {
                 series[ActionEffect.Metric.DRAIN] = measured.mapValues { it.value.drainPerHour }
                 series[ActionEffect.Metric.DEEP_SLEEP] = measured.mapValues { it.value.deepShare }
             }
-            val metrics = action.metrics.mapNotNull { runCatching { ActionEffect.Metric.valueOf(it) }.getOrNull() }
-            val comparison = Comparison(action, metrics.associateWith { ActionEffect.compare(it, series[it].orEmpty(), w) }, updated)
+            val comparison = Comparison(action, metrics(action).associateWith { ActionEffect.compare(it, series[it].orEmpty(), w) }, updated)
             if (w.after.size >= xyz.activityplus.android.core.SinceUpdate.AFTER_DAYS && comparison.results.values.all { it is ActionEffect.Result.Compared }) {
                 ActionLog.get(context).finish(action.id, encode(comparison))
             }
             comparison
         }
     }
+    /** The metrics this version knows; a name written by another version is left out, when comparing and when reading back. */
+    private fun metrics(action: ActionLog.Action): List<ActionEffect.Metric> =
+        action.metrics.mapNotNull { name -> ActionEffect.Metric.entries.firstOrNull { it.name == name } }
+
     private fun encode(c: Comparison): String {
         val values = JSONObject()
         c.results.forEach { (metric, result) ->
@@ -87,9 +91,9 @@ object ActionLoader {
     private fun decode(action: ActionLog.Action, saved: String): Comparison {
         val json = JSONObject(saved)
         val values = json.getJSONObject("values")
-        val results = action.metrics.associate { name ->
-            val value = values.getJSONObject(name)
-            ActionEffect.Metric.valueOf(name) to ActionEffect.Result.Compared(value.getDouble("before"), value.getDouble("after"), ActionEffect.Outcome.valueOf(value.getString("outcome")))
+        val results = metrics(action).associateWith { metric ->
+            val value = values.getJSONObject(metric.name)
+            ActionEffect.Result.Compared(value.getDouble("before"), value.getDouble("after"), ActionEffect.Outcome.valueOf(value.getString("outcome")))
         }
         return Comparison(action, results, json.getBoolean("updated"))
     }
