@@ -1,7 +1,7 @@
 package xyz.activityplus.android.ui.screens
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -251,7 +251,8 @@ private fun Chart(rows: List<HistoryStore.Row>, from: Long, to: Long, m: History
                 detectTapGestures { o -> selected = (o.x / size.width * data.size).toInt().coerceIn(0, data.lastIndex) }
             }
             .pointerInput(data) {
-                detectDragGestures(onDragEnd = {}) { change, _ ->
+                // Horizontal only: the chart sits in a list that scrolls, and a swipe up that starts here must scroll it.
+                detectHorizontalDragGestures { change, _ ->
                     selected = (change.position.x / size.width * data.size).toInt().coerceIn(0, data.lastIndex)
                 }
             }
