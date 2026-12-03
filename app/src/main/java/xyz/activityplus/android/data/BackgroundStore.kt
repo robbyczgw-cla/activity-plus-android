@@ -212,6 +212,10 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         setMeta(META_UNIT_CANDIDATE, detected.toString())
         setMeta(META_UNIT_VOTES, votes.toString())
         if (votes < 2) return confirmed
+        // The rows are in the unit applied so far. That is written down before the new unit is: without a
+        // record appliedUnit() reads the confirmed unit, would take the new one for theirs, and applyUnit
+        // would find nothing to convert.
+        if (meta(META_UNIT_APPLIED) == null) setMeta(META_UNIT_APPLIED, appliedUnit().toString())
         setMeta(META_UNIT_SCALE, detected.toString())
         return detected
     }

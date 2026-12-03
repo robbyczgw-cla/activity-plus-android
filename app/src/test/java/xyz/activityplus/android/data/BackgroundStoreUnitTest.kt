@@ -49,6 +49,37 @@ class BackgroundStoreUnitTest {
         assertNull(store.lastSnapshot())
     }
 
+    @Test fun rowsStoredBeforeTheUnitWasConfirmedAreConvertedWhenItIs() {
+        // As the sampler does it: note, apply, save. One report confirms nothing, so its rows stay as reported.
+        assertNull(store.noteUnit(3_600_000.0))
+        store.applyUnit(1.0)
+        saveDay(285_078_419.0)
+        // The second report confirms the unit: the day and the base of the next difference are brought into it.
+        assertEquals(3_600_000.0, store.noteUnit(3_600_000.0)!!, 0.0)
+        store.applyUnit(3_600_000.0)
+        assertEquals(285_078_419.0 / 3_600_000.0, store.maxDayMah(), 1e-6)
+        assertNull(store.lastSnapshot())
+        // Every later reading leaves it alone.
+        store.noteUnit(3_600_000.0)
+        store.applyUnit(3_600_000.0)
+        assertEquals(285_078_419.0 / 3_600_000.0, store.maxDayMah(), 1e-6)
+    }
+
+    @Test fun aStoreFromBeforeTheRecordIsInItsConfirmedUnit() {
+        // 0.6.2 saved its unit and converted the rows, without a record of the latter.
+        store.setMeta(BackgroundStore.META_UNIT_SCALE, "3600000.0")
+        saveDay(79.0)
+        store.noteUnit(3_600_000.0)
+        store.applyUnit(3_600_000.0)
+        assertEquals(79.0, store.maxDayMah(), 1e-9)
+        // Two reports agree on another unit: converted by the ratio to the old one, not from scratch.
+        store.noteUnit(3_600.0)
+        store.applyUnit(3_600_000.0)
+        assertEquals(3_600.0, store.noteUnit(3_600.0)!!, 0.0)
+        store.applyUnit(3_600.0)
+        assertEquals(79_000.0, store.maxDayMah(), 1e-6)
+    }
+
     @Test fun aLaterCorrectionConvertsByTheRatioOnly() {
         saveDay(3_600_000.0)
         store.applyUnit(3_600.0) // a wrong unit, later corrected
