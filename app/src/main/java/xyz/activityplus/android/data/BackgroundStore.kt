@@ -284,7 +284,7 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         fun get(context: Context): BackgroundStore =
             instance ?: synchronized(this) { instance ?: BackgroundStore(context.applicationContext).also { instance = it } }
 
-        /** Without opening (and so creating) the file when the feature never ran. */
-        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
+        /** For readers: null when the feature never ran, so that asking does not open (and so create) the file. */
+        fun ifExists(context: Context): BackgroundStore? = if (instance != null || context.getDatabasePath(FILE).exists()) get(context) else null
     }
 }

@@ -28,37 +28,35 @@ object ActionLoader {
             val days = (w.before + w.after)
             val series = mutableMapOf<ActionEffect.Metric, Map<String, Double>>()
             val pkg = action.pkg
-            if (pkg != null && BackgroundStore.exists(context)) {
-                val store = BackgroundStore.get(context)
-                if (!ChargeUnit.implausible(store.maxDayMah(), null)) {
-                    val values = store.series(pkg, from, to)
-                    series[ActionEffect.Metric.BACKGROUND] = store.measuredDays(from, to).associateWith { values[it] ?: 0.0 }
-                }
+            val background = BackgroundStore.ifExists(context)
+            if (pkg != null && background != null && !ChargeUnit.implausible(background.maxDayMah(), null)) {
+                val values = background.series(pkg, from, to)
+                series[ActionEffect.Metric.BACKGROUND] = background.measuredDays(from, to).associateWith { values[it] ?: 0.0 }
             }
-            if (pkg != null && WakeupStore.exists(context)) {
-                val all = WakeupStore.get(context).allSeries(from, to)
+            val wakeups = WakeupStore.ifExists(context)
+            if (pkg != null && wakeups != null) {
+                val all = wakeups.allSeries(from, to)
                 val measured = WakeLimit.measuredDays(all, days)
                 val mine = all[pkg].orEmpty()
                 series[ActionEffect.Metric.WAKEUPS] = measured.associateWith { mine[it]?.wakeups?.toDouble() ?: 0.0 }
                 series[ActionEffect.Metric.WAKELOCK] = measured.associateWith { mine[it]?.wakelockMs?.toDouble() ?: 0.0 }
             }
             var updated = false
-            if (UpdateLog.exists(context)) {
-                val log = UpdateLog.get(context)
-                if (pkg != null) {
-                    val measured = log.netDays(from, to)
-                    val values = log.netByDay(from, to)[pkg].orEmpty()
-                    series[ActionEffect.Metric.WIFI] = measured.associateWith { values[it]?.first?.toDouble() ?: 0.0 }
-                    series[ActionEffect.Metric.MOBILE] = measured.associateWith { values[it]?.second?.toDouble() ?: 0.0 }
-                    val start = LocalDate.parse(from).atStartOfDay(zone).toInstant().toEpochMilli()
-                    val end = LocalDate.parse(to).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-                    updated = log.events(start).any { it.pkg == pkg && it.timeMillis < end }
-                }
+            val log = UpdateLog.ifExists(context)
+            if (pkg != null && log != null) {
+                val measured = log.netDays(from, to)
+                val values = log.netByDay(from, to)[pkg].orEmpty()
+                series[ActionEffect.Metric.WIFI] = measured.associateWith { values[it]?.first?.toDouble() ?: 0.0 }
+                series[ActionEffect.Metric.MOBILE] = measured.associateWith { values[it]?.second?.toDouble() ?: 0.0 }
+                val start = LocalDate.parse(from).atStartOfDay(zone).toInstant().toEpochMilli()
+                val end = LocalDate.parse(to).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+                updated = log.events(start).any { it.pkg == pkg && it.timeMillis < end }
             }
-            if (action.kind == "NIGHT" && NightStore.exists(context)) {
+            val nights = NightStore.ifExists(context)
+            if (action.kind == "NIGHT" && nights != null) {
                 val start = LocalDate.parse(from).minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
                 val end = LocalDate.parse(to).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-                val spans = NightStore.get(context).spans(start, end).filter { NightCheck.isValid(it) }
+                val spans = nights.spans(start, end).filter { NightCheck.isValid(it) }
                 val measured = days.mapNotNull { day ->
                     val picked = NightCheck.pick(spans, LocalDate.parse(day), zone) ?: return@mapNotNull null
                     if (picked.any { Instant.ofEpochMilli(it.startMillis).atZone(zone).toLocalDate() == date }) return@mapNotNull null

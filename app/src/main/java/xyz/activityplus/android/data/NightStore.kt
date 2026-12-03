@@ -105,7 +105,7 @@ class NightStore private constructor(context: Context) : SQLiteOpenHelper(contex
         fun get(context: Context): NightStore =
             instance ?: synchronized(this) { instance ?: NightStore(context.applicationContext).also { instance = it } }
 
-        /** Without opening (and so creating) the file before the first night was recorded. */
-        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
+        /** For readers: null before the first night was recorded, so that asking does not open (and so create) the file. */
+        fun ifExists(context: Context): NightStore? = if (instance != null || context.getDatabasePath(FILE).exists()) get(context) else null
     }
 }

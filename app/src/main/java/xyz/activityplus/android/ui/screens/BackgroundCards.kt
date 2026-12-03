@@ -53,7 +53,7 @@ import xyz.activityplus.android.ui.theme.Metric
  */
 
 private fun storeIfOn(context: Context): BackgroundStore? =
-    if (BackgroundSampler.enabled(context) && BackgroundStore.exists(context)) BackgroundStore.get(context) else null
+    BackgroundStore.ifExists(context)?.takeIf { BackgroundSampler.enabled(context) }
 
 private fun mah(v: Double) = Format.number(v, if (v < 1) 2 else if (v < 10) 1 else 0) + " mAh"
 

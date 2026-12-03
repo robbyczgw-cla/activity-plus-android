@@ -143,7 +143,7 @@ class UpdateLog private constructor(context: Context) : SQLiteOpenHelper(context
         fun get(context: Context): UpdateLog =
             instance ?: synchronized(this) { instance ?: UpdateLog(context.applicationContext).also { instance = it } }
 
-        /** Without opening (and so creating) the file when no scan ever ran. */
-        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
+        /** For readers: null when no scan ever ran, so that asking does not open (and so create) the file. */
+        fun ifExists(context: Context): UpdateLog? = if (instance != null || context.getDatabasePath(FILE).exists()) get(context) else null
     }
 }

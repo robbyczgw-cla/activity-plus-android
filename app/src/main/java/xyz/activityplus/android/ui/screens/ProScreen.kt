@@ -97,8 +97,7 @@ fun ProScreen(onGrantSetup: () -> Unit, onSelfTest: () -> Unit = {}) {
                         // This report counts towards confirming the phone's unit (see ChargeUnit); a confirmed one
                         // also brings the stored background history into it, once (BackgroundStore.applyUnit).
                         val confirmed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            if (!BackgroundStore.exists(context)) null
-                            else BackgroundStore.get(context).let { store -> store.noteUnit(raw.detectedUnit)?.also { store.applyUnit(it) } }
+                            BackgroundStore.ifExists(context)?.let { store -> store.noteUnit(raw.detectedUnit)?.also { store.applyUnit(it) } }
                         }
                         raw.inUnit(confirmed ?: raw.detectedUnit ?: 1.0)
                     }.getOrNull()
@@ -353,4 +352,4 @@ fun ProEntryCard(onOpen: () -> Unit) {
 
 /** Units per mAh of this phone's battery report, as the background measurement found out (see ChargeUnit). */
 internal fun knownUnitScale(context: android.content.Context): Double? =
-    if (BackgroundStore.exists(context)) BackgroundStore.get(context).confirmedUnit() else null
+    BackgroundStore.ifExists(context)?.confirmedUnit()

@@ -102,7 +102,7 @@ class ThermalStore private constructor(context: Context) : SQLiteOpenHelper(cont
         fun get(context: Context): ThermalStore =
             instance ?: synchronized(this) { instance ?: ThermalStore(context.applicationContext).also { instance = it } }
 
-        /** Without opening (and so creating) the file before anything was recorded. */
-        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
+        /** For readers: null before anything was recorded, so that asking does not open (and so create) the file. */
+        fun ifExists(context: Context): ThermalStore? = if (instance != null || context.getDatabasePath(FILE).exists()) get(context) else null
     }
 }

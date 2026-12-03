@@ -77,13 +77,13 @@ suspend fun loadSelfCost(context: Context, settings: Settings): SelfCostData {
 
 private fun readSelfCost(context: Context, settings: Settings, env: SelfCost.Env): SelfCostData {
     SelfCostSampler.record(context, minGapMs = 10 * 60_000L)
-    val store = if (SelfCostStore.exists(context)) SelfCostStore.get(context) else null
+    val store = SelfCostStore.ifExists(context)
     val readable = store?.lastReading() != null || SelfCostSampler.readable(context)
     val days = BackgroundSchedule.lastDays(LocalDate.now(ZoneId.systemDefault()), 7)
     val series = store?.series(days.first(), days.last()).orEmpty()
 
     // Energy: Android's own estimate for Activity+ from the automatic background measurement.
-    val background = if (env.computerGrant && BackgroundStore.exists(context)) BackgroundStore.get(context) else null
+    val background = BackgroundStore.ifExists(context)?.takeIf { env.computerGrant }
     val mah = background?.series(context.packageName, days.first(), days.last()).orEmpty()
     val measured = background?.measuredDays(days.first(), days.last()).orEmpty()
     val capacity = app.monitor.latest.value?.battery?.capacityMah

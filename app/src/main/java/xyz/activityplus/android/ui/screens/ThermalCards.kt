@@ -71,7 +71,7 @@ fun loadHeat(context: Context, nowMillis: Long = System.currentTimeMillis()): He
     heatCache?.takeIf { nowMillis - it.first < HEAT_CACHE_MS && it.first <= nowMillis }?.let { return it.second }
     val from = nowMillis - HEAT_DAYS * 86_400_000L
     // All the events kept, not only the week: an episode that began before it still has to be cut at its start.
-    val events = if (ThermalStore.exists(context)) ThermalStore.get(context).events(0) else emptyList()
+    val events = ThermalStore.ifExists(context)?.events(0).orEmpty()
     val episodes = Thermal.since(Thermal.episodes(events, nowMillis), from)
     val minutes = app.history.samples(from, nowMillis).map {
         Thermal.Minute(it.ts, it.fgPkg, it.screenOn, it.tempC, it.powerMw, it.charging)

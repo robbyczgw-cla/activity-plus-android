@@ -61,10 +61,6 @@ import java.time.ZoneId
  * and the other places stay as they were.
  */
 
-/** The store only when it already exists, so looking never creates the file. */
-private fun storeIfThere(context: Context): WakeupStore? =
-    if (WakeupStore.exists(context)) WakeupStore.get(context) else null
-
 data class WakeupOverview(
     /** Ranked, worst first. */
     val today: List<AppCounters>,
@@ -81,7 +77,7 @@ data class WakeupOverview(
 fun loadWakeups(context: Context): WakeupOverview? {
     if (!ProShell.hasBatteryStats(context)) return null
     WakeupSampler.recordIfDue(context, WakeupSchedule.Trigger.SCREEN)
-    val store = storeIfThere(context) ?: return WakeupOverview(emptyList(), null, null, emptySet(), measured = false)
+    val store = WakeupStore.ifExists(context) ?: return WakeupOverview(emptyList(), null, null, emptySet(), measured = false)
     val zone = ZoneId.systemDefault()
     val now = System.currentTimeMillis()
     val days = BackgroundSchedule.lastDays(LocalDate.now(zone), 8)
@@ -247,7 +243,7 @@ data class AppWakeups(
 
 /** One app's last 7 days, compared with the 7 days before today. */
 fun loadAppWakeups(context: Context, pkg: String): AppWakeups? {
-    val store = storeIfThere(context) ?: return null
+    val store = WakeupStore.ifExists(context) ?: return null
     val zone = ZoneId.systemDefault()
     val days = BackgroundSchedule.lastDays(LocalDate.now(zone), 8)
     val series = store.series(pkg, days.first(), days.last())

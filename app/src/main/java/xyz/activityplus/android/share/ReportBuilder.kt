@@ -145,8 +145,8 @@ object ReportBuilder {
     /** The three apps that woke the phone most today; needs the read grant, like the wakeup card. */
     private fun wakeups(c: Context, now: Long): Section {
         val title = c.getString(R.string.share_sec_wakeups)
-        if (!ProShell.hasBatteryStats(c) || !WakeupStore.exists(c)) return Section(title, emptyList())
-        val apps = runCatching { WakeupStore.get(c).day(ActivityPlusApp.dayKey(now)) }.getOrNull().orEmpty()
+        val store = WakeupStore.ifExists(c)?.takeIf { ProShell.hasBatteryStats(c) } ?: return Section(title, emptyList())
+        val apps = runCatching { store.day(ActivityPlusApp.dayKey(now)) }.getOrNull().orEmpty()
             .filter { !it.pkg.startsWith("#") }
         return Section(
             title,
