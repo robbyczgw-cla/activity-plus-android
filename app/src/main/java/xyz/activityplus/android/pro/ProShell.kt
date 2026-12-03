@@ -93,6 +93,8 @@ object ProShell {
             for (permission in permissions) {
                 if (context.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
                     try { runShizuku(context, ShellService.grantCommand(permission)) }
+                    // Shizuku's service did not bind in time: a failed command like any other, not a cancelled caller.
+                    catch (_: kotlinx.coroutines.TimeoutCancellationException) { }
                     catch (e: kotlinx.coroutines.CancellationException) { throw e }
                     catch (_: Exception) { /* Re-check below, then offer a retry. */ }
                 }
