@@ -43,6 +43,9 @@ import xyz.activityplus.android.data.ActionLog
 import xyz.activityplus.android.data.NightStore
 import xyz.activityplus.android.data.UpdateLog
 import xyz.activityplus.android.data.ThermalStore
+import xyz.activityplus.android.data.PowerRailStore
+import xyz.activityplus.android.data.SensorLogStore
+import xyz.activityplus.android.data.StorageGrowthStore
 import xyz.activityplus.android.data.ColorMode
 import xyz.activityplus.android.data.MAX_STATUS_ITEMS
 import xyz.activityplus.android.data.StatusItem
@@ -240,6 +243,9 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
                     if (UpdateLog.exists(context)) UpdateLog.get(context).clear()
                     if (ThermalStore.exists(context)) ThermalStore.get(context).clear()
                     if (SelfCostStore.exists(context)) SelfCostStore.get(context).clear()
+                    if (SensorLogStore.exists(context)) SensorLogStore.get(context).clear()
+                    if (StorageGrowthStore.exists(context)) StorageGrowthStore.get(context).clear()
+                    if (PowerRailStore.exists(context)) PowerRailStore.get(context).clear()
                     cleared++; confirmClear = false
                 }) { Text(stringResource(R.string.delete)) }
             },
