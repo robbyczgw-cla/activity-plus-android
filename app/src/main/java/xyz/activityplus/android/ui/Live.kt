@@ -161,8 +161,12 @@ fun rememberResumes(): Int {
     val owner = LocalLifecycleOwner.current
     val count = remember { mutableStateOf(0) }
     DisposableEffect(owner) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) count.value++ }
+        // addObserver replays ON_RESUME to a new observer of a screen that is already resumed. Counting that
+        // changed the key right after the first composition, so every loader keyed on it started twice.
+        var attached = false
+        val observer = LifecycleEventObserver { _, event -> if (attached && event == Lifecycle.Event.ON_RESUME) count.value++ }
         owner.lifecycle.addObserver(observer)
+        attached = true
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
     return count.value
