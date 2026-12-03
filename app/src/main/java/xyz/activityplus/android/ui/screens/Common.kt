@@ -25,9 +25,9 @@ import androidx.compose.ui.unit.dp
 import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.AppUsage
+import xyz.activityplus.android.core.appLabel
 import xyz.activityplus.android.core.DrainTracker
 import xyz.activityplus.android.core.SYSTEM_ROW
-import xyz.activityplus.android.core.appLabel
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
