@@ -268,7 +268,7 @@ data class HardwareInfo(
             fun hw(mime: String): Boolean? {
                 val candidates = list.filter { info -> info.supportedTypes.any { it.equals(mime, ignoreCase = true) } }
                 if (candidates.isEmpty()) return null
-                return candidates.any { if (Build.VERSION.SDK_INT >= 29) it.isHardwareAccelerated else !it.name.startsWith("OMX.google") && !it.name.startsWith("c2.android") }
+                return candidates.any { it.isHardwareAccelerated }
             }
             return listOf(
                 "AV1" to "video/av01", "HEVC (H.265)" to "video/hevc", "VP9" to "video/x-vnd.on2.vp9",

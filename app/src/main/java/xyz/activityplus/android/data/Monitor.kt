@@ -56,7 +56,10 @@ class Monitor(context: Context) {
         }
     }
 
-    /** A fresh battery reading outside the loop; battery() keeps no counters, so this is safe. */
+    /**
+     * A fresh battery reading outside the loop. battery() keeps no rate counters; it only feeds the unit
+     * learner (GaugeUnits), where a count lost between two threads costs nothing.
+     */
     fun batteryNow() = sampler.battery()
 
     @Synchronized

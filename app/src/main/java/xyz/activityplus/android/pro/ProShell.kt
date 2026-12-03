@@ -16,8 +16,10 @@ import kotlin.coroutines.resume
 /**
  * How the pro mode reaches the system reports: a DUMP grant from a computer, or Shizuku. Both can
  * add [EXTRA_GRANTS] for the per-app counters, the battery data and exact power readings.
- * Nothing here runs unless the user taps "Measure now", or, with the computer grant, the
- * automatic background measurement reads the battery report (BackgroundSampler).
+ * Nothing here runs unless the user taps "Measure now", or, with the computer grant, one of the app's
+ * own readers asks for its report: the battery report (BackgroundSampler), app ops (SensorLogSampler),
+ * thermalservice when throttling starts (ThermalRecorder), and alarm, jobscheduler and deviceidle when
+ * the Battery screen shows their cards.
  */
 object ProShell {
     const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
@@ -30,7 +32,7 @@ object ProShell {
     /**
      * What a normal app may read with grants from a computer, tested on Android 15: batterystats
      * needs all three; meminfo and cpuinfo stay closed to apps (SELinux), so that route gives
-     * battery per app only.
+     * no memory and CPU per app (the reports it does give: ShellService.OPEN_WITH_DUMP).
      */
     val COMPUTER_GRANTS = listOf(
         "android.permission.DUMP",

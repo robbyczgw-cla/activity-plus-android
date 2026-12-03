@@ -249,7 +249,6 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
     private fun appliedUnit(): Double =
         meta(META_UNIT_APPLIED)?.toDoubleOrNull() ?: confirmedUnit() ?: 1.0
 
-    /** The biggest single charge stored for an app and day: tells whether old rows are in a wrong unit. */
     /** Sets impossible charge (above [limitMah] for one app) to nothing known, keeping CPU and wakelocks. */
     fun dropImpossible(limitMah: Double) {
         val db = writableDatabase
@@ -257,6 +256,7 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         db.execSQL("UPDATE interval_apps SET mah = 0 WHERE mah > ?", arrayOf(limitMah))
     }
 
+    /** The biggest single charge stored for an app and day: tells whether old rows are in a wrong unit. */
     fun maxDayMah(): Double =
         readableDatabase.rawQuery("SELECT MAX(mah) FROM days", null).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getDouble(0) else 0.0 }
 

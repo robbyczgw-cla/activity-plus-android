@@ -17,8 +17,9 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Storage page: the Uninstall button opens Android's own confirmation. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-    <!-- Optional pro mode, granted once from a computer (adb shell pm grant ...):
-         per-app memory, CPU and background battery from the system's own reports. -->
+    <!-- Optional pro mode, granted once from a computer (adb shell pm grant ...) or through Shizuku:
+         background battery per app and the other read-only reports of the system (ShellService).
+         Memory and CPU per app need a running Shizuku instead. -->
     <uses-permission android:name="android.permission.DUMP"
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.BATTERY_STATS"
