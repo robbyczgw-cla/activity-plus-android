@@ -21,6 +21,11 @@ class ExitStore private constructor(context: Context) : SQLiteOpenHelper(context
         "SELECT pkg, ts, pid, reason, importance, description FROM exits WHERE ts >= ? AND ts <= ? ORDER BY ts DESC",
         arrayOf((now - 7L * 86_400_000).toString(), now.toString())
     ).use { c -> buildList { while (c.moveToNext()) add(ExitLog.Exit(c.getString(0), c.getLong(1), c.getInt(2), c.getInt(3), c.getInt(4), c.getString(5))) } }
+    /** The exits in [fromMillis]..[toMillis], oldest first: the history chart's range. */
+    @Synchronized fun between(fromMillis: Long, toMillis: Long): List<ExitLog.Exit> = readableDatabase.rawQuery(
+        "SELECT pkg, ts, pid, reason, importance, description FROM exits WHERE ts >= ? AND ts <= ? ORDER BY ts",
+        arrayOf(fromMillis.toString(), toMillis.toString())
+    ).use { c -> buildList { while (c.moveToNext()) add(ExitLog.Exit(c.getString(0), c.getLong(1), c.getInt(2), c.getInt(3), c.getInt(4), c.getString(5))) } }
     @Synchronized fun clear() { writableDatabase.delete("exits", null, null) }
     companion object {
         @Volatile private var instance: ExitStore? = null

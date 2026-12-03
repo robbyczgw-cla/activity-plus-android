@@ -33,6 +33,17 @@ class ActionLog private constructor(context: Context) : SQLiteOpenHelper(context
         }
         return out
     }
+    /** The actions in [fromMillis]..[toMillis], oldest first. Only reads: the history screen must not prune. */
+    fun between(fromMillis: Long, toMillis: Long): List<Action> {
+        val out = ArrayList<Action>()
+        readableDatabase.rawQuery(
+            "SELECT id, pkg, kind, ts, metrics, state, result FROM actions WHERE ts >= ? AND ts <= ? ORDER BY ts",
+            arrayOf(fromMillis.toString(), toMillis.toString()),
+        ).use { c ->
+            while (c.moveToNext()) out += Action(c.getLong(0), if (c.isNull(1)) null else c.getString(1), c.getString(2), c.getLong(3), c.getString(4).split(',').filter { it.isNotEmpty() }, c.getString(5), if (c.isNull(6)) null else c.getString(6))
+        }
+        return out
+    }
     fun isTracking(pkg: String, kind: String): Boolean = readableDatabase.rawQuery(
         "SELECT 1 FROM actions WHERE pkg = ? AND kind = ? AND state = ? LIMIT 1", arrayOf(pkg, kind, TRACKING),
     ).use { it.moveToFirst() }

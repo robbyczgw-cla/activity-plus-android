@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ereignisse im Verlaufsdiagramm und die Liste darunter -->
+    <string name="hev_title">Ereignisse in diesem Zeitraum</string>
+    <string name="hev_none">In diesem Zeitraum gibt es nichts zu markieren. Activity+ markiert App-Updates, Drosselung durch Hitze, Abstürze von Apps und Änderungen, die du mit „Das habe ich gemacht“ markiert hast.</string>
+    <string name="hev_no_chart">Das Diagramm braucht mehr Verlauf, bevor es diese Ereignisse auf der Kurve zeigen kann.</string>
+    <string name="hev_before_chart">Verlauf aufgezeichnet seit %1$s. Frühere Ereignisse stehen nur in der Liste, ohne Punkt im Diagramm.</string>
+    <string name="hev_crash_grant">Abstürze und Hänger von Apps werden nur mit der Freigabe vom Computer markiert, da Android seine Aufzeichnungen dazu erst dann teilt.</string>
+    <string name="hev_crash_old">Android 10 zeichnet keine App-Abstürze auf, daher sind keine markiert.</string>
+    <plurals name="hev_more">
+        <item quantity="one">und %d weiteres</item>
+        <item quantity="other">und %d weitere</item>
+    </plurals>
+    <string name="hev_show">Im Diagramm zeigen</string>
+    <string name="hev_kind_crash">Absturz oder Hänger</string>
+    <string name="hev_kind_heat">Hitze</string>
+    <string name="hev_kind_update">Update</string>
+    <string name="hev_kind_action">Deine Änderung</string>
+    <string name="hev_update">%1$s auf %2$s aktualisiert</string>
+    <string name="hev_update_nov">%1$s aktualisiert</string>
+    <string name="hev_heat">Handy %1$s lang durch Hitze gedrosselt</string>
+    <string name="hev_heat_app">Handy %1$s lang durch Hitze gedrosselt, %2$s war offen</string>
+    <string name="hev_heat_ongoing">Handy wird seit %1$s durch Hitze gedrosselt</string>
+    <string name="hev_heat_ongoing_app">Handy wird seit %1$s durch Hitze gedrosselt, %2$s ist offen</string>
+    <string name="hev_crash">%1$s ist abgestürzt</string>
+    <string name="hev_anr">%1$s hat nicht mehr reagiert</string>
+    <string name="hev_start_failed">%1$s konnte nicht starten</string>
+    <string name="hev_excessive">Android hat %1$s wegen zu hohen Verbrauchs beendet</string>
+    <string name="hev_action">Du hast „Das habe ich gemacht“ für %1$s markiert</string>
+    <string name="hev_action_phone">Du hast „Das habe ich gemacht“ fürs Handy markiert</string>
+    <string name="a11y_hev_prev">Vorheriges Ereignis</string>
+    <string name="a11y_hev_next">Nächstes Ereignis</string>
+    <plurals name="a11y_hev_count">
+        <item quantity="one">%d Ereignis markiert</item>
+        <item quantity="other">%d Ereignisse markiert</item>
+    </plurals>
+</resources>

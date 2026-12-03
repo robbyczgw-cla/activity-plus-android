@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,6 +28,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -40,6 +46,7 @@ import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.ChartText
 import xyz.activityplus.android.core.Format
+import xyz.activityplus.android.core.HistoryEvents
 import xyz.activityplus.android.data.HistoryStore
 import xyz.activityplus.android.data.Settings
 import xyz.activityplus.android.ui.AppIcon
@@ -57,6 +64,7 @@ import xyz.activityplus.android.ui.theme.Metric
 import java.text.DateFormat
 import java.util.Date
 import kotlin.math.abs
+import kotlin.math.ceil
 import xyz.activityplus.android.ui.theme.forGraphic
 
 enum class HistoryMetric(val color: Color) {
@@ -70,7 +78,7 @@ enum class HistoryRange(val hours: Int) { H12(12), H24(24), D7(24 * 7), D30(24 *
 private data class Bucket(val start: Long, val value: Double?, val app: String?, val charging: Boolean)
 
 @Composable
-fun HistoryScreen() {
+fun HistoryScreen(onPro: () -> Unit = {}) {
     val settings = rememberSettings()
     var metric by rememberSaveable { mutableStateOf(HistoryMetric.POWER) }
     var range by rememberSaveable { mutableStateOf(HistoryRange.H24) }
@@ -83,6 +91,12 @@ fun HistoryScreen() {
     }
     val energy = energyLoaded.valueOrNull
     val context = LocalContext.current
+    val events = rememberLoaded(range, now) { loadHistoryEvents(context, from, now) }
+    // Here, not in the chart: a row of the event list below selects a point too.
+    var selected by remember(rows, metric) { mutableStateOf<Int?>(null) }
+    // A young history fills the chart instead of hiding at its right edge.
+    val chartFrom = rows?.takeIf { it.size >= 2 }?.let { maxOf(from, it.first().ts) }
+    val withDate = range.hours > 12
 
     Screen(title = stringResource(R.string.tab_history), subtitle = stringResource(R.string.history_subtitle)) {
         item {
@@ -97,11 +111,21 @@ fun HistoryScreen() {
                     LoadNote(loaded)
                 } else if (rows.size < 2) {
                     Note(stringResource(R.string.history_empty))
-                } else {
-                    // A young history fills the chart instead of hiding at its right edge.
-                    Chart(rows, maxOf(from, rows.first().ts), now, metric, settings, rangeLabel(range))
+                } else if (chartFrom != null) {
+                    Chart(rows, chartFrom, now, metric, settings, rangeLabel(range), events?.events.orEmpty(), withDate, selected) { selected = it }
                 }
             }
+        }
+        item {
+            // Inside the page: Screen provides the scroll to its own items.
+            val scrollTo = LocalScreenScroll.current
+            HistoryEventsCard(events, chartFrom, withDate, onPro = onPro, onSelect = { e ->
+                if (chartFrom != null) {
+                    selected = HistoryEvents.bucketOf(e.time, chartFrom, now, HistoryEvents.bucketCount(chartFrom, now))
+                    // Item 0 is the page title, 1 the chips, 2 the chart.
+                    scrollTo?.invoke(2)
+                }
+            })
         }
         // Not while it loads: the card would flash its note at every change of the range.
         if (energy != null || energyLoaded is Loaded.Failed) {
@@ -175,7 +199,7 @@ private fun format(v: Double, m: HistoryMetric, s: Settings): String = when (m) 
 
 private fun buckets(rows: List<HistoryStore.Row>, from: Long, to: Long, m: HistoryMetric, count: Int): List<Bucket> {
     val width = (to - from).toDouble() / count
-    val groups = rows.groupBy { ((it.ts - from) / width).toInt().coerceIn(0, count - 1) }
+    val groups = rows.groupBy { HistoryEvents.bucketOf(it.ts, from, to, count) }
     return (0 until count).map { i ->
         val g = groups[i]
         val values = g?.mapNotNull { valueOf(it, m) }
@@ -189,10 +213,13 @@ private fun buckets(rows: List<HistoryStore.Row>, from: Long, to: Long, m: Histo
 }
 
 @Composable
-private fun Chart(rows: List<HistoryStore.Row>, from: Long, to: Long, m: HistoryMetric, settings: Settings, rangeText: String) {
+private fun Chart(
+    rows: List<HistoryStore.Row>, from: Long, to: Long, m: HistoryMetric, settings: Settings, rangeText: String,
+    events: List<HistoryEvents.Event>, withDate: Boolean, selected: Int?, onSelect: (Int?) -> Unit,
+) {
     val context = LocalContext.current
-    val data = remember(rows, m, from) { buckets(rows, from, to, m, ((to - from) / 60_000).toInt().coerceIn(2, 160)) }
-    var selected by remember(rows, m) { mutableStateOf<Int?>(null) }
+    val count = HistoryEvents.bucketCount(from, to)
+    val data = remember(rows, m, from) { buckets(rows, from, to, m, count) }
     val values = data.mapNotNull { it.value }
     val lo = if (m == HistoryMetric.TEMPERATURE) (values.minOrNull() ?: 0.0) - 2 else 0.0
     val hi = when (m) {
@@ -204,19 +231,37 @@ private fun Chart(rows: List<HistoryStore.Row>, from: Long, to: Long, m: History
     val line = LocalSurfaces.current.line
     val stroke = m.color.forGraphic()
 
-    // For a screen reader: what the chart shows as a whole, the inspected point, and two actions to
-    // step through the points, since touch and drag are the only other way to inspect one.
+    // Events sit in a lane under the curve, never on it. One marker is as wide as its shape and its
+    // count; events closer than that on the chart share a marker, so they stay readable on 30 days too.
+    val measurer = rememberTextMeasurer()
+    val countStyle = MaterialTheme.typography.labelSmall.copy(color = muted)
+    val density = LocalDensity.current
+    val countSize = remember(measurer, countStyle) { measurer.measure("99", countStyle).size }
+    val markR = with(density) { 5.dp.toPx() }
+    val slotPx = with(density) { 2 * markR + 2.dp.toPx() + countSize.width + 6.dp.toPx() }
+    var widthPx by remember { mutableIntStateOf(0) }
+    val span = if (widthPx > 0) ceil(slotPx / (widthPx.toFloat() / (data.size - 1))).toInt().coerceAtLeast(1) else 1
+    val markers = remember(events, from, to, count, span) { HistoryEvents.markers(events, from, to, count, span) }
+    val laneDp = if (markers.isEmpty()) 0.dp else with(density) { maxOf(16.dp.toPx(), countSize.height + 4.dp.toPx()).toDp() }
+    val here = HistoryEvents.at(markers, selected)
+    val kindColors = HistoryEvents.Kind.entries.associateWith { kindColor(it) }
+
+    // For a screen reader: what the chart shows as a whole, the inspected point with its events, and
+    // actions to step through the points and the events, since touch and drag are the only other way.
     val subject = stringResource(R.string.a11y_history_subject, metricLabel(m), rangeText)
-    val overview = ChartText.describe(subject, data.map { it.value }, { format(it, m, settings) }, rememberChartWords())
+    val overview = ChartText.describe(subject, data.map { it.value }, { format(it, m, settings) }, rememberChartWords()) +
+        if (markers.isEmpty()) "" else ". " + pluralStringResource(R.plurals.a11y_hev_count, markers.sumOf { it.events.size }, markers.sumOf { it.events.size })
     val pointText = sel?.let {
         stringResource(
             R.string.a11y_chart_point,
             DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it.start)),
             it.value?.let { v -> format(v, m, settings) } ?: "–",
-        )
+        ) + (here?.events?.joinToString("") { e -> ". " + eventLine(context, e, withDate) } ?: "")
     }
     val previous = stringResource(R.string.a11y_chart_prev)
     val next = stringResource(R.string.a11y_chart_next)
+    val previousEvent = stringResource(R.string.a11y_hev_prev)
+    val nextEvent = stringResource(R.string.a11y_hev_next)
 
     // Header: the inspected point, or the range's average and peak.
     if (sel != null) {
@@ -234,6 +279,19 @@ private fun Chart(rows: List<HistoryStore.Row>, from: Long, to: Long, m: History
                 Text(stringResource(R.string.status_charging), style = MaterialTheme.typography.bodyMedium, color = muted)
             }
         }
+        // The events of the marker under the finger, each with its own time: a marker spans a few points.
+        here?.events?.let { list ->
+            list.take(SELECTED_EVENTS).forEach { e ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 1.dp)) {
+                    EventMark(e.kind)
+                    Spacer(Modifier.width(6.dp))
+                    Text(eventLine(context, e, withDate), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            if (list.size > SELECTED_EVENTS) {
+                Note(pluralStringResource(R.plurals.hev_more, list.size - SELECTED_EVENTS, list.size - SELECTED_EVENTS))
+            }
+        }
     } else {
         Text(stringResource(R.string.history_average), color = muted, style = MaterialTheme.typography.bodySmall)
         Text(values.takeIf { it.isNotEmpty() }?.average()?.let { format(it, m, settings) } ?: "–", style = MaterialTheme.typography.headlineSmall)
@@ -246,34 +304,43 @@ private fun Chart(rows: List<HistoryStore.Row>, from: Long, to: Long, m: History
     Canvas(
         Modifier
             .fillMaxWidth()
-            .height(180.dp)
+            .height(180.dp + laneDp)
+            .onSizeChanged { widthPx = it.width }
             .semantics {
                 contentDescription = overview
                 if (pointText != null) stateDescription = pointText
-                customActions = listOf(
-                    CustomAccessibilityAction(previous) { selected = ((selected ?: data.size) - 1).coerceAtLeast(0); true },
-                    CustomAccessibilityAction(next) { selected = ((selected ?: -1) + 1).coerceAtMost(data.lastIndex); true },
+                customActions = listOfNotNull(
+                    CustomAccessibilityAction(previous) { onSelect(((selected ?: data.size) - 1).coerceAtLeast(0)); true },
+                    CustomAccessibilityAction(next) { onSelect(((selected ?: -1) + 1).coerceAtMost(data.lastIndex)); true },
+                    if (markers.isEmpty()) null else CustomAccessibilityAction(previousEvent) {
+                        HistoryEvents.previous(markers, selected)?.let { onSelect(it); true } ?: false
+                    },
+                    if (markers.isEmpty()) null else CustomAccessibilityAction(nextEvent) {
+                        HistoryEvents.next(markers, selected)?.let { onSelect(it); true } ?: false
+                    },
                 )
             }
             .pointerInput(data) {
-                detectTapGestures { o -> selected = (o.x / size.width * data.size).toInt().coerceIn(0, data.lastIndex) }
+                detectTapGestures { o -> onSelect((o.x / size.width * data.size).toInt().coerceIn(0, data.lastIndex)) }
             }
             .pointerInput(data) {
                 // Horizontal only: the chart sits in a list that scrolls, and a swipe up that starts here must scroll it.
                 detectHorizontalDragGestures { change, _ ->
-                    selected = (change.position.x / size.width * data.size).toInt().coerceIn(0, data.lastIndex)
+                    onSelect((change.position.x / size.width * data.size).toInt().coerceIn(0, data.lastIndex))
                 }
             }
     ) {
+        val lane = laneDp.toPx()
+        val plotH = size.height - lane
         val stepX = size.width / (data.size - 1)
-        fun y(v: Double) = (size.height - ((v - lo) / (hi - lo)).coerceIn(0.0, 1.0) * size.height).toFloat()
+        fun y(v: Double) = (plotH - ((v - lo) / (hi - lo)).coerceIn(0.0, 1.0) * plotH).toFloat()
         for (k in 1..3) {
-            val gy = size.height * k / 4
+            val gy = plotH * k / 4
             drawLine(line, Offset(0f, gy), Offset(size.width, gy), strokeWidth = 1f)
         }
         // Charging periods as a soft band, so a flat battery line reads as "plugged in".
         data.forEachIndexed { i, b ->
-            if (b.charging) drawRect(Metric.Energy.copy(alpha = 0.08f), Offset(i * stepX, 0f), androidx.compose.ui.geometry.Size(stepX, size.height))
+            if (b.charging) drawRect(Metric.Energy.copy(alpha = 0.08f), Offset(i * stepX, 0f), androidx.compose.ui.geometry.Size(stepX, plotH))
         }
         val path = Path()
         val fill = Path()
@@ -284,24 +351,35 @@ private fun Chart(rows: List<HistoryStore.Row>, from: Long, to: Long, m: History
             val v = b.value
             val x = i * stepX
             if (v == null) {
-                if (open) { fill.lineTo(lastX, size.height); fill.lineTo(startX, size.height); fill.close() }
+                if (open) { fill.lineTo(lastX, plotH); fill.lineTo(startX, plotH); fill.close() }
                 open = false
                 return@forEachIndexed
             }
             if (!open) {
-                path.moveTo(x, y(v)); fill.moveTo(x, size.height); fill.lineTo(x, y(v)); startX = x; open = true
+                path.moveTo(x, y(v)); fill.moveTo(x, plotH); fill.lineTo(x, y(v)); startX = x; open = true
             } else {
                 path.lineTo(x, y(v)); fill.lineTo(x, y(v))
             }
             lastX = x
         }
-        if (open) { fill.lineTo(lastX, size.height); fill.lineTo(startX, size.height); fill.close() }
-        drawPath(fill, Brush.verticalGradient(listOf(stroke.copy(alpha = 0.35f), stroke.copy(alpha = 0.03f))))
+        if (open) { fill.lineTo(lastX, plotH); fill.lineTo(startX, plotH); fill.close() }
+        drawPath(fill, Brush.verticalGradient(listOf(stroke.copy(alpha = 0.35f), stroke.copy(alpha = 0.03f)), endY = plotH))
         drawPath(path, stroke, style = Stroke(width = 2.dp.toPx()))
         selected?.let { i ->
             val x = i * stepX
-            drawLine(muted, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.5f)
+            drawLine(muted, Offset(x, 0f), Offset(x, plotH), strokeWidth = 1.5f)
             data[i].value?.let { drawCircle(stroke, 4.dp.toPx(), Offset(x, y(it))) }
+        }
+        // The markers: shape centred on the points they cover, the count beside it when more than one.
+        val laneY = plotH + lane / 2
+        markers.forEach { mk ->
+            val label = if (mk.events.size > 1) measurer.measure(if (mk.events.size > 99) "99+" else mk.events.size.toString(), countStyle) else null
+            val w = 2 * markR + (label?.let { 2.dp.toPx() + it.size.width } ?: 0f)
+            val left = (mk.center.toFloat() * stepX - w / 2).coerceIn(0f, (size.width - w).coerceAtLeast(0f))
+            val c = Offset(left + markR, laneY)
+            if (mk == here) drawCircle(muted, markR + 2.dp.toPx(), c, style = Stroke(width = 1.5f))
+            drawEventMark(mk.kind, c, markR, kindColors.getValue(mk.kind))
+            label?.let { drawText(it, topLeft = Offset(left + 2 * markR + 2.dp.toPx(), laneY - it.size.height / 2f)) }
         }
     }
     Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
@@ -311,3 +389,6 @@ private fun Chart(rows: List<HistoryStore.Row>, from: Long, to: Long, m: History
         Text(stringResource(R.string.history_now), color = muted, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium)
     }
 }
+
+/** Events of the selected marker in the chart's header; the list below the chart has the rest. */
+private const val SELECTED_EVENTS = 3

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Events on the history chart and the list below it -->
+    <string name="hev_title">Events in this range</string>
+    <string name="hev_none">Nothing to mark in this range. Activity+ marks app updates, slowdowns from heat, app crashes and the changes you marked with “I did this”.</string>
+    <string name="hev_no_chart">The chart needs more history before it can place these on the curve.</string>
+    <string name="hev_before_chart">History recorded since %1$s. Earlier events are listed without a point on the chart.</string>
+    <string name="hev_crash_grant">App crashes and freezes are marked only with the computer grant, since Android shares its records of them only then.</string>
+    <string name="hev_crash_old">Android 10 does not record app crashes, so none are marked.</string>
+    <plurals name="hev_more">
+        <item quantity="one">and %d more</item>
+        <item quantity="other">and %d more</item>
+    </plurals>
+    <string name="hev_show">Show in chart</string>
+    <string name="hev_kind_crash">Crash or freeze</string>
+    <string name="hev_kind_heat">Heat</string>
+    <string name="hev_kind_update">Update</string>
+    <string name="hev_kind_action">Your change</string>
+    <string name="hev_update">%1$s updated to %2$s</string>
+    <string name="hev_update_nov">%1$s updated</string>
+    <string name="hev_heat">Phone slowed down by heat for %1$s</string>
+    <string name="hev_heat_app">Phone slowed down by heat for %1$s, %2$s on screen</string>
+    <string name="hev_heat_ongoing">Phone slowed down by heat for %1$s so far</string>
+    <string name="hev_heat_ongoing_app">Phone slowed down by heat for %1$s so far, %2$s on screen</string>
+    <string name="hev_crash">%1$s crashed</string>
+    <string name="hev_anr">%1$s stopped responding</string>
+    <string name="hev_start_failed">%1$s failed to start</string>
+    <string name="hev_excessive">Android stopped %1$s for using too many resources</string>
+    <string name="hev_action">You marked “I did this” for %1$s</string>
+    <string name="hev_action_phone">You marked “I did this” for the phone</string>
+    <string name="a11y_hev_prev">Previous event</string>
+    <string name="a11y_hev_next">Next event</string>
+    <plurals name="a11y_hev_count">
+        <item quantity="one">%d event marked</item>
+        <item quantity="other">%d events marked</item>
+    </plurals>
+</resources>
