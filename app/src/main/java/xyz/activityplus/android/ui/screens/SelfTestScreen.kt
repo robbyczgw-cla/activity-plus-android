@@ -179,11 +179,13 @@ fun SelfTestScreen() {
         SelfTest.State.IMPLAUSIBLE -> R.string.selftest_implausible
         SelfTest.State.UNREADABLE -> R.string.selftest_unreadable
     })
-    val text = checks?.let { result -> SelfTest.mask(device + "\n\n" + result.rows.joinToString("\n") { "${it.name}: ${stateText(it.state)} — ${it.detail}" } + "\n" + result.raw, includeApps, result.packages) +
-        result.crash?.let { crash -> "\n--- Crash (${crash.thread}) ---\n" + CrashLog.forShare(crash.trace) { SelfTest.mask(it, includeApps, result.packages) } + "\n" }.orEmpty() } ?: ""
+    // Remembered: masking runs a pattern per installed app over the whole report, and this screen
+    // recomposes with every button state.
+    val text = remember(checks, includeApps) { checks?.let { result -> SelfTest.mask(device + "\n\n" + result.rows.joinToString("\n") { "${it.name}: ${stateText(it.state)} — ${it.detail}" } + "\n" + result.raw, includeApps, result.packages) +
+        result.crash?.let { crash -> "\n--- Crash (${crash.thread}) ---\n" + CrashLog.forShare(crash.trace) { SelfTest.mask(it, includeApps, result.packages) } + "\n" }.orEmpty() } ?: "" }
     Screen(title = stringResource(R.string.selftest_title), subtitle = device) {
         item { Card {
-            Button(enabled = !running, onClick = { running = true; scope.launch { try { checks = withContext(Dispatchers.IO) { collectSelfTest(c) } } catch (_: Exception) { error = true } finally { running = false } } }) { Text(stringResource(if (running) R.string.selftest_running else R.string.selftest_run)) }
+            Button(enabled = !running, onClick = { running = true; error = false; scope.launch { try { checks = withContext(Dispatchers.IO) { collectSelfTest(c) } } catch (_: Exception) { error = true } finally { running = false } } }) { Text(stringResource(if (running) R.string.selftest_running else R.string.selftest_run)) }
             if (error) Text(stringResource(R.string.selftest_error))
             if (checks == null) Text(stringResource(R.string.selftest_intro))
             if (checks != null) Button(onClick = { preview = true }) { Text(stringResource(R.string.selftest_share)) }
