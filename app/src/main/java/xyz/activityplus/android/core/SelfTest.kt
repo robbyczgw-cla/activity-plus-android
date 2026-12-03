@@ -13,6 +13,9 @@ object SelfTest {
         else -> State.WORKS
     }
 
+    private val PLACEHOLDER = Regex("app[0-9]+")
+    private val PLATFORM = listOf("java.", "javax.", "kotlin.", "kotlinx.", "android.", "androidx.", "dalvik.")
+
     /** Redact identifiers in one pass so each package gets the same placeholder throughout. */
     fun mask(text: String, includeApps: Boolean, knownPackages: Collection<String> = emptyList()): String {
         var result = text
@@ -29,7 +32,15 @@ object SelfTest {
             }
             // Match dotted identifiers, including process and component names, conservatively.
             result = result.replace(Regex("(?<![A-Za-z0-9_])(?:[A-Za-z_][A-Za-z0-9_]*\\.)+[A-Za-z_][A-Za-z0-9_]*(?![A-Za-z0-9_])")) { match ->
-                packages.getOrPut(match.value) { "app${packages.size + 1}" }
+                val name = match.value
+                when {
+                    // "app3.SyncService": a known package was replaced above; its class stays the same app.
+                    PLACEHOLDER.matches(name.substringBefore('.')) -> name.substringBefore('.')
+                    // Classes of the platform and the language name no app, and without them a crash line
+                    // ("java.lang.Long cannot be cast to java.lang.Integer") says nothing.
+                    PLATFORM.any { name.startsWith(it) } -> name
+                    else -> packages.getOrPut(name) { "app${packages.size + 1}" }
+                }
             }
         }
         return result

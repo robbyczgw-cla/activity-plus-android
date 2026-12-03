@@ -22,6 +22,19 @@ class SelfTestTest {
         assertEquals("app1 app1", SelfTest.mask("com.example.app com.example.app", false))
     }
 
+    @Test fun crashLinesStayReadable() {
+        val line = "Caused by: java.lang.ClassCastException: java.lang.Long cannot be cast to java.lang.Integer"
+        assertEquals(line, SelfTest.mask(line, includeApps = false))
+        // A class of a known app is that app, not a second one.
+        assertEquals(
+            "app1 crashed in app1, kotlin.KotlinNullPointerException, seen by app2",
+            SelfTest.mask(
+                "com.example.app crashed in com.example.app.SyncService, kotlin.KotlinNullPointerException, seen by org.other.Watcher",
+                includeApps = false, knownPackages = listOf("com.example.app"),
+            ),
+        )
+    }
+
     @Test fun `addresses are masked, clock times are not`() {
         val out = SelfTest.mask("at 06.11.2026 23:40:12 from fe80::1 and 2001:db8:0:0:0:0:0:1, ::1 and 192.168.1.4", includeApps = true)
         assertEquals("at 06.11.2026 23:40:12 from [ip] and [ip], [ip] and [ip]", out)
