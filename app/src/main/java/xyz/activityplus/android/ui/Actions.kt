@@ -52,6 +52,10 @@ object Actions {
         launch(context, extra(Settings.ACTION_APP_NOTIFICATION_SETTINGS))
     }
 
+    /** Android's page for this app's notifications, where they are switched on again. */
+    fun appNotifications(context: Context) =
+        launch(context, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+
     /** Android's update screen. Its action is not public API, so the phone info page where it is missing. */
     fun systemUpdates(context: Context) {
         if (!launch(context, Intent("android.settings.SYSTEM_UPDATE_SETTINGS"))) launch(context, Intent(Settings.ACTION_DEVICE_INFO_SETTINGS))

@@ -1,5 +1,6 @@
 package xyz.activityplus.android.ui.screens
 
+import android.app.NotificationManager
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -75,6 +76,22 @@ fun UnreadCard(result: Loaded<*>, title: String, color: Color, icon: ImageVector
         CardHeader(title, color, icon)
         Spacer(Modifier.height(8.dp))
         LoadNote(result)
+    }
+}
+
+/**
+ * Under the live status switch while Android does not let Activity+ notify: the switch is on, the status
+ * bar stays empty and no alert comes, and nothing else would say why. Nothing when notifications are allowed.
+ */
+@Composable
+fun NotificationsOffNote() {
+    val context = LocalContext.current
+    // Checked again on every return: the button below leads to the page where they are switched on.
+    val allowed = remember(rememberResumes()) { context.getSystemService(NotificationManager::class.java).areNotificationsEnabled() }
+    if (allowed) return
+    Note(stringResource(R.string.es_notifications_off))
+    TextButton(onClick = { Actions.appNotifications(context) }, contentPadding = PaddingValues(0.dp)) {
+        Text(stringResource(R.string.es_notifications_open) + " ›")
     }
 }
 
