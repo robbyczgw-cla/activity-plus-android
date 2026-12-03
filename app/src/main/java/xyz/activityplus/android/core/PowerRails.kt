@@ -38,26 +38,26 @@ object PowerRails {
     /** Random noise Android subtracts from every coarse reading: up to 10 J. */
     const val COARSE_NOISE_UWS = 10_000_000L
     /** No phone component pair draws this much; a bigger jump is a counter that wrapped or restarted. */
-    const val MAX_PLAUSIBLE_MW = 100_000L
+    private const val MAX_PLAUSIBLE_MW = 100_000L
     /** Energy is stored in slots of 15 minutes, so "last hour" is within a quarter hour of right. */
     const val SLOT_MS = 900_000L
     const val RETENTION_DAYS = 30L
     /** A longer silence between two readings is not attributed to anything: too stale to spread. */
     const val MAX_GAP_MS = 3 * 86_400_000L
     /** The clock of the boot may drift a little (time sync); more than this is another boot. */
-    const val BOOT_TOLERANCE_MS = 120_000L
+    private const val BOOT_TOLERANCE_MS = 120_000L
 
     /** Shortest window that is still an average: noise of 10 J is 17 mW over 10 minutes. */
-    const val MIN_COARSE_WINDOW_MS = 600_000L
-    const val MIN_FINE_WINDOW_MS = 60_000L
+    private const val MIN_COARSE_WINDOW_MS = 600_000L
+    private const val MIN_FINE_WINDOW_MS = 60_000L
 
     /** "Rest of the phone" needs at least this much, and measured parts that add up to at least a tenth of the draw. */
-    const val REST_MIN_MW = 50.0
-    const val REST_MIN_SHARE = 0.05
-    const val REST_MAX_SHARE = 0.9
+    private const val REST_MIN_MW = 50.0
+    private const val REST_MIN_SHARE = 0.05
+    private const val REST_MAX_SHARE = 0.9
     /** The window's battery draw is only compared with rails when the phone was on battery nearly all of it. */
-    const val MIN_BATTERY_SAMPLES = 10
-    const val MAX_OFF_BATTERY_SHARE = 0.05
+    private const val MIN_BATTERY_SAMPLES = 10
+    private const val MAX_OFF_BATTERY_SHARE = 0.05
     /** Live readings older than this many spans are dropped instead of averaged in. */
     private const val STALE_FACTOR = 3
 

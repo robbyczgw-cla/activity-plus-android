@@ -3,6 +3,7 @@ package xyz.activityplus.android.data
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.ExitLog
 
 class ExitStore private constructor(context: Context) : SQLiteOpenHelper(context, "exits.db", null, 1) {
@@ -10,12 +11,10 @@ class ExitStore private constructor(context: Context) : SQLiteOpenHelper(context
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
     @Synchronized fun save(exits: List<ExitLog.Exit>, now: Long) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             exits.forEach { e -> db.execSQL("INSERT OR IGNORE INTO exits VALUES (?, ?, ?, ?, ?, ?)", arrayOf(e.pkg, e.timestamp, e.pid, e.reason, e.importance, e.description)) }
             db.execSQL("DELETE FROM exits WHERE ts < ?", arrayOf(now - 30L * 86_400_000))
-            db.setTransactionSuccessful()
-        } finally { db.endTransaction() }
+        }
     }
     @Synchronized fun recent(now: Long): List<ExitLog.Exit> = readableDatabase.rawQuery(
         "SELECT pkg, ts, pid, reason, importance, description FROM exits WHERE ts >= ? AND ts <= ? ORDER BY ts DESC",

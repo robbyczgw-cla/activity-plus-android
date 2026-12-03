@@ -15,22 +15,22 @@ object Thermal {
     val THROTTLING = ThermalStatus.MODERATE
 
     /** Two episodes closer than this are one: the status flaps around a threshold while the phone stays hot. */
-    const val MERGE_GAP_MS = 2 * 60_000L
+    private const val MERGE_GAP_MS = 2 * 60_000L
 
     /** Time on screen without a missing minute in between, to call it one stretch of use. */
     private const val RUN_GAP_MS = 2 * 60_000L
 
     /** Shorter stretches are glances, not sessions. */
-    const val MIN_RUN_MINUTES = 5
+    private const val MIN_RUN_MINUTES = 5
 
     /** Fewer minutes on screen say nothing about an app's heat. */
-    const val MIN_APP_MINUTES = 10
+    private const val MIN_APP_MINUTES = 10
 
     /** An app "regularly" throttles the phone with this many episodes on at least two days ... */
-    const val REGULAR_EPISODES = 3
-    const val REGULAR_DAYS = 2
+    private const val REGULAR_EPISODES = 3
+    private const val REGULAR_DAYS = 2
     /** ... and this much time throttled while on screen. */
-    const val REGULAR_MINUTES = 10
+    private const val REGULAR_MINUTES = 10
 
     /**
      * One status change, as the thermal listener reported it. [status] null marks a gap: the monitor

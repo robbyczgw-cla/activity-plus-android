@@ -17,7 +17,7 @@ class VoltageAverage {
 
 object ChargeHealth {
     /** Below this the level steps (whole percent) and the gauge noise make the estimate useless. */
-    const val MIN_LEVEL_CHANGE = 0.3
+    private const val MIN_LEVEL_CHANGE = 0.3
 
     /**
      * mAh charged = energy / average voltage; capacity = mAh charged / level change.

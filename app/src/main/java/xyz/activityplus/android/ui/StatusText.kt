@@ -111,7 +111,7 @@ object StatusText {
     }
 
     /** Green to amber to red by load, like the Mac menu bar's "green to red". */
-    fun loadColor(load: Double): Int = when {
+    private fun loadColor(load: Double): Int = when {
         load < 0.5 -> 0xFF26A862.toInt()
         load < 0.8 -> 0xFFF2A33A.toInt()
         else -> 0xFFE5484D.toInt()

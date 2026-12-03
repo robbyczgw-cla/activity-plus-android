@@ -28,9 +28,10 @@ import java.time.ZoneId
 
 /** The apps regularly above the limit by package; empty without the grant or enough days. Reads the store: off the main thread. */
 fun loadWakeLimit(context: Context): Map<String, WakeLimit.Verdict> {
-    if (!ProShell.hasBatteryStats(context) || !WakeupStore.exists(context)) return emptyMap()
+    if (!ProShell.hasBatteryStats(context)) return emptyMap()
+    val store = WakeupStore.ifExists(context) ?: return emptyMap()
     val days = BackgroundSchedule.lastDays(LocalDate.now(ZoneId.systemDefault()), WakeLimit.WINDOW_DAYS)
-    return WakeLimit.flagged(WakeupStore.get(context).allSeries(days.first(), days.last()), days).associateBy { it.pkg }
+    return WakeLimit.flagged(store.allSeries(days.first(), days.last()), days).associateBy { it.pkg }
 }
 
 @Composable

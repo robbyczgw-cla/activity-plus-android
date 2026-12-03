@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,6 +21,7 @@ import xyz.activityplus.android.data.ChargingStore
 import xyz.activityplus.android.core.SessionTracker
 import xyz.activityplus.android.widget.WidgetUpdater
 import xyz.activityplus.android.core.Snapshot
+import xyz.activityplus.android.core.appLabel
 
 /**
  * Keeps measuring while the app is closed: the status notification, one history row per minute,
@@ -66,7 +68,7 @@ class MonitorService : Service() {
                     lastShown = null
                     // A fresh reading: the last one is from before the phone slept.
                     scope.launch {
-                        val fresh = runCatching { app.monitor.batteryNow() }.getOrNull()
+                        val fresh = app.monitor.batteryNow()
                         if (fresh != null) {
                             drain.onScreenOn(
                                 now, fresh.chargeMah, fresh.levelFraction, fresh.voltageV, !fresh.plugged,
@@ -119,7 +121,7 @@ class MonitorService : Service() {
             // Resume before processing samples so the tracker cannot race its initialization.
             runCatching {
                 app.history.sessions(1).firstOrNull()?.let { last ->
-                    val plugged = app.monitor.batteryNow().plugged
+                    val plugged = app.monitor.batteryNow()?.plugged
                     if (last.charging == plugged && System.currentTimeMillis() - last.endMillis < 6 * 3_600_000L) sessions.resume(last)
                 }
             }
@@ -190,14 +192,13 @@ class MonitorService : Service() {
         }
     }
 
-    private fun label(pkg: String): String = labels.getOrPut(pkg) {
-        runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() }
-            .getOrDefault(pkg)
-    }
+    private fun label(pkg: String): String = labels.getOrPut(pkg) { appLabel(pkg) }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
+        // Guarded although onCreate registered it: a throw here would skip the rest of the teardown and
+        // leave the monitor registered and the scope alive.
         runCatching { unregisterReceiver(receiver) }
         night.stop()
         updates.stop()
@@ -217,8 +218,14 @@ class MonitorService : Service() {
     companion object {
         private const val CLIENT = "service"
 
+        /**
+         * Android refuses a foreground service started from the background (12 and later), and some vendors
+         * refuse it after a restart too. Then nothing measures until the app is opened, which starts it again;
+         * caught here so no caller can crash on it.
+         */
         fun start(context: Context) {
-            context.startForegroundService(Intent(context, MonitorService::class.java))
+            runCatching { context.startForegroundService(Intent(context, MonitorService::class.java)) }
+                .onFailure { Log.w("MonitorService", "start refused", it) }
         }
 
         fun stop(context: Context) {

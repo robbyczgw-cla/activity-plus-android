@@ -32,7 +32,7 @@ object SinceUpdate {
     }
 
     /** The metrics with one value per day. */
-    val DAILY = listOf(Metric.BACKGROUND, Metric.WAKEUPS, Metric.WAKELOCK, Metric.MOBILE, Metric.WIFI)
+    private val DAILY = listOf(Metric.BACKGROUND, Metric.WAKEUPS, Metric.WAKELOCK, Metric.MOBILE, Metric.WIFI)
 
     /** Metrics that drain the battery while the phone is not in use: an increase there is a warning, not a note. */
     val WHILE_ASLEEP = setOf(Metric.BACKGROUND, Metric.WAKEUPS, Metric.WAKELOCK)
@@ -49,18 +49,18 @@ object SinceUpdate {
     const val FACTOR = 2.0
     private const val STORAGE_FACTOR = 1.5
     /** Pooled energy needs this much time on screen on each side, or one short session decides. */
-    const val MIN_SCREEN_SECONDS = 20 * 60
+    private const val MIN_SCREEN_SECONDS = 20 * 60
     /** A storage snapshot right after the update still shows the old data; later ones show what the app did since. */
     private const val STORAGE_SETTLE_DAYS = 2L
     private const val STORAGE_BEFORE_DAYS = 10L
     /** A change counts as "strong" (diagnosis) from this factor, or when there was almost nothing before. */
-    const val STRONG_FACTOR = 3.0
+    private const val STRONG_FACTOR = 3.0
 
     /** A "before" below this share of the metric's minimum change counts as nothing (see [Change.ratio]). */
-    const val NOISE_SHARE = 0.1
+    private const val NOISE_SHARE = 0.1
 
     /** Increases beyond this are told as the new amount, not as a factor nobody can picture. */
-    const val MAX_FACTOR = 20.0
+    private const val MAX_FACTOR = 20.0
 
     private const val DAY_MS = 86_400_000L
 

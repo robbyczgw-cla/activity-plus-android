@@ -1,6 +1,8 @@
 package xyz.activityplus.android.ui.screens
 
 import android.content.Context
+import android.content.Intent
+import android.net.VpnService
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.background
@@ -63,7 +65,6 @@ import xyz.activityplus.android.core.Transport
 import xyz.activityplus.android.core.WakeLimit
 import xyz.activityplus.android.core.WeeklyReport
 import xyz.activityplus.android.data.Monitor
-import xyz.activityplus.android.data.VpnApps
 import xyz.activityplus.android.data.WeeklyLoader
 import xyz.activityplus.android.ui.FindingText
 import xyz.activityplus.android.ui.WeeklyText
@@ -204,7 +205,9 @@ fun diagnose(
             voltage = s.battery.voltageV,
             nowMillis = s.timeMillis,
             ownPackage = context.packageName,
-            vpnPackages = VpnApps.packages(context),
+            // A VPN runs its service all day on purpose. Visible to us because the manifest queries android.net.VpnService.
+            vpnPackages = context.packageManager.queryIntentServices(Intent(VpnService.SERVICE_INTERFACE), 0)
+                .mapNotNull { it.serviceInfo?.packageName }.toSet(),
             wakeLimit = wakeLimit.values.map { it to appName(context, it.pkg, data.labels) },
             sinceUpdate = sinceUpdate,
             throttlers = throttlers,

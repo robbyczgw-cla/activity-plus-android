@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.SensorLog
 import xyz.activityplus.android.pro.AppOpsParser
 
@@ -41,8 +42,7 @@ class SensorLogStore private constructor(context: Context) : SQLiteOpenHelper(co
         val cutoff = nowMillis - KEEP_MS
         val db = writableDatabase
         var added = 0
-        db.beginTransaction()
-        try {
+        db.transaction {
             for ((pkg, e) in report.events()) {
                 if (e.forOthers || e.timeMillis < cutoff) continue
                 val rejected = if (e.rejected) 1 else 0
@@ -58,9 +58,6 @@ class SensorLogStore private constructor(context: Context) : SQLiteOpenHelper(co
                     )
                 }
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
         return added
     }
@@ -91,8 +88,11 @@ class SensorLogStore private constructor(context: Context) : SQLiteOpenHelper(co
         writableDatabase.insertWithOnConflict("meta", null, ContentValues().apply { put("k", key); put("v", value) }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun prune(nowMillis: Long) {
+    /** Drops what is past its keeping time, at most once a day. The last time is kept in the file, so a restart does not repeat it. */
+    fun pruneDaily(nowMillis: Long) {
+        if (nowMillis - (meta(META_PRUNED)?.toLongOrNull() ?: 0L) <= 86_400_000L) return
         writableDatabase.delete("events", "ts < ?", arrayOf((nowMillis - KEEP_MS).toString()))
+        setMeta(META_PRUNED, nowMillis.toString())
     }
 
     /** "Delete history": the log and the note since when it runs. */
@@ -103,10 +103,10 @@ class SensorLogStore private constructor(context: Context) : SQLiteOpenHelper(co
 
     companion object {
         const val FILE = "sensors.db"
-        const val KEEP_MS = 30 * 86_400_000L
+        private const val KEEP_MS = 30 * 86_400_000L
         /** When the first report was stored: before that, the log holds only what Android still remembered. */
         const val META_SINCE = "since_ts"
-        const val META_PRUNED = "pruned_ts"
+        private const val META_PRUNED = "pruned_ts"
 
         @Volatile private var instance: SensorLogStore? = null
 

@@ -2,10 +2,7 @@ package xyz.activityplus.android.ui.screens
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
-import android.provider.Settings
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +26,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.launch
 import xyz.activityplus.android.R
+import xyz.activityplus.android.core.Diagnosis
 import xyz.activityplus.android.pro.ProShell
+import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.tapRow
@@ -65,17 +64,12 @@ fun GrantSetupScreen() {
     val permissions = remember(checks) { ProShell.availableGrants(context) }
     val results = remember(checks) { ProShell.grantResults(permissions) { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED } }
     val complete = ProShell.COMPUTER_GRANTS.all { results[it] == true } && results.values.all { it }
-    fun openShizuku() {
-        context.packageManager.getLaunchIntentForPackage(ProShell.SHIZUKU_PACKAGE)?.let { runCatching { context.startActivity(it) } }
-    }
+    fun openShizuku() = Actions.openShizuku(context)
     Screen(title = stringResource(R.string.setup_open), subtitle = stringResource(R.string.setup_intro)) {
         item(fullWidth = true) { Card {
             Text(stringResource(R.string.setup_install_title), style = MaterialTheme.typography.titleMedium)
             Note(stringResource(if (state == ProShell.Access.SHIZUKU_NOT_INSTALLED) R.string.setup_not_installed else R.string.setup_installed))
-            if (state == ProShell.Access.SHIZUKU_NOT_INSTALLED) OutlinedButton(onClick = {
-                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${ProShell.SHIZUKU_PACKAGE}"))) }
-                    .onFailure { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/"))) } }
-            }) { Text(stringResource(R.string.pro_get_shizuku)) }
+            if (state == ProShell.Access.SHIZUKU_NOT_INSTALLED) OutlinedButton(onClick = { Actions.getShizuku(context) }) { Text(stringResource(R.string.pro_get_shizuku)) }
         } }
         item(fullWidth = true) { Card {
             Text(stringResource(R.string.setup_start_title), style = MaterialTheme.typography.titleMedium)
@@ -86,7 +80,7 @@ fun GrantSetupScreen() {
                 ProShell.Access.SHIZUKU_TOO_OLD -> R.string.setup_old
                 else -> R.string.setup_running
             }))
-            OutlinedButton(onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) } }) { Text(stringResource(R.string.setup_developer_button)) }
+            OutlinedButton(onClick = { Actions.open(context, Diagnosis.Fix.DEVELOPER_OPTIONS) }) { Text(stringResource(R.string.setup_developer_button)) }
             if (state != ProShell.Access.SHIZUKU_NOT_INSTALLED) OutlinedButton(onClick = ::openShizuku) { Text(stringResource(R.string.pro_open_shizuku)) }
         } }
         item(fullWidth = true) { Card {

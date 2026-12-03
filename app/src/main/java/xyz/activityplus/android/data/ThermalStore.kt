@@ -81,8 +81,8 @@ class ThermalStore private constructor(context: Context) : SQLiteOpenHelper(cont
         writableDatabase.insertWithOnConflict("meta", null, ContentValues().apply { put("k", key); put("v", value) }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun prune(nowMillis: Long, keepDays: Int = KEEP_DAYS) {
-        writableDatabase.delete("events", "ts < ?", arrayOf((nowMillis - keepDays * 86_400_000L).toString()))
+    fun prune(nowMillis: Long) {
+        writableDatabase.delete("events", "ts < ?", arrayOf((nowMillis - KEEP_DAYS * 86_400_000L).toString()))
     }
 
     fun clear() {
@@ -92,7 +92,7 @@ class ThermalStore private constructor(context: Context) : SQLiteOpenHelper(cont
 
     companion object {
         const val FILE = "thermal.db"
-        const val KEEP_DAYS = 30
+        private const val KEEP_DAYS = 30
         /** The last time the recorder saw an episode still running, to close it if the service dies. */
         const val META_ALIVE = "alive_ts"
         private const val GAP = -1
@@ -102,7 +102,7 @@ class ThermalStore private constructor(context: Context) : SQLiteOpenHelper(cont
         fun get(context: Context): ThermalStore =
             instance ?: synchronized(this) { instance ?: ThermalStore(context.applicationContext).also { instance = it } }
 
-        /** Without opening (and so creating) the file before anything was recorded. */
-        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
+        /** For readers: null before anything was recorded, so that asking does not open (and so create) the file. */
+        fun ifExists(context: Context): ThermalStore? = if (instance != null || context.getDatabasePath(FILE).exists()) get(context) else null
     }
 }

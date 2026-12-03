@@ -137,7 +137,7 @@ object ExportData {
 
     /** Where the file came from; the same device facts the shared report names. */
     private fun summary(json: JSONObject, zone: ZoneId) {
-        val b = runCatching { app.monitor.batteryNow() }.getOrNull()
+        val b = app.monitor.batteryNow()
         val storage = app.monitor.latest.value?.storage
         json.put("device", JSONObject().apply {
             put("model", ShareReport.deviceName(Build.MANUFACTURER, Build.MODEL))

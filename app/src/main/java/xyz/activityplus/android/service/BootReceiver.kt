@@ -11,7 +11,7 @@ class BootReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 val prefs = ActivityPlusApp.instance.prefs.current
-                if (prefs.live && prefs.onboarded) runCatching { MonitorService.start(context) }
+                if (prefs.live && prefs.onboarded) MonitorService.start(context)
             }
         }
     }

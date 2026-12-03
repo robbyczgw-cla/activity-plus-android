@@ -264,10 +264,10 @@ object Glance {
     private const val PINNED = 1000
 
     /** The lines on the Battery screen's card: the level, one heads-up, last night, the busiest app. */
-    const val GLANCE_LINES = 4
+    private const val GLANCE_LINES = 4
 
     /** At most this many items on the Overview. */
-    const val WORTH_A_LOOK = 2
+    private const val WORTH_A_LOOK = 2
 
     /** The key a finding has as a [Line], for [worthALook]'s skip set. */
     fun findingKey(f: Diagnosis.Finding) = "finding:${f.kind}:${f.pkg.orEmpty()}"

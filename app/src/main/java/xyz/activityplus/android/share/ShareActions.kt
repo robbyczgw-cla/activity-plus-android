@@ -88,7 +88,7 @@ object ShareActions {
     private const val ROW_H = 62f
 
     /** The report's lines drawn on a dark card, tall enough for however many there are. */
-    fun renderCard(context: Context, report: ReportBuilder.Report): Bitmap {
+    private fun renderCard(context: Context, report: ReportBuilder.Report): Bitmap {
         val lines = ShareReport.lines(report.sections)
         val height = (2 * MARGIN + 2 * PAD + HEAD_H + lines.sumOf { (if (it.heading) SECTION_H else ROW_H).toDouble() } + 20).toInt()
         val bmp = Bitmap.createBitmap(WIDTH, height, Bitmap.Config.ARGB_8888)

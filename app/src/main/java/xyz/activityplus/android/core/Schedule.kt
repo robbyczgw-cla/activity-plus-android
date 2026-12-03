@@ -16,10 +16,10 @@ import java.time.ZoneId
  */
 object Schedule {
     /** "The next hours" of the card. */
-    const val HORIZON_MS = 8 * 3_600_000L
+    private const val HORIZON_MS = 8 * 3_600_000L
 
     // The coming night in local time; the same for everyone, as the plan is about the future.
-    const val NIGHT_START_HOUR = 23
+    private const val NIGHT_START_HOUR = 23
     const val NIGHT_END_HOUR = 7
 
     /**
@@ -35,14 +35,14 @@ object Schedule {
      * this many deliveries since the phone started, and the phone running this long: a fresh start
      * would otherwise make one alarm look like a storm.
      */
-    const val MIN_SEEN = 4
-    const val MIN_UPTIME_MS = 2 * 3_600_000L
+    private const val MIN_SEEN = 4
+    private const val MIN_UPTIME_MS = 2 * 3_600_000L
 
     /** Android delivers repeating alarms at most once a minute (AlarmManager's min_interval). */
     const val MIN_REPEAT_MS = 60_000L
 
     /** A job on battery this often or more is a frequent one; Android's shortest period is 15 minutes. */
-    const val FREQUENT_JOB_MS = 3_600_000L
+    private const val FREQUENT_JOB_MS = 3_600_000L
 
     /** Wakeups tonight from which an app is worth naming even without the costly pattern: one an hour. */
     const val NIGHT_WAKEUPS = 8
@@ -150,7 +150,7 @@ object Schedule {
         )
     }
 
-    internal fun alarmPlan(
+    private fun alarmPlan(
         tag: String, list: List<AlarmParser.Alarm>, stats: AlarmParser.PackageStats?, sinceBootMs: Long?,
         now: Long, night: LongRange, horizon: LongRange,
     ): AlarmPlan {
@@ -174,7 +174,7 @@ object Schedule {
         )
     }
 
-    internal fun jobPlan(job: JobParser.Job, now: Long, night: LongRange): JobPlan {
+    private fun jobPlan(job: JobParser.Job, now: Long, night: LongRange): JobPlan {
         val onBattery = !job.requiresCharging
         val period = job.periodicMs?.takeIf { it > 0 }
         val tonight = when {
@@ -186,7 +186,7 @@ object Schedule {
         return JobPlan(job, onBattery, onBattery && period != null && period <= FREQUENT_JOB_MS, tonight)
     }
 
-    internal fun appPlan(pkg: String, alarms: List<AlarmPlan>, jobs: List<JobPlan>, pastWakeups: Long?, jobRuns: Int?): AppPlan {
+    private fun appPlan(pkg: String, alarms: List<AlarmPlan>, jobs: List<JobPlan>, pastWakeups: Long?, jobRuns: Int?): AppPlan {
         val counted = alarms.filter { !it.alarmClock }
         val tonight = counted.sumOf { it.tonight }
         val reasons = buildSet {

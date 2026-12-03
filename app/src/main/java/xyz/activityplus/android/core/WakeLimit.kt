@@ -17,7 +17,7 @@ import xyz.activityplus.android.core.Wakeups.Counters
  */
 object WakeLimit {
     /** A day at or above this counts as above the limit. */
-    const val LIMIT_MS = 2 * 3_600_000L
+    private const val LIMIT_MS = 2 * 3_600_000L
     const val WINDOW_DAYS = 28
     /** Fewer measured days say too little about "regularly": one long night would flag a new install. */
     const val MIN_MEASURED_DAYS = 7

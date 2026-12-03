@@ -34,12 +34,11 @@ object UpdateLoader {
     }
 
     private fun compute(context: Context, now: Long): List<SinceUpdate.Result> {
-        if (!UpdateLog.exists(context)) return emptyList()
+        val log = UpdateLog.ifExists(context) ?: return emptyList()
         val zone = ZoneId.systemDefault()
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         fun day(millis: Long) = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
 
-        val log = UpdateLog.get(context)
         val all = log.events(now - 90 * DAY_MS)
         val recent = all.filter { it.pkg != context.packageName && now - it.timeMillis <= SinceUpdate.RECENT_DAYS * DAY_MS }
         if (recent.isEmpty()) return emptyList()
@@ -51,8 +50,8 @@ object UpdateLoader {
         val to = today.toString()
         val daysInSpan = generateSequence(firstDay) { it.plusDays(1) }.takeWhile { it <= today }.map { it.toString() }.toList()
 
-        val background = if (BackgroundStore.exists(context)) BackgroundStore.get(context).let { it.measuredDays(from, to) to it } else null
-        val wakeups = if (WakeupStore.exists(context)) WakeupStore.get(context).allSeries(from, to) else null
+        val background = BackgroundStore.ifExists(context)?.let { it.measuredDays(from, to) to it }
+        val wakeups = WakeupStore.ifExists(context)?.allSeries(from, to)
         val wakeupDays = wakeups?.let { WakeLimit.measuredDays(it, daysInSpan) }
         val netDays = log.netDays(from, to)
         val net = log.netByDay(from, to)

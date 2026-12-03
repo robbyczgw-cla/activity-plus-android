@@ -23,6 +23,7 @@ import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.MainActivity
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.Format
+import xyz.activityplus.android.core.appLabel
 import xyz.activityplus.android.core.Snapshot
 import xyz.activityplus.android.data.Settings
 import xyz.activityplus.android.data.StatusItem
@@ -138,9 +139,7 @@ object WidgetUpdater {
         val top = runCatching { ActivityPlusApp.instance.history.energy(day, day) }.getOrNull()
             // An empty footer would look like a broken widget; early in the day there is simply nothing yet.
             ?.firstOrNull { !it.pkg.startsWith("#") && it.pkg != c.packageName } ?: return c.getString(R.string.es_widget_nothing_today)
-        val label = runCatching { c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(top.pkg, 0)).toString() }
-            .getOrDefault(top.pkg)
-        return c.getString(R.string.widget_most_today, label, Format.energy(top.mwh).toString())
+        return c.getString(R.string.widget_most_today, c.appLabel(top.pkg), Format.energy(top.mwh).toString())
     }
 
     private fun battery(c: Context, s: Snapshot): RemoteViews {

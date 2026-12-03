@@ -65,10 +65,10 @@ data class BatteryPassport(
         private const val MILLIS_FROM = 100_000_000_000L
 
         /** Android's figure and the measurement may be this far apart (points) and still say the same. */
-        const val AGREE_POINTS = 3
+        private const val AGREE_POINTS = 3
 
         /** Fewer measurements than this and the measured figure is still moving. */
-        const val SETTLED_COUNT = 3
+        private const val SETTLED_COUNT = 3
 
         fun from(
             raw: PassportRaw,
@@ -117,7 +117,7 @@ data class BatteryPassport(
          * Android's percent against the measured full capacity as a share of the rated one. Null when either
          * side is missing: the rated capacity is only a power-profile number and may not exist.
          */
-        internal fun verdictOf(system: Int?, designMah: Double?, estimates: List<CapacityEstimate>): Verdict? {
+        private fun verdictOf(system: Int?, designMah: Double?, estimates: List<CapacityEstimate>): Verdict? {
             // The same median the health card's trend uses, so the two never disagree about the number.
             val measuredMah = ChargeHealth.trend(estimates)?.latestMah ?: estimates.singleOrNull()?.mah
             if (system == null || designMah == null || designMah <= 0 || measuredMah == null) return null
@@ -132,7 +132,7 @@ data class BatteryPassport(
         /** Null for the framework's error answers: zero and the negative MIN_VALUE sentinels. */
         internal fun known(v: Long?): Long? = v?.takeIf { it > 0 }
 
-        internal fun epochMillis(v: Long): Long = if (v > MILLIS_FROM) v else v * 1000
+        private fun epochMillis(v: Long): Long = if (v > MILLIS_FROM) v else v * 1000
 
         /** Calendar months, so 1 March to 1 October is 7 months whatever the days are. */
         internal fun months(fromMillis: Long, toMillis: Long, zone: ZoneId): Int {

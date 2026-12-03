@@ -17,10 +17,10 @@ import java.time.ZoneId
  */
 object SensorLog {
     /** An access of the same app and sensor within this time belongs to the same use (a location request plus its first fix). */
-    const val CLUSTER_MS = 10_000L
+    private const val CLUSTER_MS = 10_000L
 
     /** "Right now": an access this young, or one that has not finished. */
-    const val NOW_MS = 60_000L
+    private const val NOW_MS = 60_000L
 
     /** Background uses in 24 hours from which an app is worth a finding; see [manyInBackground]. */
     const val MANY_BACKGROUND = 12

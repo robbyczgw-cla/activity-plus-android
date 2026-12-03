@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.pro.BackgroundDelta
 import java.time.ZoneId
 
@@ -63,8 +64,7 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
     /** Keeps [snapshot] as the new base and books [interval] per day, all in one transaction. */
     fun save(snapshot: BackgroundDelta.Snapshot, interval: BackgroundDelta.Interval?, zone: ZoneId) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             db.insertWithOnConflict("last", null, ContentValues().apply {
                 put("id", 0); put("ts", snapshot.timeMillis); put("on_battery_ms", snapshot.onBatteryMs)
                 put("start_clock", snapshot.startClockMillis); put("hw_mah", snapshot.hardwareMah)
@@ -86,9 +86,6 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
                     for (a in interval.apps) addDay(db, day, a.scaled(share))
                 }
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 
@@ -181,12 +178,15 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         writableDatabase.insertWithOnConflict("meta", null, ContentValues().apply { put("k", key); put("v", value) }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun prune(nowMillis: Long, zone: ZoneId, keepDays: Int = 30) {
-        val cutoff = nowMillis - keepDays * 86_400_000L
+    /** Drops what is past its keeping time, at most once a day. The last time is kept in the file, so a restart does not repeat it. */
+    fun pruneDaily(nowMillis: Long, zone: ZoneId) {
+        if (nowMillis - (meta(META_PRUNED)?.toLongOrNull() ?: 0L) <= 86_400_000L) return
+        val cutoff = nowMillis - 30 * 86_400_000L
         val db = writableDatabase
         db.delete("days", "day < ?", arrayOf(xyz.activityplus.android.pro.BackgroundSchedule.dayKey(cutoff, zone)))
         db.delete("intervals", "to_ts < ?", arrayOf(cutoff.toString()))
         db.delete("interval_apps", "to_ts < ?", arrayOf(cutoff.toString()))
+        setMeta(META_PRUNED, nowMillis.toString())
     }
 
     /**
@@ -229,8 +229,7 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
     @Synchronized
     fun applyUnit(unit: Double) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             val applied = appliedUnit()
             if (unit != applied) {
                 val factor = unit / applied
@@ -241,9 +240,6 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
                 db.delete("last", null, null)
                 setMeta(META_UNIT_APPLIED, unit.toString())
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 
@@ -292,7 +288,7 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         const val META_MORNING_DAY = "morning_day"
         const val META_MORNING_TS = "morning_ts"
         const val META_UNPLUGGED = "unplugged_ts"
-        const val META_PRUNED = "pruned_ts"
+        private const val META_PRUNED = "pruned_ts"
         /** Apps the last report gave impossible values for (see ProParser.BROKEN_FACTOR). */
         const val META_LEFT_OUT = "left_out"
         /** Units per mAh of this phone's battery report, once confirmed (see ChargeUnit, [noteUnit]). */
@@ -309,7 +305,7 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         fun get(context: Context): BackgroundStore =
             instance ?: synchronized(this) { instance ?: BackgroundStore(context.applicationContext).also { instance = it } }
 
-        /** Without opening (and so creating) the file when the feature never ran. */
-        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
+        /** For readers: null when the feature never ran, so that asking does not open (and so create) the file. */
+        fun ifExists(context: Context): BackgroundStore? = if (instance != null || context.getDatabasePath(FILE).exists()) get(context) else null
     }
 }

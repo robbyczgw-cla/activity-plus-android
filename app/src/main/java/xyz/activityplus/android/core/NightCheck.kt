@@ -56,7 +56,7 @@ object NightCheck {
     // The night window, in local time of the morning's date.
 
     /** Spans reaching into the evening from this hour on belong to the night. */
-    const val EVENING_HOUR = 20
+    private const val EVENING_HOUR = 20
     /** A night has to begin before this hour of the morning; later is a nap. Same as the background report's morning. */
     const val MORNING_HOUR = 5
     /** And end before noon, like the wakeup night: a first screen-on after that ends no night. */
@@ -239,7 +239,7 @@ object NightCheck {
     /** Nights the usual one is the median of; two weeks follow a changed habit within days. */
     const val USUAL_NIGHTS = 14
     /** Fewer measured nights than this have no usual night: one or two say little. */
-    const val MIN_USUAL_NIGHTS = 3
+    private const val MIN_USUAL_NIGHTS = 3
 
     fun median(values: List<Double>): Double {
         val s = values.sorted()
@@ -264,16 +264,16 @@ object NightCheck {
     // over 90 % of the night with the CPU suspended; the broken Doze of 2026 ("Draingate") cost 2.3 %/h.
 
     /** Below this share of deep sleep the CPU was awake for more than an hour in a seven-hour night. */
-    const val LOW_DEEP_SHARE = 0.70
+    private const val LOW_DEEP_SHARE = 0.70
     /** Without deep Doze, a share below this counts as not sleeping; above it the CPU slept anyway. */
-    const val GOOD_DEEP_SHARE = 0.85
+    private const val GOOD_DEEP_SHARE = 0.85
     /** Fifteen points below the usual night: two to five times the usual awake time. */
-    const val DEEP_DROP_FROM_USUAL = 0.15
+    private const val DEEP_DROP_FROM_USUAL = 0.15
     /** Clearly above any healthy idle drain, whatever the user's usual night. */
-    const val HIGH_DRAIN_PER_HOUR = 1.5
+    private const val HIGH_DRAIN_PER_HOUR = 1.5
     /** Double the usual night counts as high from this rate on; below it doubling is still little. */
-    const val ABOVE_USUAL_MIN_PER_HOUR = 1.0
-    const val ABOVE_USUAL_FACTOR = 2.0
+    private const val ABOVE_USUAL_MIN_PER_HOUR = 1.0
+    private const val ABOVE_USUAL_FACTOR = 2.0
 
     /** The CPU stayed awake too much: low share, far below the usual night, or no deep Doze and not a good share. */
     fun sleptBadly(m: Measured, usual: Usual?): Boolean =

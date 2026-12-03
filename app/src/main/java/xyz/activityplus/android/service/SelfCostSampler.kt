@@ -61,11 +61,7 @@ object SelfCostSampler {
             val zone = ZoneId.systemDefault()
             store.save(reading, SelfCost.interval(prev, reading), zone)
             lastRun = nowMillis
-            val pruned = store.meta(SelfCostStore.META_PRUNED)?.toLongOrNull() ?: 0L
-            if (nowMillis - pruned > 86_400_000L) {
-                store.prune(nowMillis, zone)
-                store.setMeta(SelfCostStore.META_PRUNED, nowMillis.toString())
-            }
+            store.pruneDaily(nowMillis, zone)
             true
         } catch (e: Exception) {
             retryAfter = nowMillis + SelfCost.PERIOD_MS

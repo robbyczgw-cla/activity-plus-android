@@ -1,5 +1,6 @@
 package xyz.activityplus.android.ui.screens
 
+import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import android.os.PowerManager
@@ -25,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.Interruptions
-import xyz.activityplus.android.data.ProcessExits
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
@@ -38,7 +38,14 @@ data class Interruption(val count: Int, val maker: Interruptions.Maker, val exem
 fun loadInterruption(context: Context): Interruption? {
     val now = System.currentTimeMillis()
     if (now - app.prefs.interruptionDismissed() < Interruptions.WINDOW_MILLIS) return null
-    val count = Interruptions.count(ProcessExits.read(context), now) { app.prefs.wasLive(it) }
+    // The system's record of how our process ended (Android 11 and later). pid 0 asks for all processes
+    // of the package; only ours count.
+    val exits = if (Build.VERSION.SDK_INT < 30) emptyList() else {
+        context.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(context.packageName, 0, 20)
+            .filter { it.processName == context.packageName }
+            .map { Interruptions.Exit(it.reason, it.timestamp) }
+    }
+    val count = Interruptions.count(exits, now) { app.prefs.wasLive(it) }
     if (count.count < Interruptions.MIN_COUNT) return null
     val exempt = context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
     return Interruption(count.count, Interruptions.maker(Build.MANUFACTURER), exempt)

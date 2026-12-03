@@ -36,6 +36,14 @@ data class AppUsage(
 /** Shared uids (android, phone, bluetooth ...) are folded into one "Android system" row, like "macOS" on the Mac. */
 const val SYSTEM_ROW = "#system"
 
+/**
+ * The name Android shows for [pkg]. The package name itself for an app that is gone by now or hidden from
+ * Activity+ (no launcher icon), which a stored row can always name; that is the only lookup that fails here.
+ */
+fun Context.appLabel(pkg: String): String = runCatching {
+    packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+}.getOrDefault(pkg)
+
 // NetworkStatsManager still takes the old ConnectivityManager.TYPE_* constants below API 31.
 @Suppress("DEPRECATION")
 class AppUsageReader(private val context: Context) {

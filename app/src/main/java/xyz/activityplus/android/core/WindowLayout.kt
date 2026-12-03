@@ -8,11 +8,11 @@ package xyz.activityplus.android.core
 object WindowLayout {
     enum class Width { COMPACT, MEDIUM, EXPANDED }
 
-    const val MEDIUM_FROM_DP = 600f
-    const val EXPANDED_FROM_DP = 840f
+    private const val MEDIUM_FROM_DP = 600f
+    private const val EXPANDED_FROM_DP = 840f
 
     /** Two card columns need about 300 dp each; below this the content stays in one column. */
-    const val TWO_LANES_FROM_DP = 640f
+    private const val TWO_LANES_FROM_DP = 640f
 
     /** One column of cards gets wider than this only as empty margin, not as longer cards. */
     const val ONE_LANE_MAX_DP = 640f

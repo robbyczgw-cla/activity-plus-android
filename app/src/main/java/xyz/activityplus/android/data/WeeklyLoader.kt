@@ -5,6 +5,7 @@ import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.core.ForegroundTracker
 import xyz.activityplus.android.core.WeeklyReport
 import xyz.activityplus.android.core.WeeklyReport.WeekData
+import xyz.activityplus.android.core.appLabel
 
 /** Reads the history and the usage stats of two weeks and hands them to [WeeklyReport]. Blocking: call it off the main thread. */
 object WeeklyLoader {
@@ -47,13 +48,12 @@ object WeeklyLoader {
         val before = WeekData(energy(weeks.previousFirstDay, weeks.previousLastDay), screenBefore, dataBefore, sessions,
             measuredDays(weeks.previousFirstDay, weeks.previousLastDay))
 
-        val battery = app.monitor.latest.value?.battery ?: runCatching { app.monitor.batteryNow() }.getOrNull()
+        val battery = app.monitor.latest.value?.battery ?: app.monitor.batteryNow()
         val report = WeeklyReport.build(weeks, last, before, battery?.capacityMah, battery?.voltageV, context.packageName)
 
         // Energy rows have no label of their own; apps with usage got theirs above.
-        val pm = context.packageManager
         (report.energy + report.screenTime + report.data).map { it.pkg }.filter { it !in labels }.forEach { pkg ->
-            labels[pkg] = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
+            labels[pkg] = context.appLabel(pkg)
         }
         // Without a battery reading the capacity is missing, so do not keep this one.
         return Loaded(report, weeks, labels).also { if (battery != null) cached = key to it }
