@@ -134,7 +134,7 @@ data class HardwareInfo(
             }.getOrNull()
             val name = SocNames.lookup(model) ?: SocNames.lookup(board) ?: SocNames.lookup(hardware)
                 ?: SocNames.lookup(cpuinfoHardware) ?: cpuinfoHardware
-            val cores = (0 until Runtime.getRuntime().availableProcessors().coerceAtLeast(possibleCpus())).map { i ->
+            val cores = (0 until possibleCpus()).map { i ->
                 val base = "/sys/devices/system/cpu/cpu$i/cpufreq"
                 readKhz("$base/cpuinfo_min_freq") to readKhz("$base/cpuinfo_max_freq")
             }
@@ -145,10 +145,6 @@ data class HardwareInfo(
             }.getOrNull()
             return Soc(name, vendor, model, hardware, Build.SUPPORTED_ABIS.toList(), clusters, governor)
         }
-
-        private fun possibleCpus(): Int = runCatching {
-            File("/sys/devices/system/cpu/possible").readText().trim().split(",").last().split("-").last().toInt() + 1
-        }.getOrDefault(0)
 
         private fun readKhz(path: String): Double? = runCatching {
             File(path).readText().trim().toLong().takeIf { it >= 100_000 }?.div(1000.0)

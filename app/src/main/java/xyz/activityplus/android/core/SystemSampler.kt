@@ -33,6 +33,15 @@ fun readStorage(context: Context): StorageState = try {
 }
 
 /**
+ * How many cores the phone has, with those the kernel has switched off right now. The kernel's list says so;
+ * a phone that hides the file (sysfs is vendor territory) still has the count the runtime sees.
+ */
+fun possibleCpus(): Int = maxOf(
+    Runtime.getRuntime().availableProcessors(),
+    runCatching { File("/sys/devices/system/cpu/possible").readText().trim().split(",").last().split("-").last().toInt() + 1 }.getOrDefault(0),
+)
+
+/**
  * Builds one [Snapshot] per call. Keeps the previous counters for rates, so call it from one
  * coroutine only (the [Monitor] loop).
  */
@@ -54,7 +63,7 @@ class SystemSampler(private val context: Context) {
         fun read(key: String) = if (unitPrefs.contains(key)) unitPrefs.getBoolean(key, true) else null
         GaugeUnits(read(KEY_CURRENT_MICRO), read(KEY_COUNTER_MICRO))
     }
-    private val cpuCount: Int by lazy { readPossibleCpus() }
+    private val cpuCount: Int by lazy { possibleCpus() }
     private val maxFreq = HashMap<Int, Double?>()
 
     private var sensorCache: List<Sensor> = emptyList()
@@ -288,14 +297,6 @@ class SystemSampler(private val context: Context) {
         val own = if (wall > lastOwnWall) (cpuMs - lastOwnCpuMs).toDouble() / (wall - lastOwnWall) else 0.0
         lastOwnCpuMs = cpuMs; lastOwnWall = wall
         return CpuState(cores, own.coerceAtLeast(0.0))
-    }
-
-    private fun readPossibleCpus(): Int = try {
-        val text = File("/sys/devices/system/cpu/possible").readText().trim()
-        val last = text.split(",").last().split("-").last().toInt()
-        last + 1
-    } catch (_: Exception) {
-        Runtime.getRuntime().availableProcessors()
     }
 
     // Thermal
