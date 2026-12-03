@@ -105,7 +105,8 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
                 ordered.forEach { item ->
                     val index = settings.items.indexOf(item)
                     val on = index >= 0
-                    val enabled = on || settings.items.size < MAX_STATUS_ITEMS
+                    // The last value stays: a notification without any would be an empty box.
+                    val enabled = if (on) settings.items.size > 1 else settings.items.size < MAX_STATUS_ITEMS
                     val label = StatusText.label(context, item)
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         // Box, label and current value are one checkbox; the move buttons stay outside it.
