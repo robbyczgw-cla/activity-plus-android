@@ -3,7 +3,6 @@ package xyz.activityplus.android.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -390,8 +389,6 @@ fun Note(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun Gap(h: Dp = 12.dp) = Spacer(Modifier.height(h))
-
-val CardSpacing = Arrangement.spacedBy(12.dp)
 
 /** One bar split into colored parts, with a legend below; used for the RAM breakdown. [valueText] replaces the byte sizes in the legend. */
 @Composable

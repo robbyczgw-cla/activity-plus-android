@@ -168,16 +168,6 @@ class AppUsageReader(private val context: Context) {
         return out
     }
 
-    /** Total bytes per network type for the whole device. */
-    fun deviceData(from: Long, to: Long): Pair<Long, Long> {
-        fun total(type: Int) = try {
-            netStats.querySummaryForDevice(type, null, from, to).let { it.rxBytes + it.txBytes }
-        } catch (_: Exception) {
-            0L
-        }
-        return total(ConnectivityManager.TYPE_WIFI) to total(ConnectivityManager.TYPE_MOBILE)
-    }
-
     private data class Storage(val appBytes: Long, val dataBytes: Long, val cacheBytes: Long)
 
     private fun storage(app: ApplicationInfo): Storage? = try {
