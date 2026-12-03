@@ -273,7 +273,9 @@ class SystemSampler(private val context: Context) {
         val cores = (0 until cpuCount).map { i ->
             val base = "/sys/devices/system/cpu/cpu$i"
             val online = if (i == 0) true else readLong("$base/online")?.let { it == 1L } ?: true
-            val max = maxFreq.getOrPut(i) { readLong("$base/cpufreq/cpuinfo_max_freq")?.takeIf { it >= MIN_KHZ }?.div(1000.0) }
+            // containsKey, not getOrPut: that reads the file again on every sample where it gave nothing.
+            if (i !in maxFreq) maxFreq[i] = readLong("$base/cpufreq/cpuinfo_max_freq")?.takeIf { it >= MIN_KHZ }?.div(1000.0)
+            val max = maxFreq[i]
             val cur = if (online) readLong("$base/cpufreq/scaling_cur_freq")?.takeIf { it >= MIN_KHZ }?.div(1000.0) else null
             CoreClock(i, cur, max, online)
         }
