@@ -126,7 +126,7 @@ object ChargeLive {
     private const val MIN_POST_GAP_MILLIS = 10_000L
 
     /** A plugged-in phone that stopped charging (full, or held by a limit) keeps the card this long, then it goes. */
-    private const val IDLE_GRACE_MILLIS = 10 * 60_000L
+    const val IDLE_GRACE_MILLIS = 10 * 60_000L
 }
 
 /**
