@@ -102,7 +102,7 @@ fun AppsScreen(onPro: () -> Unit = {}) {
     // Among all apps, not only the listed rows: an app from "After updates" may have no use in the range.
     val sel = selected?.let { pkg ->
         rows?.find { it.usage.pkg == pkg }
-            ?: data?.apps?.find { it.pkg == pkg }?.let { AppRow(it, data.energy[pkg]?.first ?: 0.0, data.usualEnergy[pkg]) }
+            ?: data?.let { d -> d.apps.find { it.pkg == pkg }?.let { AppRow(it, d.energy[pkg]?.first ?: 0.0, d.usualEnergy[pkg]) } }
     }
     if (sel != null) {
         ModalBottomSheet(onDismissRequest = { selected = null }, containerColor = LocalSurfaces.current.card) {
