@@ -47,6 +47,22 @@ class ThermalParserTest {
         assertEquals("cpu-big", r.hottest?.name)
     }
 
+    @Test fun batteryLimitSensorsAreNotDegreesButTheNpuIs() {
+        val r = ThermalParser.parse(
+            """
+            Thermal Status: 1
+            Current temperatures from HAL:
+                Temperature{mValue=3980.0, mType=6, mName=vbat, mStatus=1}
+                Temperature{mValue=4500.0, mType=7, mName=ibat, mStatus=1}
+                Temperature{mValue=64.0, mType=8, mName=soc, mStatus=1}
+                Temperature{mValue=52.0, mType=9, mName=npu, mStatus=1}
+                Temperature{mValue=41.0, mType=3, mName=skin, mStatus=1}
+            """.trimIndent()
+        )
+        // 3980 is the battery's millivolts, not degrees; the neural processor at 52 °C is the reason to name.
+        assertEquals("npu", r.hottest?.name)
+    }
+
     @Test fun cacheIsUsedWhenTheHalListsNothing() {
         val r = ThermalParser.parse("Thermal Status: 1\nCached temperatures:\n    Temperature{mValue=40.0, mType=4, mName=skin, mStatus=1}\n")
         assertEquals(listOf("skin"), r.sensors.map { it.name })
