@@ -98,7 +98,7 @@ object ChargeLive {
      * current rate, which is accurate below ~80 % where phones still charge flat out; the taper
      * above only slows the end, so the share of the full-charge estimate would overshoot.
      */
-    internal fun secondsTo(i: Input, targetPercent: Int): Long? {
+    private fun secondsTo(i: Input, targetPercent: Int): Long? {
         val toFull = i.secondsToFull?.takeIf { it in 1..MAX_ETA_SECONDS }
         if (targetPercent >= 100) return toFull
         val missing = targetPercent - i.level * 100
@@ -123,10 +123,10 @@ object ChargeLive {
         else -> now - lastPostMillis >= MIN_POST_GAP_MILLIS
     }
 
-    const val MIN_POST_GAP_MILLIS = 10_000L
+    private const val MIN_POST_GAP_MILLIS = 10_000L
 
     /** A plugged-in phone that stopped charging (full, or held by a limit) keeps the card this long, then it goes. */
-    const val IDLE_GRACE_MILLIS = 10 * 60_000L
+    private const val IDLE_GRACE_MILLIS = 10 * 60_000L
 }
 
 /**

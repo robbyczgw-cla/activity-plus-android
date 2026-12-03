@@ -13,7 +13,7 @@ object Format {
     fun number(value: Double, decimals: Int): String = String.format(loc(), "%.${decimals}f", value)
 
     /** Three significant digits, like the Mac app: 9.73, 27.7, 494. */
-    fun sig3(value: Double): String {
+    private fun sig3(value: Double): String {
         val a = abs(value)
         return when {
             a >= 100 -> number(value, 0)

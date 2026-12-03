@@ -17,9 +17,9 @@ object AlarmParser {
     /** setAndAllowWhileIdle() / setExactAndAllowWhileIdle(). */
     const val FLAG_ALLOW_WHILE_IDLE = 0x4
     /** The same for Android itself and allow-listed apps, without the quota. */
-    const val FLAG_ALLOW_WHILE_IDLE_UNRESTRICTED = 0x8
+    private const val FLAG_ALLOW_WHILE_IDLE_UNRESTRICTED = 0x8
     /** Allow-while-idle under the older, stricter quota (apps on Doze's allow list since Android 12). */
-    const val FLAG_ALLOW_WHILE_IDLE_COMPAT = 0x20
+    private const val FLAG_ALLOW_WHILE_IDLE_COMPAT = 0x20
 
     data class Alarm(
         val pkg: String,

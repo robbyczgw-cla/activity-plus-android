@@ -24,17 +24,17 @@ object Forecast {
     private const val MAX_RISE = 1.5
 
     /** An hour of the day needs this long on battery in its bucket to be trusted ... */
-    const val MIN_BUCKET_SECONDS = 1800.0
+    private const val MIN_BUCKET_SECONDS = 1800.0
 
     /** ... and the profile this much in total, over at least [MIN_HOURS] hours of the day, to be used at all. */
-    const val MIN_TOTAL_SECONDS = 24 * 3600.0
-    const val MIN_HOURS = 16
+    private const val MIN_TOTAL_SECONDS = 24 * 3600.0
+    private const val MIN_HOURS = 16
 
     /** No hour is cheaper than this, so a quiet bucket cannot promise a week. */
     private const val MIN_RATE = 0.1
 
     /** Beyond three days the answer is "more than three days". */
-    const val HORIZON_HOURS = 72
+    private const val HORIZON_HOURS = 72
 
     /** The "running low" mark next to empty. */
     const val LOW = 0.15

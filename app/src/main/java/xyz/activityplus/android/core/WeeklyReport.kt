@@ -16,7 +16,7 @@ object WeeklyReport {
     /** Fewer measured days than this and the week says too little to report. */
     const val MIN_DAYS = 3
 
-    const val TOP = 5
+    private const val TOP = 5
 
     /** Plugging in for less than this is a wiggly cable, not a charge. */
     private const val MIN_CHARGE_SECONDS = 300.0
@@ -160,6 +160,6 @@ object WeeklyReport {
         return (mwh / hours) / (capacityMah * voltageV) * 100
     }
 
-    fun countCharges(sessions: List<BatterySession>, fromMillis: Long, toMillis: Long): Int =
+    private fun countCharges(sessions: List<BatterySession>, fromMillis: Long, toMillis: Long): Int =
         sessions.count { it.charging && it.startMillis >= fromMillis && it.startMillis < toMillis && it.seconds >= MIN_CHARGE_SECONDS }
 }

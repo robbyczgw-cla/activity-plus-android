@@ -52,9 +52,9 @@ class GaugeUnits(currentMicro: Boolean? = null, counterMicro: Boolean? = null) {
     private fun valid(raw: Long) = raw != 0L && raw != Long.MIN_VALUE && raw != Int.MIN_VALUE.toLong()
 
     companion object {
-        const val MICRO_PROOF_CURRENT = 20_000L
-        const val MAX_MILLI_CURRENT = 15_000L
-        const val MICRO_PROOF_COUNTER = 50_000L
+        private const val MICRO_PROOF_CURRENT = 20_000L
+        private const val MAX_MILLI_CURRENT = 15_000L
+        private const val MICRO_PROOF_COUNTER = 50_000L
 
         /** Readings that must agree before mA/mAh is believed (µA/µAh needs only one). */
         const val MILLI_EVIDENCE = 30

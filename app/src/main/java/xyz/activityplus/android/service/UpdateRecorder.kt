@@ -116,7 +116,7 @@ class UpdateRecorder(private val context: Context, private val scope: CoroutineS
          * Reads the finished days of the last two weeks that are not stored yet, through the same
          * reader as the apps page (usage access needed). Blocking; takes seconds on the first run.
          */
-        fun recordNetwork(context: Context, nowMillis: Long = System.currentTimeMillis()) {
+        private fun recordNetwork(context: Context, nowMillis: Long = System.currentTimeMillis()) {
             if (!ForegroundTracker.hasUsageAccess(context) || !reading.compareAndSet(false, true)) return
             try {
                 val zone = ZoneId.systemDefault()

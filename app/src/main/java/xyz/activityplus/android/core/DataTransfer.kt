@@ -88,7 +88,7 @@ object DataTransfer {
         return rows
     }
 
-    const val SUMMARY = "summary.json"
+    private const val SUMMARY = "summary.json"
 
     private fun summary(info: Info, rows: Map<String, Int>, first: Long?, last: Long?): JSONObject = JSONObject().apply {
         put("app", APP)
@@ -110,7 +110,7 @@ object DataTransfer {
         )
     }
 
-    const val APP = "Activity+"
+    private const val APP = "Activity+"
 
     // ---- Reading a file ----
 

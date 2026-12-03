@@ -157,7 +157,7 @@ object SelfCost {
         return sinceLastMs != null && sinceLastMs >= periodMs * OVERDUE_PERIODS
     }
 
-    const val OVERDUE_PERIODS = 2
+    private const val OVERDUE_PERIODS = 2
 
     // What to show
 

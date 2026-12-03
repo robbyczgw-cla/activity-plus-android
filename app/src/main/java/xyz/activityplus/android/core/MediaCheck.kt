@@ -122,7 +122,7 @@ object MediaCheck {
     // Duplicates
 
     const val DUPLICATE_CAP = 2000
-    const val DUPLICATE_MIN_BYTES = 10_000L
+    private const val DUPLICATE_MIN_BYTES = 10_000L
 
     data class Candidates(val items: List<Item>, val truncated: Boolean)
 
@@ -193,7 +193,7 @@ object MediaCheck {
 
     // Partial hash
 
-    const val HASH_CHUNK = 64 * 1024
+    private const val HASH_CHUNK = 64 * 1024
 
     /**
      * SHA-256 over the first and last 64 KB of [input] plus [size]; the whole file when it is smaller than two chunks.
