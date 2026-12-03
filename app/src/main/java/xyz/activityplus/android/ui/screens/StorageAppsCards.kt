@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,7 +49,8 @@ import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.SegmentBar
 import xyz.activityplus.android.ui.components.tapRow
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.Loaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.rememberUsageAccess
 import xyz.activityplus.android.ui.theme.LocalSurfaces
@@ -114,14 +114,6 @@ private object StorageAppsLoader {
     }
 }
 
-/** Keeps showing the last result while a refresh runs, so coming back does not flash the loading note. */
-@Composable
-private fun <T> keepLast(value: T?): T? {
-    var kept by remember { mutableStateOf(value) }
-    LaunchedEffect(value) { if (value != null) kept = value }
-    return value ?: kept
-}
-
 // 1. Breakdown
 
 private class BreakdownResult(val parts: StorageApps.Breakdown, val detailed: Boolean)
@@ -156,14 +148,15 @@ fun StorageBreakdownSection() {
     val context = LocalContext.current
     val access = rememberUsageAccess()
     val resumes = rememberResumes()
-    val result = keepLast(rememberLoaded(access, resumes) { loadBreakdown(context, access) })
+    val loaded = rememberLoadedResult(access, refresh = resumes) { loadBreakdown(context, access) }
+    val result = loaded.valueOrNull
     Card {
         CardHeader(
             stringResource(R.string.storageapps_break_title), Metric.Disk,
             caption = result?.let { stringResource(R.string.storageapps_break_caption, Format.bytes(it.parts.freeBytes).toString()) },
         )
         if (result == null) {
-            Note(stringResource(R.string.storageapps_loading), Modifier.padding(top = 8.dp))
+            LoadNote(loaded, Modifier.padding(top = 8.dp), loading = R.string.storageapps_loading)
             return@Card
         }
         val b = result.parts
@@ -203,22 +196,25 @@ fun StorageCachesSection() {
     val context = LocalContext.current
     val access = rememberUsageAccess()
     val resumes = rememberResumes()
-    val data = keepLast(rememberLoaded(access, resumes) { StorageAppsLoader.load(context, resumes) })
+    val data = rememberLoadedResult(access, refresh = resumes) { StorageAppsLoader.load(context, resumes) }
     StorageCachesContent(access, data)
 }
 
-/** [data] is null while it loads; its apps are null without usage access. */
+/** Without usage access there is nothing to wait for; with it [loaded] says where the reading stands. */
 @Composable
-internal fun StorageCachesContent(access: Boolean, data: StorageAppsData?) {
+internal fun StorageCachesContent(access: Boolean, loaded: Loaded<StorageAppsData>) {
     val context = LocalContext.current
     Card {
         CardHeader(stringResource(R.string.storageapps_cache_title), Metric.Network)
+        val data = loaded.valueOrNull
         val apps = data?.apps
-        if (!access || apps == null) {
-            Note(
-                stringResource(if (!access) R.string.storageapps_needs_access else R.string.storageapps_loading),
-                Modifier.padding(top = 8.dp),
-            )
+        if (!access) {
+            Note(stringResource(R.string.storageapps_needs_access), Modifier.padding(top = 8.dp))
+            return@Card
+        }
+        if (apps == null) {
+            // Read a moment before the access was given: the reading with it is on its way.
+            LoadNote(loaded, Modifier.padding(top = 8.dp), loading = R.string.storageapps_loading)
             return@Card
         }
         val caches = remember(data) { StorageApps.caches(apps, data?.userCacheBytes) }
@@ -284,24 +280,26 @@ fun StorageUnusedSection() {
     val context = LocalContext.current
     val access = rememberUsageAccess()
     val resumes = rememberResumes()
-    val data = keepLast(rememberLoaded(access, resumes) { StorageAppsLoader.load(context, resumes) })
+    val data = rememberLoadedResult(access, refresh = resumes) { StorageAppsLoader.load(context, resumes) }
     StorageUnusedContent(access, data)
 }
 
-/** [data] is null while it loads; its apps are null without usage access. */
+/** As [StorageCachesContent]: the same reading, the apps not opened for a while. */
 @Composable
-internal fun StorageUnusedContent(access: Boolean, data: StorageAppsData?) {
+internal fun StorageUnusedContent(access: Boolean, loaded: Loaded<StorageAppsData>) {
     val context = LocalContext.current
     var days by rememberSaveable { mutableStateOf(StorageApps.DEFAULT_UNUSED_DAYS) }
     var showAll by rememberSaveable { mutableStateOf(false) }
     Card {
         CardHeader(stringResource(R.string.storageapps_unused_title), Metric.Warn)
+        val data = loaded.valueOrNull
         val apps = data?.apps
-        if (!access || apps == null) {
-            Note(
-                stringResource(if (!access) R.string.storageapps_needs_access else R.string.storageapps_loading),
-                Modifier.padding(top = 8.dp),
-            )
+        if (!access) {
+            Note(stringResource(R.string.storageapps_needs_access), Modifier.padding(top = 8.dp))
+            return@Card
+        }
+        if (apps == null) {
+            LoadNote(loaded, Modifier.padding(top = 8.dp), loading = R.string.storageapps_loading)
             return@Card
         }
         val now = remember(data) { System.currentTimeMillis() }

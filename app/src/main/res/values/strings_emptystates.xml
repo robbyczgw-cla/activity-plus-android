@@ -29,4 +29,6 @@
     <string name="es_lang_needs_android13">Activity+ follows the phone\'s language. Choosing one for this app needs Android 13.</string>
     <string name="es_bg_setting_grant">Automatic background measurement needs the computer grant on the pro page.</string>
     <string name="es_widget_nothing_today">Nothing measured yet today</string>
+    <string name="es_notifications_off">Notifications are off for Activity+ in Android, so neither the live values nor alerts can appear. Measuring goes on.</string>
+    <string name="es_notifications_open">Open notification settings</string>
 </resources>

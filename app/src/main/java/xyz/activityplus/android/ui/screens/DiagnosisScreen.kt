@@ -43,7 +43,7 @@ import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.rememberLive
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.rememberUsageAccess
 import xyz.activityplus.android.ui.theme.Metric
@@ -56,9 +56,9 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
     var run by remember { mutableIntStateOf(0) }
     // The check waits for the first live sample, then uses today's per-app data.
     val ready = rememberLive().first != null
-    val result = rememberLoaded(access, run, ready) {
+    val loaded = rememberLoadedResult(access, run, ready) {
         val data = loadApps(1, withStorage = true)
-        val snapshot = app.monitor.latest.value ?: return@rememberLoaded null
+        val snapshot = app.monitor.latest.value ?: return@rememberLoadedResult null
         loadSchedule(context) // fresh alarms for the Doze alarm finding; the grant only, never Shizuku
         diagnose(
             context, snapshot, data, loadWakeLimit(context), sinceUpdate = loadSinceUpdate(context),
@@ -66,6 +66,7 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
             repeated = loadRepeatedExits(context, snapshot.timeMillis),
         )
     }
+    val result = loaded.valueOrNull
 
     Screen(
         title = stringResource(R.string.diag_title),
@@ -76,7 +77,7 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
     ) {
         if (!access) item { UsageAccessCard() }
         when {
-            result == null -> item { Note(stringResource(R.string.diag_checking)) }
+            result == null -> item { LoadNote(loaded, loading = R.string.diag_checking) }
             result.isEmpty() -> item {
                 Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {

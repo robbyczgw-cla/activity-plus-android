@@ -85,6 +85,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
                     app.prefs.update { it.copy(live = on) }
                     if (on) MonitorService.start(context) else MonitorService.stop(context)
                 }
+                if (settings.live) NotificationsOffNote()
                 Spacer(Modifier.height(10.dp))
                 Text(stringResource(R.string.set_icon_item), style = MaterialTheme.typography.titleSmall)
                 Note(stringResource(R.string.set_icon_item_hint))

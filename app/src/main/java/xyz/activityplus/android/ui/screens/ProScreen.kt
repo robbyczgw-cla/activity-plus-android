@@ -83,7 +83,7 @@ fun ProScreen(onGrantSetup: () -> Unit, onSelfTest: () -> Unit = {}) {
     val missingGrants = remember(checks) { ProShell.missingExtraGrants(context) }
     val grantedFully = remember(checks) { ProShell.hasComputerGrant(context) && ProShell.missingExtraGrants(context).isEmpty() }
     var saved by remember { mutableIntStateOf(0) }
-    val reports = rememberLoaded(saved) { app.history.proReports(SHOWN_REPORTS, knownUnitScale(context)) }
+    val reports = rememberLoaded(refresh = saved) { app.history.proReports(SHOWN_REPORTS, knownUnitScale(context)) }
     var selected by remember { mutableIntStateOf(0) }
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }

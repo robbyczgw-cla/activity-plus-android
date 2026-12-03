@@ -53,7 +53,8 @@ import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.components.tapRow
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.Loaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -112,11 +113,11 @@ fun loadMorningNight(context: Context, nowMillis: Long = System.currentTimeMilli
  * that ends the night may come while the app is already open. [morningOnly] for the Overview.
  */
 @Composable
-fun rememberNightCheck(morningOnly: Boolean): NightReport? {
+fun rememberNightCheck(morningOnly: Boolean): Loaded<NightReport?> {
     val context = LocalContext.current
     val resumes = rememberResumes()
     val saved by NightStore.saved.collectAsState()
-    return rememberLoaded(resumes, saved, morningOnly) {
+    return rememberLoadedResult(morningOnly, refresh = resumes to saved) {
         if (morningOnly) loadMorningNight(context) else loadNightCheck(context)
     }
 }

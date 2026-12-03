@@ -34,6 +34,19 @@ import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.tapRow
 
+/** Where the step "allow Activity+ in Shizuku" stands. */
+internal enum class AllowStep { START_FIRST, ASK, DENIED, ALLOWED }
+
+/**
+ * [refused] is the answer to the last request made from this screen. It counts only while Shizuku still
+ * waits for one: when Shizuku was stopped since, the step is back at "start it first", not at "denied".
+ */
+internal fun allowStep(shizuku: ProShell.Access, refused: Boolean): AllowStep = when (shizuku) {
+    ProShell.Access.SHIZUKU -> AllowStep.ALLOWED
+    ProShell.Access.SHIZUKU_PERMISSION -> if (refused) AllowStep.DENIED else AllowStep.ASK
+    else -> AllowStep.START_FIRST
+}
+
 @Composable
 fun GrantSetupScreen() {
     val context = LocalContext.current
@@ -78,16 +91,17 @@ fun GrantSetupScreen() {
         } }
         item(fullWidth = true) { Card {
             Text(stringResource(R.string.setup_allow_title), style = MaterialTheme.typography.titleMedium)
-            Note(stringResource(when {
-                state == ProShell.Access.SHIZUKU -> R.string.setup_allowed
-                denied -> R.string.setup_denied
-                state == ProShell.Access.SHIZUKU_PERMISSION -> R.string.setup_allow_body
-                else -> R.string.setup_start_first
+            val step = allowStep(state, denied)
+            Note(stringResource(when (step) {
+                AllowStep.ALLOWED -> R.string.setup_allowed
+                AllowStep.DENIED -> R.string.setup_denied
+                AllowStep.ASK -> R.string.setup_allow_body
+                AllowStep.START_FIRST -> R.string.setup_start_first
             }))
             if (state == ProShell.Access.SHIZUKU_PERMISSION) Button(onClick = {
                 ProShell.requestPermission { granted -> denied = !granted; checks++ }
             }) { Text(stringResource(R.string.pro_permission_button)) }
-            if (denied) OutlinedButton(onClick = ::openShizuku) { Text(stringResource(R.string.pro_open_shizuku)) }
+            if (step == AllowStep.DENIED) OutlinedButton(onClick = ::openShizuku) { Text(stringResource(R.string.pro_open_shizuku)) }
         } }
         item(fullWidth = true) { Card {
             Text(stringResource(R.string.setup_grant_title), style = MaterialTheme.typography.titleMedium)

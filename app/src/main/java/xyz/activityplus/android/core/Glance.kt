@@ -42,7 +42,7 @@ object Glance {
     // ---- Which cards have something to say ----
 
     /** Why a card folds into a line. Each has its own wording; none says "empty". */
-    enum class Quiet { NOTHING_YET, NEEDS_DAYS, NEEDS_ACCESS, PLUG_IN, UNSUPPORTED }
+    enum class Quiet { NOTHING_YET, NEEDS_DAYS, NEEDS_ACCESS, PLUG_IN, UNSUPPORTED, UNREADABLE }
 
     /**
      * [quiet] null: the card is open. Otherwise it shows as one line with the reason; [expandable] says
@@ -55,7 +55,10 @@ object Glance {
 
     private val OPEN = Status()
 
-    /** What the Battery screen knows about its data. Null means "still loading": the card waits instead of flashing a reason. */
+    /**
+     * What the Battery screen knows about its data. Null means "still loading": the card waits instead of
+     * flashing a reason. A reading that failed never arrives, so its cards are named in [unreadable].
+     */
     data class Inputs(
         val plugged: Boolean,
         val charging: Boolean,
@@ -84,13 +87,16 @@ object Glance {
         val backgroundOn: Boolean,
         /** Today's background rows are loaded; only asked when [backgroundOn]. */
         val backgroundLoaded: Boolean,
+        /** Cards whose data could not be read: where one would still wait for its data, it says so in a line. */
+        val unreadable: Set<CardId> = emptySet(),
     )
 
     /** Only the cards that should appear now; a missing card is not applicable or still loading. */
     fun statuses(i: Inputs): Map<CardId, Status> {
         val out = LinkedHashMap<CardId, Status>()
         fun put(card: CardId, status: Status?) {
-            if (status != null) out[card] = status
+            val shown = status ?: Status(Quiet.UNREADABLE, expandable = false).takeIf { card in i.unreadable }
+            if (shown != null) out[card] = shown
         }
         put(CardId.LIVE, OPEN)
         if (!i.plugged) put(CardId.FORECAST, i.forecast?.let { if (it) OPEN else Status(Quiet.NEEDS_DAYS, expandable = false) })

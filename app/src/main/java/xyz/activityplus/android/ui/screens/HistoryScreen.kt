@@ -49,7 +49,8 @@ import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Meter
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.rememberChartWords
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.Loaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -75,10 +76,12 @@ fun HistoryScreen() {
     var range by rememberSaveable { mutableStateOf(HistoryRange.H24) }
     val now = remember(range) { System.currentTimeMillis() }
     val from = now - range.hours * 3_600_000L
-    val rows = rememberLoaded(range, now) { app.history.samples(from, now) }
-    val energy = rememberLoaded(range, now) {
+    val loaded = rememberLoadedResult(range, now) { app.history.samples(from, now) }
+    val rows = loaded.valueOrNull
+    val energyLoaded = rememberLoadedResult(range, now) {
         app.history.energy(ActivityPlusApp.dayKey(from), ActivityPlusApp.dayKey(now))
     }
+    val energy = energyLoaded.valueOrNull
     val context = LocalContext.current
 
     Screen(title = stringResource(R.string.tab_history), subtitle = stringResource(R.string.history_subtitle)) {
@@ -91,7 +94,7 @@ fun HistoryScreen() {
         item {
             Card {
                 if (rows == null) {
-                    Note(stringResource(R.string.loading))
+                    LoadNote(loaded)
                 } else if (rows.size < 2) {
                     Note(stringResource(R.string.history_empty))
                 } else {
@@ -100,11 +103,16 @@ fun HistoryScreen() {
                 }
             }
         }
-        if (energy != null) {
+        // Not while it loads: the card would flash its note at every change of the range.
+        if (energy != null || energyLoaded is Loaded.Failed) {
             item {
                 Card {
                     CardHeader(stringResource(R.string.history_drain_title), Metric.Energy, caption = rangeLabel(range))
                     Spacer(Modifier.height(8.dp))
+                    if (energy == null) {
+                        LoadNote(energyLoaded)
+                        return@Card
+                    }
                     if (energy.isEmpty()) Note(stringResource(R.string.es_history_drain_none))
                     val total = energy.sumOf { it.mwh }.coerceAtLeast(1.0)
                     energy.take(8).forEach { e ->

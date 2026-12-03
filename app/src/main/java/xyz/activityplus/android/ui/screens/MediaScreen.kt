@@ -72,6 +72,7 @@ import xyz.activityplus.android.ui.components.Meter
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.components.tapRow
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -101,8 +102,11 @@ private fun rememberMediaRequest(onResult: (MediaCheck.Access) -> Unit): () -> U
 @Composable
 fun MediaCheckCard() {
     val context = LocalContext.current
-    var denied by remember { mutableStateOf(false) }
-    val request = rememberMediaRequest { if (it.any) openMediaScreen(context) else denied = true }
+    var refused by remember { mutableStateOf(false) }
+    val request = rememberMediaRequest { if (it.any) openMediaScreen(context) else refused = true }
+    // "Denied" ends when access is given after all, in Android's settings where the second button leads.
+    val allowed = remember(rememberResumes()) { mediaAccess(context).any }
+    val denied = refused && !allowed
     Card {
         CardHeader(stringResource(R.string.media_title), Metric.Disk, Icons.Outlined.PhotoLibrary)
         Gap(6.dp)
@@ -139,43 +143,36 @@ fun MediaScreen() {
     var denied by remember { mutableStateOf(false) }
     val request = rememberMediaRequest { access = it; denied = !it.any }
 
+    // Read again after a deletion, and on every return: on Android 10 files are deleted in another app, and
+    // "Change access" may pick other photos. A list that cannot be read is not an empty one: the cards would say "none".
     var refresh by remember { mutableIntStateOf(0) }
-    var items by remember { mutableStateOf<List<Item>?>(null) }
+    val loaded = rememberLoadedResult(access, refresh = refresh to resumes) { if (access.any) MediaLoader.load(context, access) else emptyList() }
+    val list = loaded.valueOrNull
     var selected by remember { mutableStateOf(setOf<String>()) }
-    // Also on every return: on Android 10 files are deleted in another app, and "Change access" may pick other photos.
-    LaunchedEffect(access, refresh, resumes) {
-        if (!access.any) {
-            items = emptyList()
-            return@LaunchedEffect
-        }
-        val loaded = withContext(Dispatchers.IO) { runCatching { MediaLoader.load(context, access) }.getOrDefault(emptyList()) }
-        items = loaded
-        val present = loaded.mapTo(HashSet()) { it.key }
+    LaunchedEffect(list) {
+        val present = list.orEmpty().mapTo(HashSet()) { it.key }
         selected = selected.filterTo(HashSet()) { it in present }
     }
 
     // Duplicates: the user starts the comparison, it runs off the main thread and can be cancelled.
-    var hashed by remember { mutableStateOf<List<Hashed>?>(null) }
+    // The last finished one stays on screen meanwhile and after a cancel, whole: its files with its own notes.
+    var compared by remember { mutableStateOf<Compared?>(null) }
     var progress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
-    var capped by remember { mutableStateOf(false) }
-    var noCandidates by remember { mutableStateOf(false) }
     fun startDuplicates() {
-        val list = items ?: return
-        val candidates = MediaCheck.duplicateCandidates(list)
-        capped = candidates.truncated
-        noCandidates = candidates.items.isEmpty()
-        if (noCandidates) {
-            hashed = emptyList()
+        val candidates = MediaCheck.duplicateCandidates(list ?: return)
+        val total = candidates.items.size
+        if (total == 0) {
+            compared = Compared(emptyList(), 0, candidates.truncated)
             return
         }
-        val total = candidates.items.size
         progress = 0 to total
         job = scope.launch {
             try {
-                hashed = withContext(Dispatchers.IO) {
+                val hashed = withContext(Dispatchers.IO) {
                     MediaLoader.hash(context, candidates.items) { done -> progress = done to total }
                 }
+                compared = Compared(hashed, total, candidates.truncated)
             } finally {
                 progress = null
                 job = null
@@ -190,7 +187,7 @@ fun MediaScreen() {
     }
     fun requestDelete() {
         if (!canDelete) return
-        val byKey = items.orEmpty().associateBy { it.key }
+        val byKey = list.orEmpty().associateBy { it.key }
         val uris = selected.mapNotNull { byKey[it] }.map { MediaLoader.uri(it) }
         if (uris.isEmpty()) return
         // Android shows its own confirmation; nothing is deleted before the user agrees there.
@@ -200,7 +197,6 @@ fun MediaScreen() {
         }
     }
 
-    val list = items
     val derived = remember(list) {
         val all = list.orEmpty()
         Derived(
@@ -210,9 +206,9 @@ fun MediaScreen() {
             old = MediaCheck.oldAndLarge(all, System.currentTimeMillis()),
         )
     }
-    val groups = remember(hashed, list) {
+    val groups = remember(compared, list) {
         val present = list.orEmpty().mapTo(HashSet()) { it.key }
-        MediaCheck.duplicateGroups(hashed.orEmpty().filter { it.item.key in present })
+        MediaCheck.duplicateGroups(compared?.hashed.orEmpty().filter { it.item.key in present })
     }
     val selectedItems = remember(selected, list) {
         val byKey = list.orEmpty().associateBy { it.key }
@@ -246,7 +242,7 @@ fun MediaScreen() {
                 return@Screen
             }
             if (list == null) {
-                item { Note(stringResource(R.string.loading)) }
+                item { LoadNote(loaded) }
                 return@Screen
             }
 
@@ -313,10 +309,10 @@ fun MediaScreen() {
                         Meter(p.first.toDouble() / p.second.coerceAtLeast(1), Metric.Disk, label = stringResource(R.string.media_dup_title))
                         TextButton(onClick = { job?.cancel() }) { Text(stringResource(R.string.media_dup_cancel)) }
                     } else {
-                        val done = hashed
+                        val done = compared
                         if (done == null) {
                             Note(stringResource(R.string.media_dup_intro))
-                        } else if (noCandidates) {
+                        } else if (done.candidates == 0) {
                             Note(stringResource(R.string.media_dup_no_candidates))
                         } else if (groups.isEmpty()) {
                             Note(stringResource(R.string.media_dup_none))
@@ -329,7 +325,7 @@ fun MediaScreen() {
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
-                        if (done != null && capped) {
+                        if (done != null && done.capped) {
                             Note(stringResource(R.string.media_dup_capped, MediaCheck.DUPLICATE_CAP), Modifier.padding(top = 4.dp))
                         }
                         FilledTonalButton(onClick = ::startDuplicates, modifier = Modifier.padding(top = 10.dp)) {
@@ -385,6 +381,9 @@ fun MediaScreen() {
         }
     }
 }
+
+/** One finished comparison: the files it hashed out of [candidates], and whether the list was cut to the cap. */
+private class Compared(val hashed: List<Hashed>, val candidates: Int, val capped: Boolean)
 
 private class Derived(
     val totals: MediaCheck.Totals,

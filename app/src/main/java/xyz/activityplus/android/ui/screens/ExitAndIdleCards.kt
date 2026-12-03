@@ -28,7 +28,7 @@ import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.Metric
 
@@ -37,7 +37,8 @@ fun ExitLogCard(onPro: () -> Unit) {
     val context = LocalContext.current
     val resumes = rememberResumes()
     val granted = remember(resumes) { ExitLogSampler.hasGrant(context) }
-    val exits = rememberLoaded(resumes, granted) { if (ExitStore.exists(context)) ExitStore.get(context).recent(System.currentTimeMillis()) else emptyList() }
+    val loaded = rememberLoadedResult(granted, refresh = resumes) { if (ExitStore.exists(context)) ExitStore.get(context).recent(System.currentTimeMillis()) else emptyList() }
+    val exits = loaded.valueOrNull
     var selected by remember { mutableStateOf<String?>(null) }
     Card {
         CardHeader(stringResource(R.string.exits_title), Metric.Energy)
@@ -45,7 +46,7 @@ fun ExitLogCard(onPro: () -> Unit) {
         when {
             Build.VERSION.SDK_INT < 30 -> Note(stringResource(R.string.exits_unsupported))
             !granted -> { Note(stringResource(R.string.exits_grant)); Button(onClick = onPro) { Text(stringResource(R.string.exits_pro)) } }
-            exits == null -> Note(stringResource(R.string.loading))
+            exits == null -> LoadNote(loaded)
             exits.isEmpty() -> Note(stringResource(R.string.exits_empty))
             else -> {
                 Note(stringResource(R.string.exits_explain))
@@ -77,13 +78,14 @@ private fun ExitDetails(exits: List<ExitLog.Exit>) {
 @Composable
 fun AppExitSection(pkg: String) {
     val context = LocalContext.current
-    val exits = rememberLoaded(pkg) { if (ExitStore.exists(context)) ExitStore.get(context).recent(System.currentTimeMillis()).filter { it.pkg == pkg && ExitLog.classify(it) != ExitLog.Category.NORMAL } else emptyList() }
+    val loaded = rememberLoadedResult(pkg) { if (ExitStore.exists(context)) ExitStore.get(context).recent(System.currentTimeMillis()).filter { it.pkg == pkg && ExitLog.classify(it) != ExitLog.Category.NORMAL } else emptyList() }
+    val exits = loaded.valueOrNull
     Spacer(Modifier.height(10.dp))
     Text(stringResource(R.string.exits_title))
     when {
         Build.VERSION.SDK_INT < 30 -> Note(stringResource(R.string.exits_unsupported))
         !ExitLogSampler.hasGrant(context) -> Note(stringResource(R.string.exits_grant))
-        exits == null -> Note(stringResource(R.string.loading))
+        exits == null -> LoadNote(loaded)
         exits.isEmpty() -> Note(stringResource(R.string.exits_empty))
         else -> ExitDetails(exits)
     }
@@ -96,18 +98,19 @@ fun BatteryExemptCard(onPro: () -> Unit) {
     val context = LocalContext.current
     val resumes = rememberResumes()
     val access = remember(resumes) { ProShell.hasComputerGrant(context) }
-    val data = rememberLoaded(resumes, access) {
+    val loaded = rememberLoadedResult(access, refresh = resumes) {
         val own = context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
         val packages = if (access) runCatching { DeviceIdleParser.parse(ProShell.readWithGrant(context, ShellService.DEVICE_IDLE)) }.getOrNull() else null
         val night = loadWakeups(context)?.night?.associate { it.pkg to it.counters.wakeups }
         IdleData(packages, own, night)
     }
+    val data = loaded.valueOrNull
     Card {
         CardHeader(stringResource(R.string.idle_title), Metric.Energy)
         Spacer(Modifier.height(8.dp))
         Note(stringResource(R.string.idle_legitimate))
         when {
-            data == null -> Note(stringResource(R.string.loading))
+            data == null -> LoadNote(loaded)
             !access -> { Note(stringResource(R.string.exits_grant)); Button(onClick = onPro) { Text(stringResource(R.string.exits_pro)) } }
             data.packages == null -> Note(stringResource(R.string.idle_failed))
             else -> {
