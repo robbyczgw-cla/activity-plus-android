@@ -185,7 +185,15 @@ class AppReportTest {
         assertTrue(card.shown.isEmpty())
     }
 
-    @Test fun interruptionsStayOutUntilTheirSourceIsWired() {
+    @Test fun interruptionsAreGradedLikeTheOtherCategories() {
+        // Ten other apps with a few interruptions a day, the subject with far more.
+        val values = (1..10).associate { "app$it" to it.toDouble() } + ("subject" to 80.0)
+        val card = AppReport.card("subject", mapOf(Measure.INTERRUPTIONS to Input.Values(values, absentIsZero = true)), values.keys)
+        val row = card.shown.single { it.category == Category.INTERRUPTIONS }
+        assertTrue(row.mark!!.grade > AppReport.Grade.A)
+    }
+
+    @Test fun interruptionsStayOutWithoutData() {
         val card = AppReport.card("subject", mapOf(Measure.WAKEUPS to Input.Unavailable(Missing.NEEDS_GRANT)), emptySet())
         assertTrue(card.shown.none { it.category == Category.INTERRUPTIONS })
         assertTrue(card.shown.any { it.category == Category.WAKEUPS })

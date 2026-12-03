@@ -9,6 +9,7 @@ import xyz.activityplus.android.core.AppReport.Measure
 import xyz.activityplus.android.core.AppReport.Missing
 import xyz.activityplus.android.core.ExitLog
 import xyz.activityplus.android.core.ForegroundTracker
+import xyz.activityplus.android.core.Interrupters
 import xyz.activityplus.android.core.SensorLog
 import xyz.activityplus.android.core.StorageGrowth
 import xyz.activityplus.android.core.UsageCost
@@ -69,7 +70,9 @@ object AppReportLoader {
 
         // Storage: the daily snapshots when there are some (sizes and growth), else Android's sizes now.
         val snapshots = runCatching { StorageGrowthStore.get(context).apps(today.minusDays(AppReport.DAYS + 1L)) }.getOrDefault(emptyList())
-        val usage = app.usage.read(fromMillis, now, withStorage = snapshots.isEmpty())
+        // Interrupting notifications ride along the same pass over the usage events.
+        val counter = Interrupters.Counter(fromMillis, ActivityPlusApp::dayKey)
+        val usage = app.usage.read(fromMillis, now, withStorage = snapshots.isEmpty(), interruptions = counter)
         val population = usage.filter { !it.system && !it.pkg.startsWith("#") }.map { it.pkg }.toSet()
 
         inputs[Measure.BACKGROUND_BYTES] = Input.Values(usage.associate { it.pkg to it.backgroundBytes.toDouble() / AppReport.DAYS }, absentIsZero = true)
@@ -103,10 +106,19 @@ object AppReportLoader {
             else Input.Values(growth.associate { it.pkg to it.growthBytes.toDouble() }, absentIsZero = false, absent = Missing.NEW_APP).also { growthDays = span }
         }
 
-        // INTEGRATOR: interrupting notifications. Give Measure.INTERRUPTIONS an Input.Values (per day, all apps) here;
-        // until then the category stays NOT_CONNECTED and the card leaves it out.
+        inputs[Measure.INTERRUPTIONS] = interruptions(counter.result())
 
         return Loaded(inputs, population, batteryMwh(), growthDays, sensors)
+    }
+
+    /**
+     * Per day over the week. No event at all on several days of use most likely means the phone does not
+     * report them (see the Apps card): then the category stays out instead of giving every app an A.
+     */
+    private fun interruptions(tally: Interrupters.Tally): Input = when {
+        tally.events > 0 -> Input.Values(tally.total().associate { it.pkg to it.times.toDouble() / AppReport.DAYS }, absentIsZero = true)
+        tally.usedDays < AppReport.MIN_DAYS -> Input.Unavailable(Missing.TOO_FEW_DAYS, tally.usedDays)
+        else -> Input.Unavailable(Missing.NOT_CONNECTED)
     }
 
     private fun batteryMwh(): Double? =

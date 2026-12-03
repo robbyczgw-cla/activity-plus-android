@@ -39,7 +39,7 @@ object AppReport {
         PROBLEM_EXITS(1.0),
         /** Uses of location, camera or microphone in the background in the 7 days. */
         SENSOR_BACKGROUND(2.0),
-        /** Notifications that interrupted, per day. Source not wired yet, see Category.INTERRUPTIONS. */
+        /** Notifications that made a sound, vibrated or popped up, per day (core/Interrupters). */
         INTERRUPTIONS(5.0),
     }
 
@@ -52,10 +52,7 @@ object AppReport {
         STORAGE(listOf(Measure.STORAGE_SIZE, Measure.STORAGE_GROWTH)),
         CRASHES(listOf(Measure.PROBLEM_EXITS)),
         SENSORS(listOf(Measure.SENSOR_BACKGROUND)),
-        /**
-         * Interrupting notifications. INTEGRATOR: the source is built elsewhere; until the loader gives
-         * Measure.INTERRUPTIONS an Input, it is [Missing.NOT_CONNECTED] and the card leaves it out.
-         */
+        /** Interrupting notifications; left out ([Missing.NOT_CONNECTED]) on a phone that reports none. */
         INTERRUPTIONS(listOf(Measure.INTERRUPTIONS)),
     }
 
@@ -79,7 +76,7 @@ object AppReport {
         NEW_APP,
         /** Fewer than [MIN_OTHERS] other apps with data; the count says how many. */
         TOO_FEW_APPS,
-        /** The category's source is not wired into this build. */
+        /** The phone gives no data for this at all (no interruption reported on several days): left out. */
         NOT_CONNECTED,
     }
 
@@ -176,7 +173,7 @@ object AppReport {
 
     /** Every wired source unavailable for the same [reason], e.g. no usage access. */
     fun unavailable(reason: Missing): Map<Measure, Input> =
-        Measure.entries.filter { it != Measure.INTERRUPTIONS }.associateWith { Input.Unavailable(reason) }
+        Measure.entries.associateWith { Input.Unavailable(reason) }
 
     /** "more than 93 %": rounded down, so 99.6 % never reads as "more than 100 %". */
     fun percentBelow(share: Double): Int = kotlin.math.floor(share * 100 + 1e-9).toInt().coerceIn(0, 100)
