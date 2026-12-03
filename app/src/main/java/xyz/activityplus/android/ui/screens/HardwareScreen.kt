@@ -56,6 +56,7 @@ import xyz.activityplus.android.ui.components.tapRow
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.rememberLive
 import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -68,7 +69,8 @@ fun HardwareScreen(onOpen: (Tab) -> Unit = {}) {
     val context = LocalContext.current
     val (s, _) = rememberLive()
     val settings = rememberSettings()
-    val hw = rememberLoaded(Unit) { cached ?: HardwareInfo.read(context.applicationContext).also { cached = it } } ?: cached
+    val loaded = rememberLoadedResult(Unit) { cached ?: HardwareInfo.read(context.applicationContext).also { cached = it } }
+    val hw = loaded.valueOrNull ?: cached
     val powerRails = rememberPowerRailsSupport()
 
     Screen(
@@ -76,7 +78,7 @@ fun HardwareScreen(onOpen: (Tab) -> Unit = {}) {
         subtitle = hw?.let { "${it.manufacturer} ${it.model}" },
     ) {
         if (hw == null) {
-            item { Note(stringResource(R.string.loading)) }
+            item { LoadNote(loaded) }
             return@Screen
         }
         item { DeviceCard(hw) }

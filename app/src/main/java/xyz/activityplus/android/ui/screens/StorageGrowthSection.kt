@@ -44,7 +44,7 @@ import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.Sparkline
 import xyz.activityplus.android.ui.components.tapRow
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.Metric
 import java.time.LocalDate
@@ -98,7 +98,9 @@ fun StorageGrowthSection() {
     LaunchedEffect(resumes) {
         if (withContext(Dispatchers.IO) { StorageGrowthRecorder.recordIfDue(context) }) version++
     }
-    val data = rememberLoaded(refresh = resumes to version) { loadStorageGrowth(context) } ?: return
+    val loaded = rememberLoadedResult(refresh = resumes to version) { loadStorageGrowth(context) }
+    val data = loaded.valueOrNull
+        ?: return UnreadCard(loaded, stringResource(R.string.sgrowth_title), Metric.Disk, Icons.AutoMirrored.Outlined.TrendingUp)
     StorageGrowthCard(data)
 }
 

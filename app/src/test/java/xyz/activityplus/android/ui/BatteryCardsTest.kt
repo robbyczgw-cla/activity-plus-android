@@ -47,18 +47,31 @@ class BatteryCardsTest : CardTest() {
     // Remaining time by your pattern
 
     @Test fun forecastWithoutPatternOrRateSaysWhatItNeeds() {
-        show { ForecastContent(battery(), Forecast.profile(emptyList(), emptyList()), NOW) }
+        show { ForecastContent(battery(), Loaded.Value(Forecast.profile(emptyList(), emptyList())), NOW) }
         shown(str(R.string.fc_title))
         shown(str(R.string.es_forecast_none))
     }
 
     @Test fun forecastWhilePatternLoadsSaysLoading() {
-        show { ForecastContent(battery(), null, NOW) }
+        show { ForecastContent(battery(), Loaded.Loading, NOW) }
         shown(str(R.string.loading))
     }
 
+    @Test fun forecastWhosePatternCouldNotBeReadSaysSo() {
+        show { ForecastContent(battery(), Loaded.Failed, NOW) }
+        shown(str(R.string.fc_title))
+        shown(str(R.string.fix063_read_failed))
+        absent(str(R.string.loading))
+    }
+
+    @Test fun forecastAtTheCurrentRateStillSaysThePatternCouldNotBeRead() {
+        show { ForecastContent(battery(currentMa = -500.0, designMah = 4000.0), Loaded.Failed, NOW) }
+        shown(str(R.string.fix063_read_failed))
+        absent(str(R.string.es_forecast_none))
+    }
+
     @Test fun forecastAtTheCurrentRateNotesThePatternIsStillLearning() {
-        show { ForecastContent(battery(currentMa = -500.0, designMah = 4000.0), Forecast.profile(emptyList(), emptyList()), NOW) }
+        show { ForecastContent(battery(currentMa = -500.0, designMah = 4000.0), Loaded.Value(Forecast.profile(emptyList(), emptyList())), NOW) }
         shown(str(R.string.fc_not_enough))
         absent(str(R.string.es_forecast_none))
     }
@@ -66,23 +79,30 @@ class BatteryCardsTest : CardTest() {
     // Since unplugging
 
     @Test fun sinceUnplugWithoutSessionSaysWhenItStarts() {
-        show { SinceUnplugCard(null, loaded = true) }
+        show { SinceUnplugCard(Loaded.Value(null)) }
         shown(str(R.string.session_since_unplug_title))
         shown(str(R.string.es_unplug_none))
     }
 
     @Test fun sinceUnplugInTheFirstMinuteSaysTheNumbersFollow() {
-        show { SinceUnplugCard(session(seconds = 30), loaded = true) }
+        show { SinceUnplugCard(Loaded.Value(session(seconds = 30))) }
         shown(str(R.string.es_unplug_soon))
     }
 
     @Test fun sinceUnplugWhileSessionsLoadSaysLoading() {
-        show { SinceUnplugCard(null, loaded = false) }
+        show { SinceUnplugCard(Loaded.Loading) }
         shown(str(R.string.loading))
     }
 
+    @Test fun sinceUnplugWhenSessionsCouldNotBeReadSaysSo() {
+        show { SinceUnplugCard(Loaded.Failed) }
+        shown(str(R.string.session_since_unplug_title))
+        shown(str(R.string.fix063_read_failed))
+        absent(str(R.string.loading))
+    }
+
     @Test fun sinceUnplugWithASessionShowsIt() {
-        show { SinceUnplugCard(session(seconds = 7200), loaded = true) }
+        show { SinceUnplugCard(Loaded.Value(session(seconds = 7200))) }
         shown(str(R.string.session_screen_on))
         absent(str(R.string.es_unplug_none))
     }
@@ -128,22 +148,29 @@ class BatteryCardsTest : CardTest() {
     }
 
     @Test fun powerRailsWhileLoadingSaysLoading() {
-        show { rails(rates = null, enough = false) }
+        show { rails(rates = Loaded.Loading, enough = false) }
         shown(str(R.string.loading))
     }
 
     @Test fun powerRailsWithTooLittleDataSaysHowLong() {
-        show { rails(rates = emptyMap(), enough = false) }
+        show { rails(rates = Loaded.Value(emptyMap()), enough = false) }
         shown(str(R.string.power_wait, Format.duration(PowerRails.minWindowMs(false) / 1000)))
     }
 
+    @Test fun powerRailsWhoseStoreCouldNotBeReadSaysSo() {
+        show { rails(rates = Loaded.Failed, enough = false) }
+        shown(str(R.string.power_title))
+        shown(str(R.string.fix063_read_failed))
+        absent(str(R.string.loading))
+    }
+
     @Test fun powerRailsWithPlaceholderMetersSaysSo() {
-        show { rails(rates = mapOf("[Rail1]:Display" to 2.0), enough = true) }
+        show { rails(rates = Loaded.Value(mapOf("[Rail1]:Display" to 2.0)), enough = true) }
         shown(str(R.string.power_silent))
     }
 
     @Test fun powerRailsWithReadingsShowsTheBreakdown() {
-        show { rails(rates = mapOf("[Rail1]:Display" to 600.0, "[Rail2]:CPU" to 900.0), enough = true) }
+        show { rails(rates = Loaded.Value(mapOf("[Rail1]:Display" to 600.0, "[Rail2]:CPU" to 900.0)), enough = true) }
         shown(str(R.string.power_measured))
     }
 
@@ -306,9 +333,9 @@ class BatteryCardsTest : CardTest() {
     private fun estimate(days: Long, mah: Double) = CapacityEstimate(NOW + days * 86_400_000L, mah, 0.2, 0.9)
 
     @androidx.compose.runtime.Composable
-    private fun rails(rates: Map<String, Double>?, enough: Boolean) = PowerRailContent(
+    private fun rails(rates: Loaded<Map<String, Double>>, enough: Boolean) = PowerRailContent(
         options = listOf(PowerWindow.HOUR, PowerWindow.TODAY), window = PowerWindow.HOUR, onChoose = {},
-        rates = rates, coveredMs = 0L, enough = enough, drawMw = null, fine = false, canGetExact = false, onPro = {},
+        loaded = rates, coveredMs = 0L, enough = enough, drawMw = null, fine = false, canGetExact = false, onPro = {},
     )
 
 }

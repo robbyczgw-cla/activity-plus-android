@@ -58,27 +58,40 @@ class MoreCardsTest : CardTest() {
     }
 
     @Test fun cachesWithoutUsageAccess() {
-        show { StorageCachesContent(access = false, data = null) }
+        show { StorageCachesContent(access = false, loaded = Loaded.Loading) }
         shown(str(R.string.storageapps_needs_access))
     }
 
     @Test fun cachesWhileLoading() {
-        show { StorageCachesContent(access = true, data = null) }
+        show { StorageCachesContent(access = true, loaded = Loaded.Loading) }
         shown(str(R.string.storageapps_loading))
     }
 
+    @Test fun cachesThatCouldNotBeReadSaySo() {
+        show { StorageCachesContent(access = true, loaded = Loaded.Failed) }
+        shown(str(R.string.storageapps_cache_title))
+        shown(str(R.string.fix063_read_failed))
+        absent(str(R.string.storageapps_loading))
+    }
+
     @Test fun cachesWhenNoAppHasOne() {
-        show { StorageCachesContent(access = true, data = StorageAppsData(emptyList(), null)) }
+        show { StorageCachesContent(access = true, loaded = Loaded.Value(StorageAppsData(emptyList(), null))) }
         shown(str(R.string.storageapps_cache_empty))
     }
 
     @Test fun unusedWithoutUsageAccess() {
-        show { StorageUnusedContent(access = false, data = null) }
+        show { StorageUnusedContent(access = false, loaded = Loaded.Loading) }
         shown(str(R.string.storageapps_needs_access))
     }
 
+    @Test fun unusedThatCouldNotBeReadSaySo() {
+        show { StorageUnusedContent(access = true, loaded = Loaded.Failed) }
+        shown(str(R.string.storageapps_unused_title))
+        shown(str(R.string.fix063_read_failed))
+    }
+
     @Test fun unusedWhenEveryAppWasOpened() {
-        show { StorageUnusedContent(access = true, data = StorageAppsData(emptyList(), null)) }
+        show { StorageUnusedContent(access = true, loaded = Loaded.Value(StorageAppsData(emptyList(), null))) }
         shown(str(R.string.storageapps_unused_none, StorageApps.DEFAULT_UNUSED_DAYS))
     }
 

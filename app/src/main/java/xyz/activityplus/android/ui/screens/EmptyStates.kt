@@ -10,6 +10,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -27,6 +29,11 @@ import xyz.activityplus.android.ui.theme.Metric
  * Shared pieces for missing data. The rule: a card whose data is not there yet stays in place and
  * says why and when that changes; what this phone can never show collapses into one quiet line
  * at the end of the screen ([NotReportedNote]).
+ *
+ * Data read off the main thread comes as a Loaded (ui/Live.kt, rememberLoadedResult), and each of its
+ * three states has a view: the value; "Loading…" where the card is already there ([LoadNote]); and
+ * that it could not be read ([LoadNote] inside a card, [UnreadCard] for a card that has nothing else).
+ * rememberLoaded, which folds loading and failed into null, is for parts that may stay away silently.
  */
 
 /**
@@ -55,6 +62,20 @@ fun DrainEmptyCard(title: String, access: Boolean) {
 @Composable
 fun LoadNote(result: Loaded<*>, modifier: Modifier = Modifier, @StringRes loading: Int = R.string.loading) {
     Note(stringResource(if (result is Loaded.Failed) R.string.fix063_read_failed else loading), modifier)
+}
+
+/**
+ * In place of a whole card whose data could not be read: its heading and that note, so the card does not
+ * vanish without a word. Nothing while the data loads; that gap lasts a moment and ends by itself.
+ */
+@Composable
+fun UnreadCard(result: Loaded<*>, title: String, color: Color, icon: ImageVector? = null) {
+    if (result !is Loaded.Failed) return
+    Card {
+        CardHeader(title, color, icon)
+        Spacer(Modifier.height(8.dp))
+        LoadNote(result)
+    }
 }
 
 /** "Not reported by this phone: Cameras, Sensors." Nothing when [parts] is empty. */

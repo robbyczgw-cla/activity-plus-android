@@ -35,6 +35,22 @@ class GlanceTest {
         assertEquals(Quiet.NEEDS_ACCESS, s.getValue(CardId.BACKGROUND).quiet)
     }
 
+    @Test fun aCardWhoseDataCouldNotBeReadSaysSoInsteadOfWaitingForGood() {
+        val loading = fresh.copy(drainApps = null, pastSessions = null, forecast = null)
+        assertFalse(CardId.DRAIN in Glance.statuses(loading))
+        val s = Glance.statuses(loading.copy(unreadable = setOf(CardId.DRAIN, CardId.SESSIONS, CardId.FORECAST)))
+        assertEquals(Glance.Status(Quiet.UNREADABLE, expandable = false), s.getValue(CardId.DRAIN))
+        assertEquals(Quiet.UNREADABLE, s.getValue(CardId.SESSIONS).quiet)
+        assertEquals(Quiet.UNREADABLE, s.getValue(CardId.FORECAST).quiet)
+    }
+
+    @Test fun unreadableOnlySpeaksForACardThatHasNothingElseToSay() {
+        // The forecast still has the current rate, and plugged in there is no forecast card at all.
+        val s = Glance.statuses(fresh.copy(forecast = true, unreadable = setOf(CardId.FORECAST)))
+        assertTrue(s.getValue(CardId.FORECAST).open)
+        assertFalse(CardId.FORECAST in Glance.statuses(fresh.copy(plugged = true, forecast = null, unreadable = setOf(CardId.FORECAST))))
+    }
+
     @Test fun everyCardAppearsInSomeStateSoNothingVanishesWithoutAReason() {
         // Unplugged and loaded: all 16 cards have a status, open or folded with a reason.
         assertEquals(CardId.entries.toSet(), Glance.statuses(fresh).keys)

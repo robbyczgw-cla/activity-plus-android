@@ -36,6 +36,7 @@ import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.rememberUsageAccess
@@ -105,7 +106,8 @@ fun HeatCard(onPro: () -> Unit) {
     val context = LocalContext.current
     val settings = rememberSettings()
     val access = rememberUsageAccess()
-    val heat = rememberLoaded(access, refresh = rememberResumes()) { loadHeat(context) } ?: return
+    val loaded = rememberLoadedResult(access, refresh = rememberResumes()) { loadHeat(context) }
+    val heat = loaded.valueOrNull ?: return UnreadCard(loaded, stringResource(R.string.th_title), Metric.Heat, Icons.Outlined.DeviceThermostat)
     HeatContent(heat, access, ProShell.hasComputerGrant(context), settings.fahrenheit, onPro)
 }
 

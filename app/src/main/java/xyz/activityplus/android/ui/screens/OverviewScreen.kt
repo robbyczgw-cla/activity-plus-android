@@ -100,7 +100,7 @@ fun OverviewScreen(onOpen: (Tab) -> Unit, onSettings: () -> Unit) {
         }
     }
     val dataResult = rememberLoadedResult(access, refresh = minute.intValue) { loadApps(1, withStorage = false) }
-    val data = if (dataResult is Loaded.Value) dataResult.value else null
+    val data = dataResult.valueOrNull
     val findings = rememberFindings(s, data, minute.intValue)
     // Reloaded on every return: the user may have just allowed unrestricted battery.
     val resumes = rememberResumes()
@@ -110,7 +110,7 @@ fun OverviewScreen(onOpen: (Tab) -> Unit, onSettings: () -> Unit) {
     val weekly = rememberLoaded(access) {
         if (WeeklyReport.cardDay(System.currentTimeMillis())) WeeklyLoader.load(context).takeIf { it.report.enough } else null
     }
-    val night = rememberNightCheck(morningOnly = true)
+    val night = rememberNightCheck(morningOnly = true).valueOrNull
     val weeklyHeadline = weekly?.let { WeeklyText.headline(context, it) }
     // The verdict above already says its top finding; the two items are what comes after it.
     val worthALook = Glance.worthALook(

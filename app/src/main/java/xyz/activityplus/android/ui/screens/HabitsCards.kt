@@ -44,7 +44,7 @@ import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.Metric
 import java.time.ZoneId
@@ -65,7 +65,8 @@ data class HabitsData(
 fun ChargingHabitsCard(b: BatteryState, fahrenheit: Boolean) {
     val context = LocalContext.current
     // Reloads when the user comes back from system settings, where the charging limit is changed.
-    val data = rememberLoaded(b.designMah, refresh = rememberResumes()) { loadHabits(context, b.designMah) } ?: return
+    val loaded = rememberLoadedResult(b.designMah, refresh = rememberResumes()) { loadHabits(context, b.designMah) }
+    val data = loaded.valueOrNull ?: return UnreadCard(loaded, stringResource(R.string.habits_title), Metric.Energy, Icons.Outlined.Insights)
     ChargingHabitsContent(data, fahrenheit)
 }
 
@@ -221,7 +222,8 @@ private fun loadHabits(context: Context, designMah: Double?): HabitsData {
 @Composable
 fun CostPerHourCard() {
     val context = LocalContext.current
-    val measured = rememberLoaded(refresh = rememberResumes()) { loadMeasuredApps() } ?: return
+    val loaded = rememberLoadedResult(refresh = rememberResumes()) { loadMeasuredApps() }
+    val measured = loaded.valueOrNull ?: return UnreadCard(loaded, stringResource(R.string.cost_title), Metric.Energy, Icons.Outlined.Timer)
     val battery = app.monitor.latest.collectAsState().value?.battery
     val batteryMwh = battery?.let { b -> b.capacityMah?.let { it * b.voltageV } }
     CostPerHourContent(UsageCost.rank(measured, batteryMwh))

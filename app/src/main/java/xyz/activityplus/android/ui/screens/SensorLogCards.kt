@@ -37,9 +37,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import xyz.activityplus.android.R
 import xyz.activityplus.android.Tab
 import xyz.activityplus.android.core.Format
@@ -57,6 +55,7 @@ import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.tapRow
 import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -168,7 +167,6 @@ fun SensorLogScreen(onPro: () -> Unit) {
     // Checked again on every return: the grant is given from a computer, outside the app.
     val resumes = rememberResumes()
     val grant = remember(resumes) { ProShell.hasComputerGrant(context) }
-    var data by remember { mutableStateOf<SensorLogData?>(null) }
     var again by remember { mutableIntStateOf(0) }
     var showSystem by rememberSaveable { mutableStateOf(false) }
     // While the page is open, "right now" stays right; the report is cheap and this runs only on screen.
@@ -177,10 +175,8 @@ fun SensorLogScreen(onPro: () -> Unit) {
             delay(30_000); again++
         }
     }
-    LaunchedEffect(resumes, again, grant) {
-        // The old data stays on screen while the new is read.
-        if (grant) withContext(Dispatchers.IO) { runCatching { loadSensorLog(context) }.getOrNull() }?.let { data = it }
-    }
+    // The old data stays on screen while the new is read; without the grant there is nothing to read.
+    val loaded = rememberLoadedResult(grant, refresh = resumes to again) { if (grant) loadSensorLog(context) else null }
 
     Screen(
         title = stringResource(R.string.sl_title),
@@ -193,9 +189,9 @@ fun SensorLogScreen(onPro: () -> Unit) {
             item { SensorLogHint(onPro) }
             return@Screen
         }
-        val d = data
+        val d = loaded.valueOrNull
         if (d == null) {
-            item { Note(stringResource(R.string.loading)) }
+            item { LoadNote(loaded) }
             return@Screen
         }
         val shown = { pkg: String -> showSystem || pkg !in d.system }

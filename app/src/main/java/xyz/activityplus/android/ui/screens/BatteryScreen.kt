@@ -63,6 +63,7 @@ import xyz.activityplus.android.ui.components.Sparkline
 import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.rememberLive
 import xyz.activityplus.android.ui.Loaded
+import xyz.activityplus.android.ui.map
 import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberLoaded
 import xyz.activityplus.android.ui.rememberResumes
@@ -90,20 +91,34 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
         }
     }
     val dataResult = rememberLoadedResult(access, refresh = minute.intValue) { loadApps(1, withStorage = false) }
-    val data = if (dataResult is Loaded.Value) dataResult.value else null
-    val sessions = rememberLoaded(refresh = minute.intValue) { app.history.sessions(12) }
+    val data = dataResult.valueOrNull
+    val sessionsResult = rememberLoadedResult(refresh = minute.intValue) { app.history.sessions(12) }
+    val sessions = sessionsResult.valueOrNull
     val context = LocalContext.current
-    val background = rememberLoaded(refresh = minute.intValue) { loadBackgroundToday(context) }
+    val backgroundResult = rememberLoadedResult(refresh = minute.intValue) { loadBackgroundToday(context) }
+    val background = backgroundResult.valueOrNull
     val leftOut = rememberLoaded(refresh = minute.intValue) { loadBackgroundLeftOut(context) } ?: 0
     val powerRails = rememberPowerRailsSupport()
-    val night = rememberNightCheck(morningOnly = false)
+    val nightResult = rememberNightCheck(morningOnly = false)
+    val night = nightResult.valueOrNull
 
     // What the structure needs to know; each is loaded once, the cards load their own details.
     val resumes = rememberResumes()
     val findings = rememberFindings(s, data, minute.intValue)
     val wakeups = rememberLoaded(refresh = minute.intValue) { loadWakeups(context) }
-    val profile = rememberLoaded(Unit) { loadForecastProfile() }
-    val chargerTests = rememberLoaded(refresh = minute.intValue) { ChargingStore.get(context).tests().isNotEmpty() }
+    val profileResult = rememberLoadedResult(Unit) { loadForecastProfile() }
+    val profile = profileResult.valueOrNull
+    val chargerTestsResult = rememberLoadedResult(refresh = minute.intValue) { ChargingStore.get(context).tests().isNotEmpty() }
+    val chargerTests = chargerTestsResult.valueOrNull
+    // A reading that failed will not arrive: its cards say so in a line instead of waiting for it.
+    val unreadable = buildSet {
+        if (dataResult is Loaded.Failed) addAll(listOf(Glance.CardId.NOW_DRAWING, Glance.CardId.DRAIN))
+        if (profileResult is Loaded.Failed) add(Glance.CardId.FORECAST)
+        if (nightResult is Loaded.Failed) add(Glance.CardId.NIGHT)
+        if (chargerTestsResult is Loaded.Failed) add(Glance.CardId.CHARGER_TEST)
+        if (sessionsResult is Loaded.Failed) add(Glance.CardId.SESSIONS)
+        if (backgroundResult is Loaded.Failed) add(Glance.CardId.BACKGROUND)
+    }
     val wakeupAccess = remember(resumes) { ProShell.hasBatteryStats(context) }
     val computerGrant = remember(resumes) { ProShell.hasComputerGrant(context) }
     val scheduleAccess = remember(resumes) {
@@ -134,6 +149,7 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
                 powerRails = powerRails, night = night?.result?.verdict, wakeupAccess = wakeupAccess,
                 drainApps = data?.let { energy.isNotEmpty() }, chargerTests = chargerTests, pastSessions = past?.isNotEmpty(),
                 scheduleAccess = scheduleAccess, computerGrant = computerGrant, backgroundOn = backgroundOn, backgroundLoaded = background != null,
+                unreadable = unreadable,
             )
         )
         val sections = Glance.layout(b.plugged, status, settings.hiddenCards)
@@ -166,15 +182,16 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
             when (id) {
                 Glance.CardId.LIVE -> LiveCard(s, series, settings.fahrenheit)
                 Glance.CardId.FORECAST -> ForecastCard(b)
-                Glance.CardId.SESSION -> if (b.plugged) ChargingCard(b, running) else SinceUnplugCard(running, loaded = sessions != null)
+                Glance.CardId.SESSION -> if (b.plugged) ChargingCard(b, running) else SinceUnplugCard(sessionsResult.map { running })
                 // Which app is drawing the power right now.
-                Glance.CardId.NOW_DRAWING -> if (data != null) NowDrawingCard(s, data) else if (dataResult is Loaded.Failed) Note(stringResource(R.string.fix063_read_failed))
+                Glance.CardId.NOW_DRAWING -> if (data != null) NowDrawingCard(s, data)
                 Glance.CardId.POWER_RAIL -> if (powerRails == false) PowerRailUnavailable() else PowerRailCard(b, onPro)
                 Glance.CardId.NIGHT -> if (night != null) NightCheckCard(night, onPro)
                 Glance.CardId.WAKEUP -> WakeupCard(onPro)
                 Glance.CardId.EXITS -> ExitLogCard(onPro)
                 Glance.CardId.EXEMPT -> BatteryExemptCard(onPro)
-                Glance.CardId.DRAIN -> if (dataResult is Loaded.Loading) Unit else if (dataResult is Loaded.Failed) Note(stringResource(R.string.fix063_read_failed)) else if (data != null && energy.isNotEmpty()) DrainByAppCard(b, energy, data, onSelfCost) else Column { DrainEmptyCard(stringResource(R.string.drain_today), access); SelfCostLink(onSelfCost) }
+                // Without the data there is no status, so this card is not asked for (see Glance.statuses).
+                Glance.CardId.DRAIN -> if (data == null) Unit else if (energy.isNotEmpty()) DrainByAppCard(b, energy, data, onSelfCost) else Column { DrainEmptyCard(stringResource(R.string.drain_today), access); SelfCostLink(onSelfCost) }
                 Glance.CardId.CHARGER_TEST -> ChargerTestCard(s, settings.fahrenheit)
                 Glance.CardId.HEALTH -> HealthCard(b)
                 Glance.CardId.PASSPORT -> BatteryPassportCard(b, onPro)
@@ -314,9 +331,10 @@ private fun ChargingCard(b: BatteryState, session: BatterySession?) {
     }
 }
 
-/** [session] is the running one; before it has a minute the card says when its numbers come. */
+/** [running] is the session since the unplug, null when none is recorded; before it has a minute the card says when its numbers come. */
 @Composable
-internal fun SinceUnplugCard(session: BatterySession?, loaded: Boolean) {
+internal fun SinceUnplugCard(running: Loaded<BatterySession?>) {
+    val session = running.valueOrNull
     Card {
         CardHeader(
             stringResource(R.string.session_since_unplug_title), Metric.Energy, Icons.Outlined.BatteryStd,
@@ -325,7 +343,7 @@ internal fun SinceUnplugCard(session: BatterySession?, loaded: Boolean) {
         Spacer(Modifier.height(8.dp))
         if (session == null || session.seconds < 60) {
             // No session: Activity+ was not running at the unplug, or it is just now being recorded.
-            Note(stringResource(if (!loaded) R.string.loading else if (session == null) R.string.es_unplug_none else R.string.es_unplug_soon))
+            if (running !is Loaded.Value) LoadNote(running) else Note(stringResource(if (session == null) R.string.es_unplug_none else R.string.es_unplug_soon))
             return@Card
         }
         StatLine(stringResource(R.string.session_level), levelRange(session))

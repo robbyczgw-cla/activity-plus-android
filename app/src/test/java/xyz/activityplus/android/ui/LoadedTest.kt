@@ -10,6 +10,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import xyz.activityplus.android.R
 import xyz.activityplus.android.ui.screens.LoadNote
+import xyz.activityplus.android.ui.screens.UnreadCard
+import xyz.activityplus.android.ui.theme.Metric
 import java.util.concurrent.atomic.AtomicInteger
 
 /** A value on screen stays while it is read again; only reading something else starts from "Loading…". */
@@ -26,6 +28,18 @@ class LoadedTest : CardTest() {
         assertEquals(Loaded.Value("1"), Loaded.Value(1).map { it.toString() })
         assertEquals(Loaded.Loading, (Loaded.Loading as Loaded<Int>).map { it.toString() })
         assertEquals(Loaded.Failed, (Loaded.Failed as Loaded<Int>).map { it.toString() })
+    }
+
+    @Test fun aCardWhoseDataCouldNotBeReadKeepsItsHeadingAndSaysSo() {
+        show { UnreadCard(Loaded.Failed, "Wakeups", Metric.Energy) }
+        shown("Wakeups")
+        shown(str(R.string.fix063_read_failed))
+    }
+
+    @Test fun aCardWhoseDataStillLoadsDoesNotFlashANote() {
+        show { UnreadCard(Loaded.Loading, "Wakeups", Metric.Energy) }
+        absent("Wakeups")
+        absent(str(R.string.loading))
     }
 
     /** Shows what a view would: the value, or the note in its place. */

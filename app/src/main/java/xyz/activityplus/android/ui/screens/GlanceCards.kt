@@ -124,6 +124,7 @@ private fun Glance.Quiet.text(): String = stringResource(
         Glance.Quiet.NEEDS_ACCESS -> R.string.glance_quiet_access
         Glance.Quiet.PLUG_IN -> R.string.glance_quiet_plug
         Glance.Quiet.UNSUPPORTED -> R.string.glance_quiet_unsupported
+        Glance.Quiet.UNREADABLE -> R.string.fix063_read_failed
     }
 )
 

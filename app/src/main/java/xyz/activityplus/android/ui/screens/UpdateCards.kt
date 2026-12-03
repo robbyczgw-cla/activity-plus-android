@@ -35,7 +35,9 @@ import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.tapRow
+import xyz.activityplus.android.ui.Loaded
 import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
 import xyz.activityplus.android.ui.theme.forText
@@ -64,14 +66,16 @@ fun loadSinceUpdate(context: Context): List<Pair<SinceUpdate.Result, String>> =
 
 class AfterUpdates(val changed: List<ShownUpdate>, val unchanged: List<ShownUpdate>, val waiting: Boolean)
 
-/** Null while loading. With nothing to judge yet the card still comes, and says why. */
+/** With nothing to judge yet the card still comes, and says why. */
 @Composable
-fun rememberAfterUpdates(): AfterUpdates? {
+fun rememberAfterUpdates(): Loaded<AfterUpdates> {
     val context = LocalContext.current
-    val all = rememberLoaded { loadUpdates(context) } ?: return null
-    val changed = all.filter { it.result.clear }
-    val unchanged = all.filter { it.result.enough && !it.result.clear }
-    return AfterUpdates(changed, unchanged, all.any { !it.result.enough })
+    return rememberLoadedResult {
+        val all = loadUpdates(context)
+        val changed = all.filter { it.result.clear }
+        val unchanged = all.filter { it.result.enough && !it.result.clear }
+        AfterUpdates(changed, unchanged, all.any { !it.result.enough })
+    }
 }
 
 @Composable

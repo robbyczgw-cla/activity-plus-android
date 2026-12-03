@@ -49,6 +49,7 @@ import xyz.activityplus.android.ui.components.Sparkline
 import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.components.tapRow
 import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -110,7 +111,8 @@ fun WakeupCard(onPro: () -> Unit) {
         WakeupHintCard(onPro)
         return
     }
-    val data = rememberLoaded(refresh = resumes) { loadWakeups(context) } ?: return
+    val loaded = rememberLoadedResult(refresh = resumes) { loadWakeups(context) }
+    val data = loaded.valueOrNull ?: return UnreadCard(loaded, stringResource(R.string.wk_title), Metric.Energy, Icons.Outlined.Alarm)
     val overLimit = rememberLoaded(refresh = resumes) { loadWakeLimit(context) }.orEmpty()
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     WakeupContent(data, overLimit.keys) { selected = it }

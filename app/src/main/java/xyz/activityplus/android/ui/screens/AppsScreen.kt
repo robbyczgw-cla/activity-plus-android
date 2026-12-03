@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +38,7 @@ import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.components.tapRow
 import xyz.activityplus.android.ui.app
+import xyz.activityplus.android.ui.Loaded
 import xyz.activityplus.android.ui.rememberLoaded
 import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberUsageAccess
@@ -59,7 +62,8 @@ fun AppsScreen(onPro: () -> Unit = {}) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     val loaded = rememberLoadedResult(access, days) { loadApps(days, withStorage = true) }
     val data = loaded.valueOrNull
-    val updates = rememberAfterUpdates()
+    val updatesLoaded = rememberAfterUpdates()
+    val updates = updatesLoaded.valueOrNull
 
     val rows = data?.let { d ->
         d.apps.map { AppRow(it, d.energy[it.pkg]?.first ?: 0.0, d.usualEnergy[it.pkg]) }
@@ -97,6 +101,9 @@ fun AppsScreen(onPro: () -> Unit = {}) {
         updates?.takeIf { it.changed.isNotEmpty() }?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }
         items(rows.take(80), key = { it.usage.pkg }) { row -> AppRowView(row, sort) { selected = row.usage.pkg } }
         updates?.takeIf { it.changed.isEmpty() }?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }
+        if (updatesLoaded is Loaded.Failed) item {
+            UnreadCard(updatesLoaded, stringResource(R.string.su_title), Metric.Warn, Icons.Outlined.SystemUpdate)
+        }
         item { CostPerHourCard() }
         item { Note(stringResource(R.string.method_apps), Modifier.padding(horizontal = 4.dp)) }
     }
