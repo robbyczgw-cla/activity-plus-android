@@ -29,6 +29,7 @@ import xyz.activityplus.android.ui.screens.ForecastContent
 import xyz.activityplus.android.ui.screens.HabitsData
 import xyz.activityplus.android.ui.screens.NightCheckCard
 import xyz.activityplus.android.ui.screens.NightReport
+import xyz.activityplus.android.ui.screens.PlanState
 import xyz.activityplus.android.ui.screens.PowerRailContent
 import xyz.activityplus.android.ui.screens.PowerRailUnavailable
 import xyz.activityplus.android.ui.screens.PowerWindow
@@ -280,30 +281,42 @@ class BatteryCardsTest : CardTest() {
     }
 
     @Test fun scheduleWhileReading() {
-        show { ScheduleContent(null, reading = true, failed = false, canRead = false, onRead = {}, onSelect = {}) }
+        show { ScheduleContent(PlanState.Reading, onRead = null, onSelect = {}) }
         shown(str(R.string.sc_reading))
     }
 
     @Test fun scheduleReadingFailed() {
-        show { ScheduleContent(null, reading = false, failed = true, canRead = false, onRead = {}, onSelect = {}) }
+        show { ScheduleContent(PlanState.Failed, onRead = null, onSelect = {}) }
         shown(str(R.string.fix063_schedule_failed))
     }
 
+    @Test fun scheduleBeingReadThroughShizukuOffersNoSecondReading() {
+        show { ScheduleContent(PlanState.Reading, onRead = {}, onSelect = {}) }
+        shown(str(R.string.sc_reading))
+        absent(str(R.string.sc_read_now))
+    }
+
+    @Test fun scheduleReadingThroughShizukuFailedOffersAnother() {
+        show { ScheduleContent(PlanState.Failed, onRead = {}, onSelect = {}) }
+        shown(str(R.string.fix063_schedule_failed))
+        shownPart(str(R.string.sc_read_now))
+    }
+
     @Test fun scheduleWithShizukuWaitsForTheTap() {
-        show { ScheduleContent(null, reading = false, failed = false, canRead = true, onRead = {}, onSelect = {}) }
+        show { ScheduleContent(PlanState.NotReadYet, onRead = {}, onSelect = {}) }
         shown(str(R.string.sc_shizuku))
         shownPart(str(R.string.sc_read_now))
     }
 
     @Test fun scheduleWithNothingPlanned() {
         val plan = Schedule.Plan(NOW, NOW until NOW + 8 * 3_600_000L, null, null, emptyList())
-        show { ScheduleContent(plan, reading = false, failed = false, canRead = false, onRead = {}, onSelect = {}) }
+        show { ScheduleContent(PlanState.Read(plan), onRead = null, onSelect = {}) }
         shown(str(R.string.sc_quiet))
     }
 
     @Test fun scheduleWithoutTheAlarmListDoesNotClaimAQuietNight() {
         val plan = Schedule.Plan(NOW, NOW until NOW + 8 * 3_600_000L, null, null, emptyList(), alarmsHidden = true)
-        show { ScheduleContent(plan, reading = false, failed = false, canRead = false, onRead = {}, onSelect = {}) }
+        show { ScheduleContent(PlanState.Read(plan), onRead = null, onSelect = {}) }
         shown(str(R.string.sc_alarms_hidden))
         assertTrue(rule.onAllNodesWithText(str(R.string.sc_quiet)).fetchSemanticsNodes().isEmpty())
     }

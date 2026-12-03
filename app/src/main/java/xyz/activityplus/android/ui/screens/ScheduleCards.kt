@@ -50,7 +50,9 @@ import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.components.tapRow
+import xyz.activityplus.android.ui.Loaded
 import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -106,7 +108,18 @@ suspend fun loadSchedule(context: Context): Schedule.Plan? {
 fun cachedDozeAlarms(context: Context, labels: Map<String, String>): List<Pair<Schedule.Costly, String>> =
     PlanCache.get(STALE_MS)?.let { Schedule.costly(it) }.orEmpty().map { it to appName(context, it.pkg, labels) }
 
-private class Loaded(val plan: Schedule.Plan?)
+/** A reading the user asked for through Shizuku; a null plan is one that failed. */
+private class Asked(val plan: Schedule.Plan?)
+
+/** What the card has to show: exactly one of these, whichever route reads the plan. */
+internal sealed interface PlanState {
+    data object Reading : PlanState
+
+    /** Shizuku reads only when asked, and nobody asked yet. */
+    data object NotReadYet : PlanState
+    data object Failed : PlanState
+    data class Read(val plan: Schedule.Plan) : PlanState
+}
 
 /** Battery screen, next to "Who woke the phone". */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -123,23 +136,26 @@ fun ScheduleCard(onPro: () -> Unit) {
     }
     val scope = rememberCoroutineScope()
     var reading by remember { mutableStateOf(false) }
-    var asked by remember { mutableStateOf<Loaded?>(null) }
-    val loaded = rememberLoaded(grant, refresh = resumes) { Loaded(if (grant) loadSchedule(context) else PlanCache.get(STALE_MS)) }
-    val plan = asked?.plan ?: loaded?.plan
+    var asked by remember { mutableStateOf<Asked?>(null) }
+    val loaded = rememberLoadedResult(grant, refresh = resumes) { if (grant) loadSchedule(context) else PlanCache.get(STALE_MS) }
+    val plan = asked?.plan ?: loaded.valueOrNull
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     ScheduleContent(
-        plan = plan,
-        reading = reading || (grant && loaded == null),
-        // With the grant a missing plan is a failed reading; with Shizuku only after the user asked.
-        failed = plan == null && (grant || asked != null),
-        canRead = shizuku && !reading,
-        onRead = {
+        state = when {
+            reading || (grant && loaded is Loaded.Loading) -> PlanState.Reading
+            plan != null -> PlanState.Read(plan)
+            // With the grant a missing plan is a failed reading; with Shizuku only after the user asked.
+            grant || asked != null -> PlanState.Failed
+            else -> PlanState.NotReadYet
+        },
+        // The grant reads by itself; through Shizuku the user asks for each reading.
+        onRead = if (!shizuku) null else ({
             reading = true
             scope.launch {
-                asked = Loaded(runCatching { readSchedule(context, viaShizuku = true) }.getOrNull())
+                asked = Asked(runCatching { readSchedule(context, viaShizuku = true) }.getOrNull())
                 reading = false
             }
-        },
+        }),
         onSelect = { selected = it },
     )
     // A new reading may have dropped the app; then there is no sheet to show.
@@ -151,27 +167,21 @@ fun ScheduleCard(onPro: () -> Unit) {
     }
 }
 
-/** The card for a reading in any state; [canRead] offers a reading through Shizuku. */
+/** The card for a reading in any state; with [onRead] it offers a reading through Shizuku, except while one runs. */
 @Composable
-internal fun ScheduleContent(
-    plan: Schedule.Plan?,
-    reading: Boolean,
-    failed: Boolean,
-    canRead: Boolean,
-    onRead: () -> Unit,
-    onSelect: (String) -> Unit,
-) {
+internal fun ScheduleContent(state: PlanState, onRead: (() -> Unit)?, onSelect: (String) -> Unit) {
     Card {
         CardHeader(stringResource(R.string.sc_title), Metric.Energy, Icons.Outlined.Schedule, stringResource(R.string.sc_caption))
         Spacer(Modifier.height(8.dp))
-        when {
-            reading -> Note(stringResource(R.string.sc_reading))
-            plan == null -> Note(stringResource(if (failed) R.string.fix063_schedule_failed else R.string.sc_shizuku))
-            else -> PlanBody(plan, onSelect)
+        when (state) {
+            PlanState.Reading -> Note(stringResource(R.string.sc_reading))
+            PlanState.NotReadYet -> Note(stringResource(R.string.sc_shizuku))
+            PlanState.Failed -> Note(stringResource(R.string.fix063_schedule_failed))
+            is PlanState.Read -> PlanBody(state.plan, onSelect)
         }
-        if (canRead) {
+        if (onRead != null && state != PlanState.Reading) {
             TextButton(onClick = onRead, contentPadding = PaddingValues(0.dp)) {
-                Text(stringResource(if (plan == null) R.string.sc_read_now else R.string.sc_read_again) + " ›")
+                Text(stringResource(if (state is PlanState.Read) R.string.sc_read_again else R.string.sc_read_now) + " ›")
             }
         }
     }
