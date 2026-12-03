@@ -12,6 +12,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -87,16 +88,21 @@ fun rememberUsageAccess(): Boolean {
     return state.value
 }
 
-private val iconCache = HashMap<String, androidx.compose.ui.graphics.ImageBitmap?>()
+/** Read and written on the main thread only: a plain map, and many rows load their icon at once. */
+private val iconCache = HashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
 
 @Composable
 fun AppIcon(pkg: String, size: Dp = 36.dp) {
-    val bitmap by produceState(initialValue = iconCache[pkg], pkg) {
-        if (value == null && !pkg.startsWith("#")) {
-            value = withContext(Dispatchers.IO) {
-                iconCache.getOrPut(pkg) {
+    // Keyed: produceState keeps its value when only its key changes, and a row of a list without keys
+    // that now shows another app would keep the icon of the one before.
+    val bitmap by key(pkg) {
+        produceState(initialValue = iconCache[pkg]) {
+            if (value == null && !pkg.startsWith("#")) {
+                val loaded = withContext(Dispatchers.IO) {
                     app.usage.icon(pkg)?.let { d: Drawable -> d.toBitmap(96, 96).asImageBitmap() }
                 }
+                if (loaded != null) iconCache[pkg] = loaded
+                value = loaded
             }
         }
     }
