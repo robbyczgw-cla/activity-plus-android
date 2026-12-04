@@ -55,9 +55,9 @@ class AppReportCardsTest : CardTest() {
         shown(str(R.string.ar_overall_none))
         shown(str(R.string.ar_cat_wakeups))
         shown(str(R.string.ar_m_not_yet))
-        // Nothing marked, so nothing to share; the slot without a source stays out of sight.
+        // Nothing marked, so nothing to share; every category, interruptions included, says why.
         absent(str(R.string.share_image))
-        absent(str(R.string.ar_cat_interruptions))
+        shown(str(R.string.ar_cat_interruptions))
     }
 
     @Test fun partialDataOfAUserWithoutProMarksWhatItCan() {
