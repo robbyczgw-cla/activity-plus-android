@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import xyz.activityplus.android.R
@@ -115,9 +116,10 @@ private fun InterrupterRow(c: Interrupters.Count, name: String) {
             // The visible label is short; a screen reader hears which app's settings it opens.
             TextButton(
                 onClick = { Actions.notificationSettings(context, c.pkg) },
-                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+                // A little side padding: with none, a label that wraps at large text loses its first letter.
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
                 modifier = Modifier.semantics { contentDescription = settingsFor },
-            ) { Text(stringResource(R.string.irq_settings)) }
+            ) { Text(stringResource(R.string.irq_settings), textAlign = TextAlign.Start) }
         }
         Spacer(Modifier.width(10.dp))
         Text(
