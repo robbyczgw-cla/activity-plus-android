@@ -53,7 +53,7 @@
         <item quantity="other">%1$d störende Benachrichtigungen am Tag</item>
     </plurals>
 
-    <string name="ar_more_than">mehr als %1$d %% deiner Apps</string>
+    <string name="ar_more_than" formatted="false">mehr als %1$d %% deiner Apps</string>
     <string name="ar_more_than_all">mehr als alle deine anderen Apps</string>
     <string name="ar_not_more">nicht mehr als deine anderen Apps</string>
     <string name="ar_low">so oder so wenig</string>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exits_title">崩溃与停止</string>
+    <string name="exits_unsupported">进程退出记录需要 Android 11 或更高版本。</string>
+    <string name="exits_grant">读取 Android 的记录需要电脑授权。</string>
+    <string name="exits_pro">设置访问权限</string>
+    <string name="exits_empty">暂无记录。监测运行期间，Activity+ 会读取 Android 有限的历史记录。</string>
+    <string name="exits_explain">Android 在最近 7 天记录的内容。点按应用可查看详情。</string>
+    <string name="exits_none">最近 7 天内没有记录到问题或可见的系统停止。</string>
+    <string name="exits_row">%1$s · 问题：%2$d · 被系统结束：%3$d</string>
+    <string name="exits_problem">问题</string>
+    <string name="exits_system">被系统结束</string>
+    <string name="exits_finding_title">反复崩溃或无响应：%1$s</string>
+    <string name="exits_finding_body">最近 7 天内，Android 记录了 %1$d 次崩溃或无响应退出。此处显示三次及以上的情况。</string>
+    <string name="idle_title">可跳过省电</string>
+    <string name="idle_legitimate">豁免通常很有用，例如消息和闹钟。</string>
+    <string name="idle_failed">无法读取 Android 的省电列表。</string>
+    <string name="idle_none">Android 没有报告任何用户豁免。</string>
+    <plurals name="idle_woke">
+        <item quantity="other">%1$s 已被豁免，昨晚唤醒手机 %2$d 次。</item>
+    </plurals>
+    <string name="idle_own_yes">Activity+ 已被豁免省电。</string>
+    <string name="idle_own_no">Activity+ 未被豁免省电。</string>
+    <string name="idle_open">打开 Android 的电池优化列表</string>
+</resources>

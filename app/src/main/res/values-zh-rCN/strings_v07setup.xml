@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_open">设置永久专业访问</string>
+    <string name="setup_intro">使用一次 Shizuku，即可无需电脑解锁专业报告。</string>
+    <string name="setup_install_title">1. 安装 Shizuku</string>
+    <string name="setup_not_installed">尚未安装 Shizuku。</string>
+    <string name="setup_installed">已安装 Shizuku。</string>
+    <string name="setup_start_title">2. 启动 Shizuku</string>
+    <string name="setup_start_body">在 Android 设置中打开“关于手机”，连续点按版本号七次以开启开发者选项。开启无线调试（需要 Android 11 或更高版本）。打开 Shizuku，按其配对和启动说明操作，然后回到这里。较旧的 Android 版本请使用下面的电脑方式。</string>
+    <string name="setup_install_first">请先安装 Shizuku。</string>
+    <string name="setup_not_running">Shizuku 没有运行。请打开它，并通过无线调试启动。</string>
+    <string name="setup_old">此 Shizuku 版本过旧。请更新并启动它，然后回到这里。</string>
+    <string name="setup_running">Shizuku 正在运行。</string>
+    <string name="setup_developer_button">打开开发者选项</string>
+    <string name="setup_allow_title">3. 在 Shizuku 中允许 Activity+</string>
+    <string name="setup_allowed">已允许 Activity+。</string>
+    <string name="setup_allow_body">在 Shizuku 弹窗中允许 Activity+。</string>
+    <string name="setup_denied">权限被拒绝。请打开 Shizuku，在其已授权应用中允许 Activity+，然后回到这里。</string>
+    <string name="setup_start_first">请先启动最新版本的 Shizuku。</string>
+    <string name="setup_grant_title">4. 永久授权</string>
+    <string name="setup_grant_body">授予此手机支持的权限。每项结果都会由 Android 检查。</string>
+    <string name="setup_grant_button">永久授权</string>
+    <string name="setup_allow_first">授权前请先启动 Shizuku，并允许 Activity+。</string>
+    <string name="setup_granted">%1$s：已授权</string>
+    <string name="setup_missing">%1$s：未授权</string>
+    <string name="setup_failed">授权未生效。请确认 Shizuku 正在运行且已允许 Activity+，然后重试。部分手机在设置时还需要另一项开发者选项：小米：USB 调试（安全设置）；OnePlus/Oppo：禁用权限监控（较新机型为：禁用系统优化）。你也可以使用下面的电脑方式。</string>
+    <string name="setup_wait">重启前请等待约 10 秒，让 Android 保存授权。</string>
+    <string name="setup_done_title">5. 完成</string>
+    <string name="setup_done">永久访问已就绪：各应用在后台的耗电、唤醒、电池数据及支持的功率读数，以及系统报告。现在可以关闭 Shizuku 和开发者选项；银行类应用将恢复正常。重新安装 Activity+ 后请重复此操作。测量时，各应用的内存和 CPU 占用仍需要 Shizuku 运行。</string>
+    <string name="setup_not_done">完成上面的授权，即可解锁永久访问。</string>
+</resources>

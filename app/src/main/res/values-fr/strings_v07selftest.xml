@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selftest_title">Autotest</string>
+    <string name="selftest_intro">Lancez le test pour vérifier les sources de données sur ce téléphone.</string>
+    <string name="selftest_run">Lancer</string>
+    <string name="selftest_running">Vérification…</string>
+    <string name="selftest_share">Partager les données brutes</string>
+    <string name="selftest_preview">Aperçu avant partage</string>
+    <string name="selftest_names">Inclure les noms des apps</string>
+    <string name="selftest_works">Fonctionne</string>
+    <string name="selftest_empty">Vide</string>
+    <string name="selftest_denied">Non autorisé</string>
+    <string name="selftest_grant">Autorisation nécessaire</string>
+    <string name="selftest_absent">Absent de ce téléphone</string>
+    <string name="selftest_implausible">Invraisemblable</string>
+    <string name="selftest_unreadable">Lecture impossible</string>
+    <string name="selftest_error">L\'action n\'a pas pu être terminée. Réessayez.</string>
+    <string name="st_usage">Accès aux données d\'utilisation</string>
+    <string name="st_network">Statistiques réseau</string>
+    <string name="st_battery_props">Propriétés de la batterie</string>
+    <string name="st_capacity">Capacité nominale</string>
+    <string name="st_passport">Passeport de la batterie</string>
+    <string name="st_health_own">Compteurs d\'Android : Activity+</string>
+    <string name="st_health_apps">Compteurs d\'Android : toutes les apps</string>
+    <string name="st_monitors">Moniteurs de puissance</string>
+    <string name="st_exits">Plantages et arrêts d\'apps</string>
+    <string name="st_report">Rapport de batterie</string>
+    <string name="st_appops">Utilisation des capteurs (app ops)</string>
+    <string name="st_alarms">Alarmes</string>
+    <string name="st_jobs">Tâches en arrière-plan</string>
+    <string name="st_thermal">Rapport de température</string>
+    <string name="st_crash">Dernier plantage d\'Activity+</string>
+    <string name="st_idle">Exemptions de l\'économiseur de batterie</string>
+</resources>

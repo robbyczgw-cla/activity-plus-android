@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selftest_title">自检</string>
+    <string name="selftest_intro">运行测试，检查此手机上的数据来源。</string>
+    <string name="selftest_run">运行</string>
+    <string name="selftest_running">检查中…</string>
+    <string name="selftest_share">分享原始数据</string>
+    <string name="selftest_preview">分享前预览</string>
+    <string name="selftest_names">包含应用名称</string>
+    <string name="selftest_works">正常</string>
+    <string name="selftest_empty">为空</string>
+    <string name="selftest_denied">未被允许</string>
+    <string name="selftest_grant">需要授权</string>
+    <string name="selftest_absent">此手机没有</string>
+    <string name="selftest_implausible">数值不合理</string>
+    <string name="selftest_unreadable">无法读取</string>
+    <string name="selftest_error">无法完成操作，请再试一次。</string>
+    <string name="st_usage">使用情况访问</string>
+    <string name="st_network">网络统计</string>
+    <string name="st_battery_props">电池属性</string>
+    <string name="st_capacity">额定容量</string>
+    <string name="st_passport">电池护照</string>
+    <string name="st_health_own">Android 计数器：Activity+</string>
+    <string name="st_health_apps">Android 计数器：所有应用</string>
+    <string name="st_monitors">功率监测器</string>
+    <string name="st_exits">应用崩溃与停止</string>
+    <string name="st_report">电池报告</string>
+    <string name="st_appops">传感器使用（App Ops）</string>
+    <string name="st_alarms">闹钟</string>
+    <string name="st_jobs">后台作业</string>
+    <string name="st_thermal">温度报告</string>
+    <string name="st_crash">Activity+ 上次崩溃</string>
+    <string name="st_idle">省电豁免</string>
+</resources>

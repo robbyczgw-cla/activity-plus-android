@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hev_title">此时间段内的事件</string>
+    <string name="hev_none">此时间段内没有可标记的内容。Activity+ 会标记应用更新、发热导致的降速、应用崩溃，以及你用“我做了这个”标记的更改。</string>
+    <string name="hev_no_chart">图表需要更多历史记录，才能把这些事件标在曲线上。</string>
+    <string name="hev_before_chart">自 %1$s 起记录的历史。更早的事件仅列出，图表上没有标记点。</string>
+    <string name="hev_crash_grant">只有在电脑授权后，才会标记应用崩溃和卡死，因为 Android 只在那时共享这些记录。</string>
+    <string name="hev_crash_old">Android 10 不记录应用崩溃，因此这里不标记任何崩溃。</string>
+    <plurals name="hev_more">
+        <item quantity="other">还有 %d 个</item>
+    </plurals>
+    <string name="hev_show">在图表中显示</string>
+    <string name="hev_kind_crash">崩溃或卡死</string>
+    <string name="hev_kind_heat">发热</string>
+    <string name="hev_kind_update">更新</string>
+    <string name="hev_kind_action">你的操作</string>
+    <string name="hev_update">%1$s 已更新至 %2$s</string>
+    <string name="hev_update_nov">%1$s 已更新</string>
+    <string name="hev_heat">手机因发热降速了 %1$s</string>
+    <string name="hev_heat_app">手机因发热降速了 %1$s，%2$s 在屏幕上</string>
+    <string name="hev_heat_ongoing">到目前为止，手机因发热降速了 %1$s</string>
+    <string name="hev_heat_ongoing_app">到目前为止，手机因发热降速了 %1$s，%2$s 在屏幕上</string>
+    <string name="hev_crash">%1$s 崩溃了</string>
+    <string name="hev_anr">%1$s 停止响应</string>
+    <string name="hev_start_failed">%1$s 启动失败</string>
+    <string name="hev_excessive">Android 因 %1$s 占用的资源过多，将其停止了</string>
+    <string name="hev_action">你为 %1$s 标记了“我做了这个”</string>
+    <string name="hev_action_phone">你为手机标记了“我做了这个”</string>
+    <string name="a11y_hev_prev">上一个事件</string>
+    <string name="a11y_hev_next">下一个事件</string>
+    <plurals name="a11y_hev_count">
+        <item quantity="other">已标记 %d 个事件</item>
+    </plurals>
+</resources>

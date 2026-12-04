@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="irq_title">Quem interrompe você</string>
+    <string name="irq_caption">Notificações que tocaram, vibraram ou apareceram na tela, por app. O Activity+ só as conta e nunca vê o que elas dizem.</string>
+    <string name="irq_needs_access">Isso precisa do acesso ao uso: o Android registra essas notificações só lá.</string>
+    <string name="irq_none_today">Nenhum app interrompeu você hoje até agora.</string>
+    <plurals name="irq_not_reported">
+        <item quantity="one">O Android não informou nenhuma dessas notificações em %d dia de uso. Este celular pode não informá-las de jeito nenhum, então este cartão não consegue dizer quem interrompe você.</item>
+        <item quantity="other">O Android não informou nenhuma dessas notificações em %d dias de uso. Este celular pode não informá-las de jeito nenhum, então este cartão não consegue dizer quem interrompe você.</item>
+    </plurals>
+    <string name="irq_too_early">Nenhum app interrompeu você até agora. Se isso continuar em zero por alguns dias de uso, este celular pode não informar essas notificações.</string>
+    <plurals name="irq_times">
+        <item quantity="one">%d vez</item>
+        <item quantity="other">%d vezes</item>
+    </plurals>
+    <plurals name="irq_row_screen">
+        <item quantity="one">A tela acendeu logo depois, %d vez</item>
+        <item quantity="other">A tela acendeu logo depois, %d vezes</item>
+    </plurals>
+    <plurals name="irq_more">
+        <item quantity="one">e mais %d app</item>
+        <item quantity="other">e mais %d apps</item>
+    </plurals>
+    <string name="irq_screen_note">“A tela acendeu logo depois” significa: em até %d segundos após uma notificação, com a tela desligada. O celular acendeu para ela, ou você pegou o celular.</string>
+    <string name="irq_settings">Configurações de notificação</string>
+    <string name="irq_fix">Configurações de notificação de %s</string>
+    <string name="irq_finding_title">%1$s interrompeu você %2$d vezes hoje</string>
+    <string name="irq_finding_body">É quantas vezes as notificações dele tocaram, vibraram ou apareceram desde a meia-noite. Nas configurações de notificação do app, você pode desligar o som ou os pop-ups de tipos específicos de notificação, ou silenciar o app.</string>
+    <plurals name="irq_finding_screen">
+        <item quantity="one">A tela acendeu logo depois de %d notificação.</item>
+        <item quantity="other">A tela acendeu logo depois de %d delas.</item>
+    </plurals>
+    <string name="sort_interruptions">Interrupções</string>
+    <string name="st_interruptions">Interrupções por notificações (7 dias)</string>
+</resources>

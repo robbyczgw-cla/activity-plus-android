@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exits_title">クラッシュと停止</string>
+    <string name="exits_unsupported">プロセス終了の履歴には Android 11 以降が必要です。</string>
+    <string name="exits_grant">Android の記録を読むには、パソコンからの許可が必要です。</string>
+    <string name="exits_pro">アクセスを設定</string>
+    <string name="exits_empty">まだ記録がありません。Activity+ は計測中に、Android の限られた履歴を読み取ります。</string>
+    <string name="exits_explain">直近 7 日間に Android が記録した内容です。アプリをタップすると詳細が見られます。</string>
+    <string name="exits_none">直近 7 日間に、問題や目に見えるシステムによる停止は記録されていません。</string>
+    <string name="exits_row">%1$s · 問題: %2$d · システムによる終了: %3$d</string>
+    <string name="exits_problem">問題</string>
+    <string name="exits_system">システムによる終了</string>
+    <string name="exits_finding_title">クラッシュや応答なしが繰り返し発生: %1$s</string>
+    <string name="exits_finding_body">直近 7 日間に Android が記録したクラッシュまたは応答なしの終了は %1$d 件です。ここには 3 件以上のものが表示されます。</string>
+    <string name="idle_title">バッテリー節約を回避することがある</string>
+    <string name="idle_legitimate">例外設定は、たとえばメッセージやアラームのために、しばしば役立ちます。</string>
+    <string name="idle_failed">Android のバッテリー節約リストを読み取れませんでした。</string>
+    <string name="idle_none">Android は、ユーザーによる例外設定を報告していません。</string>
+    <plurals name="idle_woke">
+        <item quantity="other">%1$s は例外設定されており、昨夜 %2$d 回端末を起こしました。</item>
+    </plurals>
+    <string name="idle_own_yes">Activity+ はバッテリー節約の例外設定に入っています。</string>
+    <string name="idle_own_no">Activity+ はバッテリー節約の例外設定に入っていません。</string>
+    <string name="idle_open">Android のバッテリー最適化リストを開く</string>
+</resources>

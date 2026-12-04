@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selftest_title">Autoteste</string>
+    <string name="selftest_intro">Execute o teste para verificar as fontes de dados deste celular.</string>
+    <string name="selftest_run">Executar</string>
+    <string name="selftest_running">Verificando…</string>
+    <string name="selftest_share">Compartilhar dados brutos</string>
+    <string name="selftest_preview">Pré-visualizar antes de compartilhar</string>
+    <string name="selftest_names">Incluir nomes dos apps</string>
+    <string name="selftest_works">Funciona</string>
+    <string name="selftest_empty">Vazio</string>
+    <string name="selftest_denied">Não permitido</string>
+    <string name="selftest_grant">Precisa da permissão</string>
+    <string name="selftest_absent">Ausente neste celular</string>
+    <string name="selftest_implausible">Implausível</string>
+    <string name="selftest_unreadable">Não foi possível ler</string>
+    <string name="selftest_error">Não foi possível concluir a ação. Tente de novo.</string>
+    <string name="st_usage">Acesso ao uso</string>
+    <string name="st_network">Estatísticas de rede</string>
+    <string name="st_battery_props">Propriedades da bateria</string>
+    <string name="st_capacity">Capacidade nominal</string>
+    <string name="st_passport">Passaporte da bateria</string>
+    <string name="st_health_own">Contadores do Android: Activity+</string>
+    <string name="st_health_apps">Contadores do Android: todos os apps</string>
+    <string name="st_monitors">Medidores de energia</string>
+    <string name="st_exits">Falhas e paradas de apps</string>
+    <string name="st_report">Relatório de bateria</string>
+    <string name="st_appops">Uso de sensores (app ops)</string>
+    <string name="st_alarms">Alarmes</string>
+    <string name="st_jobs">Tarefas em segundo plano</string>
+    <string name="st_thermal">Relatório de temperatura</string>
+    <string name="st_crash">Última falha do Activity+</string>
+    <string name="st_idle">Isenções da economia de bateria</string>
+</resources>

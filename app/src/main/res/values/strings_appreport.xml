@@ -53,7 +53,7 @@
         <item quantity="other">%1$d interrupting notifications a day</item>
     </plurals>
 
-    <string name="ar_more_than">more than %1$d %% of your apps</string>
+    <string name="ar_more_than" formatted="false">more than %1$d %% of your apps</string>
     <string name="ar_more_than_all">more than all your other apps</string>
     <string name="ar_not_more">no more than your other apps</string>
     <string name="ar_low">low in any case</string>

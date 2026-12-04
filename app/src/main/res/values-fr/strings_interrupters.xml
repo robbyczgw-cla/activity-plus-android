@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="irq_title">Qui vous interrompt</string>
+    <string name="irq_caption">Notifications qui ont sonné, vibré ou se sont affichées, par app. Activity+ les compte seulement et ne voit jamais ce qu\'elles disent.</string>
+    <string name="irq_needs_access">Cela nécessite l\'accès aux données d\'utilisation : Android n\'enregistre ces notifications qu\'à cet endroit.</string>
+    <string name="irq_none_today">Aucune app ne vous a interrompu aujourd\'hui pour l\'instant.</string>
+    <plurals name="irq_not_reported">
+        <item quantity="one">Android n\'a signalé aucune de ces notifications pendant %d jour d\'utilisation. Ce téléphone ne les signale peut-être pas du tout, donc cette carte ne peut pas dire qui vous interrompt.</item>
+        <item quantity="other">Android n\'a signalé aucune de ces notifications pendant %d jours d\'utilisation. Ce téléphone ne les signale peut-être pas du tout, donc cette carte ne peut pas dire qui vous interrompt.</item>
+    </plurals>
+    <string name="irq_too_early">Aucune app ne vous a encore interrompu. Si cela reste à zéro sur quelques jours d\'utilisation, ce téléphone ne signale peut-être pas ces notifications.</string>
+    <plurals name="irq_times">
+        <item quantity="one">%d fois</item>
+        <item quantity="other">%d fois</item>
+    </plurals>
+    <plurals name="irq_row_screen">
+        <item quantity="one">Écran allumé juste après %d fois</item>
+        <item quantity="other">Écran allumé juste après %d fois</item>
+    </plurals>
+    <plurals name="irq_more">
+        <item quantity="one">et %d autre app</item>
+        <item quantity="other">et %d autres apps</item>
+    </plurals>
+    <string name="irq_screen_note">« Écran allumé juste après » signifie : dans les %d secondes suivant une notification, écran éteint. Soit le téléphone l\'a allumé pour elle, soit vous l\'avez pris en main.</string>
+    <string name="irq_settings">Réglages des notifications</string>
+    <string name="irq_fix">Réglages des notifications de %s</string>
+    <string name="irq_finding_title">%1$s vous a interrompu %2$d fois aujourd\'hui</string>
+    <string name="irq_finding_body">C\'est le nombre de fois où ses notifications ont sonné, vibré ou se sont affichées depuis minuit. Dans ses réglages de notification, vous pouvez désactiver le son ou les fenêtres pour certains types de notification, ou mettre l\'app en silence.</string>
+    <plurals name="irq_finding_screen">
+        <item quantity="one">L\'écran s\'est allumé juste après %d notification.</item>
+        <item quantity="other">L\'écran s\'est allumé juste après %d notifications.</item>
+    </plurals>
+    <string name="sort_interruptions">Interruptions</string>
+    <string name="st_interruptions">Interruptions par notifications (7 jours)</string>
+</resources>

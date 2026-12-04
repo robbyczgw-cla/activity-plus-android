@@ -1,0 +1,33 @@
+<resources>
+    <string name="selftest_title">Autocomprobación</string>
+    <string name="selftest_intro">Ejecuta la prueba para comprobar las fuentes de datos de este teléfono.</string>
+    <string name="selftest_run">Ejecutar</string>
+    <string name="selftest_running">Comprobando…</string>
+    <string name="selftest_share">Compartir datos sin procesar</string>
+    <string name="selftest_preview">Vista previa antes de compartir</string>
+    <string name="selftest_names">Incluir nombres de apps</string>
+    <string name="selftest_works">Funciona</string>
+    <string name="selftest_empty">Vacío</string>
+    <string name="selftest_denied">No permitido</string>
+    <string name="selftest_grant">Necesita el permiso</string>
+    <string name="selftest_absent">No está en este teléfono</string>
+    <string name="selftest_implausible">Incoherente</string>
+    <string name="selftest_unreadable">No se pudo leer</string>
+    <string name="selftest_error">No se pudo completar la acción. Inténtalo de nuevo.</string>
+    <string name="st_usage">Acceso a datos de uso</string>
+    <string name="st_network">Estadísticas de red</string>
+    <string name="st_battery_props">Propiedades de la batería</string>
+    <string name="st_capacity">Capacidad nominal</string>
+    <string name="st_passport">Pasaporte de la batería</string>
+    <string name="st_health_own">Contadores de Android: Activity+</string>
+    <string name="st_health_apps">Contadores de Android: todas las apps</string>
+    <string name="st_monitors">Monitores de energía</string>
+    <string name="st_exits">Cierres y paradas de apps</string>
+    <string name="st_report">Informe de batería</string>
+    <string name="st_appops">Uso de sensores (app ops)</string>
+    <string name="st_alarms">Alarmas</string>
+    <string name="st_jobs">Tareas en segundo plano</string>
+    <string name="st_thermal">Informe de temperatura</string>
+    <string name="st_crash">Último cierre de Activity+</string>
+    <string name="st_idle">Excepciones del ahorro de batería</string>
+</resources>

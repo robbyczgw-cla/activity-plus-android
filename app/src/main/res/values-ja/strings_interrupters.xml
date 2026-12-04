@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="irq_title">誰が割り込んでくるか</string>
+    <string name="irq_caption">音が鳴った、振動した、またはポップアップ表示された通知を、アプリごとに数えます。Activity+ は件数を数えるだけで、通知の内容は一切見ません。</string>
+    <string name="irq_needs_access">使用状況へのアクセスが必要です。Android はこの通知をそこにしか記録しません。</string>
+    <string name="irq_none_today">今日はまだ、割り込んできたアプリはありません。</string>
+    <plurals name="irq_not_reported">
+        <item quantity="other">Android は、利用した %d 日間にこれらの通知を 1 件も報告しませんでした。この端末はそもそも報告しない可能性があるため、このカードでは誰が割り込んでくるかを示せません。</item>
+    </plurals>
+    <string name="irq_too_early">まだ、割り込んできたアプリはありません。数日間の利用でゼロのままなら、この端末はこれらの通知を報告しないかもしれません。</string>
+    <plurals name="irq_times">
+        <item quantity="other">%d 回</item>
+    </plurals>
+    <plurals name="irq_row_screen">
+        <item quantity="other">通知の直後に画面が点いた %d 回</item>
+    </plurals>
+    <plurals name="irq_more">
+        <item quantity="other">ほか %d 件のアプリ</item>
+    </plurals>
+    <string name="irq_screen_note">“通知の直後に画面が点いた”とは、画面オフ中に通知があってから %d 秒以内のことです。端末がその通知で点灯したか、あなたが端末を手に取ったかのどちらかです。</string>
+    <string name="irq_settings">通知の設定</string>
+    <string name="irq_fix">%s の通知設定</string>
+    <string name="irq_finding_title">%1$s は今日 %2$d 回割り込みました</string>
+    <string name="irq_finding_body">午前 0 時以降に、そのアプリの通知が音を鳴らした、振動した、またはポップアップ表示した回数です。通知設定では、通知の種類ごとに音やポップアップをオフにしたり、アプリ全体を消音したりできます。</string>
+    <plurals name="irq_finding_screen">
+        <item quantity="other">そのうち %d 件の直後に画面が点きました。</item>
+    </plurals>
+    <string name="sort_interruptions">割り込み</string>
+    <string name="st_interruptions">通知による割り込み（7 日間）</string>
+</resources>

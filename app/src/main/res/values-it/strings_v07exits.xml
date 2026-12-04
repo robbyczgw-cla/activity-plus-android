@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exits_title">Crash e arresti</string>
+    <string name="exits_unsupported">La cronologia delle chiusure dei processi richiede Android 11 o successivo.</string>
+    <string name="exits_grant">Per leggere i registri di Android serve un\'autorizzazione dal computer.</string>
+    <string name="exits_pro">Configura l\'accesso</string>
+    <string name="exits_empty">Ancora nessun registro. Activity+ legge la cronologia limitata di Android mentre il monitoraggio è in esecuzione.</string>
+    <string name="exits_explain">Cosa ha registrato Android negli ultimi 7 giorni. Tocca un\'app per i dettagli.</string>
+    <string name="exits_none">Negli ultimi 7 giorni non sono stati registrati problemi o arresti visibili da parte del sistema.</string>
+    <string name="exits_row">%1$s · problemi: %2$d · terminata dal sistema: %3$d</string>
+    <string name="exits_problem">Problema</string>
+    <string name="exits_system">Terminata dal sistema</string>
+    <string name="exits_finding_title">Crash o blocchi ripetuti: %1$s</string>
+    <string name="exits_finding_body">Android ha registrato %1$d crash o chiusure per mancata risposta negli ultimi 7 giorni. Con tre o più, vengono mostrati qui.</string>
+    <string name="idle_title">Può saltare il risparmio energetico</string>
+    <string name="idle_legitimate">Le esenzioni sono spesso utili, ad esempio per messaggi e sveglie.</string>
+    <string name="idle_failed">Non è stato possibile leggere l\'elenco del risparmio energetico di Android.</string>
+    <string name="idle_none">Android non segnala esenzioni impostate dall\'utente.</string>
+    <plurals name="idle_woke">
+        <item quantity="one">%1$s è esente e stanotte ha svegliato il telefono %2$d volta.</item>
+        <item quantity="other">%1$s è esente e stanotte ha svegliato il telefono %2$d volte.</item>
+    </plurals>
+    <string name="idle_own_yes">Activity+ è esente dal risparmio energetico.</string>
+    <string name="idle_own_no">Activity+ non è esente dal risparmio energetico.</string>
+    <string name="idle_open">Apri l\'elenco di ottimizzazione della batteria di Android</string>
+</resources>

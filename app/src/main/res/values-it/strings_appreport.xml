@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pagella dell’app: voti A–F per categoria, confrontati con le altre app negli ultimi 7 giorni (dettaglio app) -->
+    <string name="ar_title">Pagella</string>
+    <string name="ar_caption">Confronto con le tue altre app, ultimi 7 giorni</string>
+    <string name="ar_failed">La pagella non è stata leggibile questa volta. Chiudi questo foglio e riaprilo per riprovare.</string>
+    <string name="ar_not_app">Nessuna pagella qui: questa riga non è una singola app.</string>
+    <string name="ar_no_access">Richiede l\'accesso all\'utilizzo: senza, Activity+ non vede altre app con cui confrontarla.</string>
+
+    <string name="ar_overall">Complessivo %1$s</string>
+    <string name="ar_overall_a11y">Voto complessivo %1$s</string>
+    <string name="ar_overall_weakest">Determinato dalla categoria più debole: %1$s</string>
+    <string name="ar_overall_even">Nessuna categoria spicca.</string>
+    <string name="ar_overall_from">Da %1$d categorie su %2$d; le altre non hanno ancora un voto.</string>
+    <string name="ar_overall_none">Nessun voto complessivo per ora: nessuna categoria ha abbastanza dati da confrontare.</string>
+    <string name="ar_mark_a11y">voto %1$s</string>
+    <string name="ar_no_mark">nessun voto</string>
+
+    <string name="ar_cat_screen">Batteria con schermo acceso</string>
+    <string name="ar_cat_background">Batteria in background</string>
+    <string name="ar_cat_wakeups">Risvegli e wakelock</string>
+    <string name="ar_cat_data">Dati in background</string>
+    <string name="ar_cat_storage">Archiviazione</string>
+    <string name="ar_cat_crashes">Crash e blocchi</string>
+    <string name="ar_cat_sensors">Posizione, fotocamera, microfono in background</string>
+    <string name="ar_cat_interruptions">Notifiche che disturbano</string>
+
+    <string name="ar_v_screen">%1$s all\'ora con schermo acceso</string>
+    <string name="ar_v_background">%1$s al giorno in background</string>
+    <plurals name="ar_v_wakeups">
+        <item quantity="one">%1$d risveglio al giorno</item>
+        <item quantity="other">%1$d risvegli al giorno</item>
+    </plurals>
+    <string name="ar_v_wakelock">Ha tenuto sveglio il telefono %1$s al giorno</string>
+    <string name="ar_v_data">%1$s al giorno a schermo spento</string>
+    <string name="ar_v_size">%1$s sul telefono</string>
+    <plurals name="ar_v_growth">
+        <item quantity="one">Cresciuta di %1$s in %2$d giorno</item>
+        <item quantity="other">Cresciuta di %1$s in %2$d giorni</item>
+    </plurals>
+    <string name="ar_v_crashes_none">Nessun crash o blocco in %1$d giorni</string>
+    <plurals name="ar_v_crashes">
+        <item quantity="one">%1$d crash o blocco in %2$d giorni</item>
+        <item quantity="other">%1$d crash o blocchi in %2$d giorni</item>
+    </plurals>
+    <string name="ar_v_sensors_none">Nessun uso in background in %1$d giorni</string>
+    <plurals name="ar_v_sensors">
+        <item quantity="one">%1$d uso in background (%2$s) in %3$d giorni</item>
+        <item quantity="other">%1$d usi in background (%2$s) in %3$d giorni</item>
+    </plurals>
+    <plurals name="ar_v_interruptions">
+        <item quantity="one">%1$d notifica che disturba al giorno</item>
+        <item quantity="other">%1$d notifiche che disturbano al giorno</item>
+    </plurals>
+
+    <string name="ar_more_than" formatted="false">più di %1$d %% delle tue app</string>
+    <string name="ar_more_than_all">più di tutte le altre tue app</string>
+    <string name="ar_not_more">non più delle altre tue app</string>
+    <string name="ar_low">basso in ogni caso</string>
+
+    <string name="ar_m_access">Nessun voto: richiede l\'accesso all\'utilizzo</string>
+    <string name="ar_m_grant">Nessun voto: richiede un\'autorizzazione nella pagina pro</string>
+    <string name="ar_m_off">Nessun voto: la misurazione automatica in background è disattivata (pagina pro)</string>
+    <string name="ar_m_unsupported">Nessun voto: richiede Android 11 o successivo</string>
+    <string name="ar_m_not_yet">Nessun voto: ancora nulla di registrato. Activity+ lo raccoglie mentre è in esecuzione.</string>
+    <string name="ar_m_days">Nessun voto: per ora troppi pochi giorni (%1$d registrati, ne servono %2$d)</string>
+    <string name="ar_m_little_use">Nessun voto: a schermo acceso meno di %1$d min durante la misurazione, troppo poco per un dato equo</string>
+    <string name="ar_m_new">Nessun voto: installata questa settimana, nessuna dimensione precedente da confrontare</string>
+    <string name="ar_m_apps">Nessun voto: troppe poche app da confrontare (%1$d altre con dati, ne servono %2$d)</string>
+    <string name="ar_m_not_connected">Nessun voto: non misurato in questa versione</string>
+
+    <string name="ar_scale" formatted="false">A: meno della metà delle tue app. B: fino al 75 %. C: fino al 90 %. D: fino al 97 %. F: il 3 % più alto. Le quantità piccole sono sempre A.</string>
+    <string name="ar_fair">Un voto confronta, non giudica: un\'app di navigazione ha bisogno della posizione, un gioco occupa spazio.</string>
+
+    <string name="ar_share_title">%1$s: pagella</string>
+    <string name="ar_share_marks">Voti</string>
+    <string name="ar_share_unnamed">Quest\'app</string>
+    <string name="ar_share_footer">Activity+ per Android</string>
+</resources>

@@ -29,4 +29,6 @@
     <string name="es_lang_needs_android13">Activity+ は端末の言語に従います。このアプリだけ別の言語を選ぶには Android 13 が必要です。</string>
     <string name="es_bg_setting_grant">バックグラウンドの自動計測には、プロページでパソコンからの許可が必要です。</string>
     <string name="es_widget_nothing_today">今日はまだ計測されていません</string>
+    <string name="es_notifications_off">Android で Activity+ の通知がオフになっているため、ライブの値もアラームも表示されません。計測は続けられます。</string>
+    <string name="es_notifications_open">通知設定を開く</string>
 </resources>
