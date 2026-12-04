@@ -29,7 +29,7 @@
     </plurals>
     <string name="ar_v_wakelock">A gardé le téléphone éveillé %1$s par jour</string>
     <string name="ar_v_data">%1$s par jour hors écran</string>
-    <string name="ar_v_size">%1$s sur le téléphone</string>
+    <string name="ar_v_size">%1$s hors cache</string>
     <plurals name="ar_v_growth">
         <item quantity="one">Hausse de %1$s en %2$d jour</item>
         <item quantity="other">Hausse de %1$s en %2$d jours</item>

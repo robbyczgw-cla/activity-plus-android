@@ -32,7 +32,7 @@
     </plurals>
     <string name="ar_v_wakelock">1 日あたり %1$s 端末を起こし続けた</string>
     <string name="ar_v_data">画面オフ中は 1 日あたり %1$s</string>
-    <string name="ar_v_size">端末上で %1$s</string>
+    <string name="ar_v_size">キャッシュを除き %1$s</string>
     <plurals name="ar_v_growth">
         <item quantity="other">%2$d 日間で %1$s 増えた</item>
     </plurals>

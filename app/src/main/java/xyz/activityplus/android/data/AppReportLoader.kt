@@ -93,7 +93,10 @@ object AppReportLoader {
 
         var growthDays: Double? = null
         if (snapshots.isEmpty()) {
-            val sizes = usage.filter { it.appBytes != null }.associate { it.pkg to it.storageBytes.toDouble() }
+            // Without the cache, like the daily snapshots: Android empties it on its own.
+            val sizes = usage.filter { it.appBytes != null }.associate {
+                it.pkg to ((it.appBytes ?: 0) + ((it.dataBytes ?: 0) - (it.cacheBytes ?: 0)).coerceAtLeast(0)).toDouble()
+            }
             inputs[Measure.STORAGE_SIZE] = if (sizes.isEmpty()) Input.Unavailable(Missing.NOT_RECORDED_YET) else Input.Values(sizes, absentIsZero = false)
             inputs[Measure.STORAGE_GROWTH] = Input.Unavailable(Missing.TOO_FEW_DAYS, 0)
         } else {

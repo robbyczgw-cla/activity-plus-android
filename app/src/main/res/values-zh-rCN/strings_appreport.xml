@@ -31,7 +31,7 @@
     </plurals>
     <string name="ar_v_wakelock">每天让手机保持唤醒 %1$s</string>
     <string name="ar_v_data">屏幕关闭时每天 %1$s</string>
-    <string name="ar_v_size">手机上占用 %1$s</string>
+    <string name="ar_v_size">不含缓存 %1$s</string>
     <plurals name="ar_v_growth">
         <item quantity="other">%2$d 天内增长了 %1$s</item>
     </plurals>

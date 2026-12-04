@@ -33,7 +33,7 @@
     </plurals>
     <string name="ar_v_wakelock">Mantuvo el teléfono despierto %1$s al día</string>
     <string name="ar_v_data">%1$s al día mientras no estaba en pantalla</string>
-    <string name="ar_v_size">%1$s en el teléfono</string>
+    <string name="ar_v_size">%1$s sin caché</string>
     <plurals name="ar_v_growth">
         <item quantity="one">Creció %1$s en %2$d día</item>
         <item quantity="other">Creció %1$s en %2$d días</item>
