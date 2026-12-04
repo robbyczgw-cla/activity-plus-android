@@ -127,8 +127,7 @@ object AppReportLoader {
     private fun background(context: Context, key: Key, days: List<String>): Input {
         if (!key.grant) return Input.Unavailable(Missing.NEEDS_GRANT)
         if (!key.background) return Input.Unavailable(Missing.TURNED_OFF)
-        if (!BackgroundStore.exists(context)) return Input.Unavailable(Missing.NOT_RECORDED_YET)
-        val store = BackgroundStore.get(context)
+        val store = BackgroundStore.ifExists(context) ?: return Input.Unavailable(Missing.NOT_RECORDED_YET)
         val measured = store.measuredDays(days.first(), days.last()).size
         if (measured < AppReport.MIN_DAYS) return Input.Unavailable(Missing.TOO_FEW_DAYS, measured)
         return Input.Values(store.range(days.first(), days.last()).associate { it.pkg to it.mah / measured }, absentIsZero = true)
@@ -138,8 +137,7 @@ object AppReportLoader {
     private fun wakeups(context: Context, key: Key, days: List<String>, zone: ZoneId): Pair<Input, Input> {
         fun both(i: Input) = i to i
         if (!key.counters) return both(Input.Unavailable(Missing.NEEDS_GRANT))
-        if (!WakeupStore.exists(context)) return both(Input.Unavailable(Missing.NOT_RECORDED_YET))
-        val store = WakeupStore.get(context)
+        val store = WakeupStore.ifExists(context) ?: return both(Input.Unavailable(Missing.NOT_RECORDED_YET))
         val measured = store.measuredDays(zone).count { it in days }
         if (measured < AppReport.MIN_DAYS) return both(Input.Unavailable(Missing.TOO_FEW_DAYS, measured))
         val series = store.allSeries(days.first(), days.last())

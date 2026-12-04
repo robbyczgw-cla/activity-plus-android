@@ -68,8 +68,8 @@ fun loadHistoryEvents(context: Context, from: Long, to: Long): HistoryEventData 
         !ExitLogSampler.hasGrant(context) -> CrashAccess.NO_GRANT
         else -> CrashAccess.OK
     }
-    val updates = if (UpdateLog.exists(context)) UpdateLog.get(context).events(from) else emptyList()
-    val thermal = if (ThermalStore.exists(context)) ThermalStore.get(context).events(from) else emptyList()
+    val updates = UpdateLog.ifExists(context)?.events(from).orEmpty()
+    val thermal = ThermalStore.ifExists(context)?.events(from).orEmpty()
     // Rows written before the grant was taken back are still true, so they are shown when present.
     val exits = if (crashes != CrashAccess.UNSUPPORTED && ExitStore.exists(context)) ExitStore.get(context).between(from, to) else emptyList()
     val actions = if (ActionLog.exists(context)) ActionLog.get(context).between(from, to).map { HistoryEvents.Action(it.time, it.pkg, it.kind) } else emptyList()
