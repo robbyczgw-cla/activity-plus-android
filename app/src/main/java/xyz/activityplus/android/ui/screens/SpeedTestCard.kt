@@ -59,6 +59,7 @@ fun SpeedTestCard() {
     val runs = rememberLoaded(refresh = saved) { SpeedTestStore.load(context) }.orEmpty()
 
     fun start() {
+        if (job != null) return
         message = null
         job = scope.launch {
             try {

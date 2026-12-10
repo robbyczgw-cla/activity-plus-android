@@ -173,7 +173,7 @@ object DataTransfer {
                 val table = Tables.byFile(name)
                 if (table != null && table.importable) {
                     var records = 0
-                    Csv.forEachRecord(InputStreamReader(stream, Charsets.UTF_8), limited = true) {
+                    Csv.forEachRecord(InputStreamReader(stream, Charsets.UTF_8), limited = true, maxChars = maxRecordChars(table)) {
                         records++
                         if (records - 1 + (counts[table] ?: 0) > maxRows(table)) throw LimitExceeded()
                     }
@@ -230,6 +230,9 @@ object DataTransfer {
         Tables.NET_DAYS, Tables.STORAGE_DEVICE -> 10_000
         else -> 200_000
     }
+
+    /** A saved Pro report embeds JSON for every installed app and can exceed 64 KB on phones with many apps. */
+    private fun maxRecordChars(table: Table): Int = if (table === Tables.PRO_REPORTS) 512 * 1024 else 65_536
 
     const val MAX_KEY_CHARS = 32 * 1024 * 1024
     private const val MAX_ENTRY_BYTES = 100L * 1024 * 1024
@@ -398,7 +401,7 @@ object DataTransfer {
         sink.transaction(table) {
             val existing = sink.existingKeys(table)
             var records = 0
-            Csv.forEachRecord(reader, limited = true) { record ->
+            Csv.forEachRecord(reader, limited = true, maxChars = maxRecordChars(table)) { record ->
                 if (++records > maxRows(table) + 1) throw LimitExceeded()
                 val m = merger
                 if (m == null) merger = Merger(table, record, existing, nowMillis)

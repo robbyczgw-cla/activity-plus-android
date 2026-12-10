@@ -77,6 +77,7 @@ class WeeklyReportTest {
         assertEquals(Change(Trend.NEW), WeeklyReport.change(10.0, 0.0, true, true))
         assertEquals(Change(Trend.NONE), WeeklyReport.change(10.0, 0.0, true, false))
         assertEquals(Change(Trend.NONE), WeeklyReport.change(10.0, 5.0, false, true))
+        assertEquals(Change(Trend.UP, 999), WeeklyReport.change(500.0, 0.0001, true, true))
     }
 
     @Test fun topFiveSortedWithChangeAndNew() {

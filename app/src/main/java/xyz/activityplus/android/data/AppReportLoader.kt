@@ -46,6 +46,10 @@ object AppReportLoader {
     private const val KEEP_MS = 5 * 60_000L
     @Volatile private var cached: Triple<Key, Long, Loaded>? = null
 
+    fun forget() {
+        cached = null
+    }
+
     fun load(context: Context, now: Long = System.currentTimeMillis()): Loaded {
         val key = Key(
             ActivityPlusApp.dayKey(now), ForegroundTracker.hasUsageAccess(context), ProShell.hasComputerGrant(context),
@@ -71,7 +75,7 @@ object AppReportLoader {
         // Storage: the daily snapshots when there are some (sizes and growth), else Android's sizes now.
         val snapshots = runCatching { StorageGrowthStore.get(context).apps(today.minusDays(AppReport.DAYS + 1L)) }.getOrDefault(emptyList())
         // Interrupting notifications ride along the same pass over the usage events.
-        val counter = Interrupters.Counter(fromMillis, ActivityPlusApp::dayKey)
+        val counter = Interrupters.Counter(fromMillis, ActivityPlusApp::dayKey, excludePackage = context.packageName)
         val usage = app.usage.read(fromMillis, now, withStorage = snapshots.isEmpty(), interruptions = counter)
         val population = usage.filter { !it.system && !it.pkg.startsWith("#") }.map { it.pkg }.toSet()
 
@@ -85,11 +89,13 @@ object AppReportLoader {
             absentIsZero = false, absent = Missing.TOO_LITTLE_USE,
         )
 
-        inputs[Measure.BACKGROUND_MAH] = background(context, key, days)
-        wakeups(context, key, days, zone).let { (w, l) -> inputs[Measure.WAKEUPS] = w; inputs[Measure.WAKELOCK] = l }
-        inputs[Measure.PROBLEM_EXITS] = exits(context, now)
+        inputs[Measure.BACKGROUND_MAH] = runCatching { background(context, key, days) }.getOrDefault(Input.Unavailable(Missing.NOT_RECORDED_YET))
+        runCatching { wakeups(context, key, days, zone) }
+            .getOrDefault(Input.Unavailable(Missing.NOT_RECORDED_YET) to Input.Unavailable(Missing.NOT_RECORDED_YET))
+            .let { (w, l) -> inputs[Measure.WAKEUPS] = w; inputs[Measure.WAKELOCK] = l }
+        inputs[Measure.PROBLEM_EXITS] = runCatching { exits(context, now) }.getOrDefault(Input.Unavailable(Missing.NOT_RECORDED_YET))
         val sensors = HashMap<String, List<Sensor>>()
-        inputs[Measure.SENSOR_BACKGROUND] = sensorUse(context, key, fromMillis, now, sensors)
+        inputs[Measure.SENSOR_BACKGROUND] = runCatching { sensorUse(context, key, fromMillis, now, sensors) }.getOrDefault(Input.Unavailable(Missing.NOT_RECORDED_YET))
 
         var growthDays: Double? = null
         if (snapshots.isEmpty()) {

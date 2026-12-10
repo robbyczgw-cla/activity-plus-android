@@ -24,7 +24,7 @@ object InterruptionReader {
     fun week(context: Context, now: Long = System.currentTimeMillis()): Interrupters.Tally? {
         if (!ForegroundTracker.hasUsageAccess(context)) return null
         last?.let { (time, tally) -> if (now - time in 0 until KEEP_MS) return tally }
-        return scan(context, now, null).also { last = now to it }
+        return scan(context, now, null, excludePackage = context.packageName).also { last = now to it }
     }
 
     /**
@@ -33,12 +33,12 @@ object InterruptionReader {
      */
     fun selfTest(context: Context, now: Long = System.currentTimeMillis()): Pair<Interrupters.Tally, Map<Int, Int>> {
         val types = HashMap<Int, Int>()
-        return scan(context, now, types) to types.toSortedMap()
+        return scan(context, now, types, excludePackage = null) to types.toSortedMap()
     }
 
-    private fun scan(context: Context, now: Long, types: MutableMap<Int, Int>?): Interrupters.Tally {
+    private fun scan(context: Context, now: Long, types: MutableMap<Int, Int>?, excludePackage: String?): Interrupters.Tally {
         val from = ActivityPlusApp.startOfDay(now) - (DAYS - 1) * 86_400_000L
-        val counter = Interrupters.Counter(from, ActivityPlusApp::dayKey)
+        val counter = Interrupters.Counter(from, ActivityPlusApp::dayKey, excludePackage = excludePackage)
         val events = context.getSystemService(UsageStatsManager::class.java).queryEvents(from, now) ?: return counter.result()
         val e = UsageEvents.Event()
         while (events.hasNextEvent()) {

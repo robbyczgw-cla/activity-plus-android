@@ -17,17 +17,18 @@ import xyz.activityplus.android.core.MediaCheck.Kind
  * Reads the media list from MediaStore and, on request, hashes duplicate candidates in full. Everything stays on the phone.
  */
 object MediaLoader {
-    private val columns = arrayOf(
-        MediaStore.MediaColumns._ID,
-        MediaStore.MediaColumns.DISPLAY_NAME,
-        MediaStore.MediaColumns.SIZE,
-        MediaStore.MediaColumns.MIME_TYPE,
-        MediaStore.MediaColumns.DATE_TAKEN,
-        MediaStore.MediaColumns.DATE_ADDED,
-        MediaStore.MediaColumns.DATE_MODIFIED,
-        MediaStore.MediaColumns.RELATIVE_PATH,
-        MediaStore.MediaColumns.DURATION,
-    )
+    private fun columns(kind: Kind): Array<String> = buildList {
+        add(MediaStore.MediaColumns._ID)
+        add(MediaStore.MediaColumns.DISPLAY_NAME)
+        add(MediaStore.MediaColumns.SIZE)
+        add(MediaStore.MediaColumns.MIME_TYPE)
+        add(MediaStore.MediaColumns.DATE_ADDED)
+        add(MediaStore.MediaColumns.DATE_MODIFIED)
+        add(MediaStore.MediaColumns.RELATIVE_PATH)
+        // Android 10 and some OEM providers omit DURATION on images or DATE_TAKEN on audio.
+        if (kind != Kind.AUDIO) add(MediaStore.MediaColumns.DATE_TAKEN)
+        if (kind != Kind.IMAGE) add(MediaStore.MediaColumns.DURATION)
+    }.toTypedArray()
 
     private fun collection(kind: Kind): Uri = when (kind) {
         Kind.IMAGE -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
@@ -49,31 +50,31 @@ object MediaLoader {
     private fun read(context: Context, kind: Kind): List<Item> {
         val out = ArrayList<Item>()
         try {
-            context.contentResolver.query(collection(kind), columns, null, null, null)?.use { c ->
+            context.contentResolver.query(collection(kind), columns(kind), null, null, null)?.use { c ->
                 val id = c.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
-                val name = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
+                val name = c.getColumnIndex(MediaStore.MediaColumns.DISPLAY_NAME)
                 val size = c.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
-                val mime = c.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)
-                val taken = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_TAKEN)
-                val added = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_ADDED)
-                val modified = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_MODIFIED)
-                val path = c.getColumnIndexOrThrow(MediaStore.MediaColumns.RELATIVE_PATH)
-                val duration = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DURATION)
+                val mime = c.getColumnIndex(MediaStore.MediaColumns.MIME_TYPE)
+                val taken = c.getColumnIndex(MediaStore.MediaColumns.DATE_TAKEN)
+                val added = c.getColumnIndex(MediaStore.MediaColumns.DATE_ADDED)
+                val modified = c.getColumnIndex(MediaStore.MediaColumns.DATE_MODIFIED)
+                val path = c.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH)
+                val duration = c.getColumnIndex(MediaStore.MediaColumns.DURATION)
                 while (c.moveToNext()) {
                     val bytes = c.getLong(size)
                     if (bytes <= 0) continue
                     out += Item(
                         id = c.getLong(id),
                         kind = kind,
-                        name = c.getString(name) ?: "",
+                        name = if (name >= 0) c.getString(name) ?: "" else "",
                         size = bytes,
-                        mime = c.getString(mime) ?: "",
-                        takenMillis = c.getLong(taken),
+                        mime = if (mime >= 0) c.getString(mime) ?: "" else "",
+                        takenMillis = if (taken >= 0) c.getLong(taken) else 0L,
                         // DATE_ADDED and DATE_MODIFIED are in seconds, DATE_TAKEN in milliseconds.
-                        addedMillis = c.getLong(added) * 1000,
-                        modifiedMillis = c.getLong(modified) * 1000,
-                        path = c.getString(path) ?: "",
-                        durationMillis = c.getLong(duration),
+                        addedMillis = if (added >= 0) c.getLong(added) * 1000 else 0L,
+                        modifiedMillis = if (modified >= 0) c.getLong(modified) * 1000 else 0L,
+                        path = if (path >= 0) c.getString(path) ?: "" else "",
+                        durationMillis = if (duration >= 0) c.getLong(duration) else 0L,
                     )
                 }
             }

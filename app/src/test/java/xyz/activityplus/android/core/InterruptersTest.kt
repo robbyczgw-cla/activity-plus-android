@@ -126,12 +126,24 @@ class InterruptersTest {
         assertEquals(listOf("chat", "mail"), Interrupters.noisy(day).map { it.pkg })
     }
 
+    @Test fun ownPackageIsExcludedFromCountsButStillProvesReporting() {
+        val c = Interrupters.Counter(start, dayOf, excludePackage = "xyz.activityplus.android")
+        c.add(SCREEN_NON_INTERACTIVE, "android", start)
+        c.add(NOTIFICATION_INTERRUPTION, "xyz.activityplus.android", start + hour)
+        c.add(SCREEN_INTERACTIVE, "android", start + hour + 1_000)
+        c.add(NOTIFICATION_INTERRUPTION, "chat", start + 2 * hour)
+        val t = c.result()
+        assertEquals(2, t.events)
+        assertEquals(listOf(Count("chat", 1, 0)), t.total())
+    }
+
     @Test fun diagnosisNamesTwoNoisyAppsAtMostAndOpensTheirNotificationSettings() {
-        val noisy = listOf(Count("chat", 80, 5), Count("mail", 60, 0), Count("news", 55, 0)).map { it to it.pkg.uppercase() }
+        val noisy = listOf(Count("xyz.activityplus.android", 99, 0), Count("chat", 80, 5), Count("mail", 60, 0), Count("news", 55, 0)).map { it to it.pkg.uppercase() }
         val f = Diagnosis.run(
             Diagnosis.Input(
                 60_000_000_000L, 128_000_000_000L, 3_000_000_000L, 250_000_000L, false, ThermalStatus.NONE, 30.0, false, 3600,
-                0.95, BatteryHealth.GOOD, 1f, null, emptyList(), emptyMap(), 4000.0, 3.9, start, noisyApps = noisy,
+                0.95, BatteryHealth.GOOD, 1f, null, emptyList(), emptyMap(), 4000.0, 3.9, start,
+                ownPackage = "xyz.activityplus.android", noisyApps = noisy,
             )
         ).filter { it.kind == Diagnosis.Kind.NOISY_NOTIFICATIONS }
         assertEquals(listOf("CHAT", "MAIL"), f.map { it.app })

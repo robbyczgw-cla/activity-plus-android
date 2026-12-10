@@ -157,26 +157,31 @@ data class HardwareInfo(
             runCatching {
                 val display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
                 val version = IntArray(2)
-                EGL14.eglInitialize(display, version, 0, version, 1)
+                if (display == EGL14.EGL_NO_DISPLAY || !EGL14.eglInitialize(display, version, 0, version, 1)) return@runCatching
                 val attribs = intArrayOf(
                     EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
                     EGL14.EGL_SURFACE_TYPE, EGL14.EGL_PBUFFER_BIT, EGL14.EGL_NONE,
                 )
                 val configs = arrayOfNulls<android.opengl.EGLConfig>(1)
                 val count = IntArray(1)
-                EGL14.eglChooseConfig(display, attribs, 0, configs, 0, 1, count, 0)
+                if (!EGL14.eglChooseConfig(display, attribs, 0, configs, 0, 1, count, 0) || count[0] <= 0) return@runCatching
+                val config = configs[0] ?: return@runCatching
                 val ctx = EGL14.eglCreateContext(
-                    display, configs[0], EGL14.EGL_NO_CONTEXT,
+                    display, config, EGL14.EGL_NO_CONTEXT,
                     intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE), 0,
                 )
-                val surface = EGL14.eglCreatePbufferSurface(display, configs[0], intArrayOf(EGL14.EGL_WIDTH, 1, EGL14.EGL_HEIGHT, 1, EGL14.EGL_NONE), 0)
-                EGL14.eglMakeCurrent(display, surface, surface, ctx)
-                renderer = GLES20.glGetString(GLES20.GL_RENDERER)
-                vendor = GLES20.glGetString(GLES20.GL_VENDOR)
-                EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
-                EGL14.eglDestroySurface(display, surface)
-                EGL14.eglDestroyContext(display, ctx)
-                EGL14.eglTerminate(display)
+                val surface = EGL14.eglCreatePbufferSurface(display, config, intArrayOf(EGL14.EGL_WIDTH, 1, EGL14.EGL_HEIGHT, 1, EGL14.EGL_NONE), 0)
+                try {
+                    if (ctx != EGL14.EGL_NO_CONTEXT && surface != EGL14.EGL_NO_SURFACE && EGL14.eglMakeCurrent(display, surface, surface, ctx)) {
+                        renderer = GLES20.glGetString(GLES20.GL_RENDERER)
+                        vendor = GLES20.glGetString(GLES20.GL_VENDOR)
+                    }
+                } finally {
+                    // Never eglTerminate(EGL_DEFAULT_DISPLAY): HWUI / Compose shares it across the process.
+                    EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
+                    if (surface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, surface)
+                    if (ctx != EGL14.EGL_NO_CONTEXT) EGL14.eglDestroyContext(display, ctx)
+                }
             }
             val am = context.getSystemService(ActivityManager::class.java)
             val gles = am.deviceConfigurationInfo.reqGlEsVersion.let { "${it shr 16}.${it and 0xffff}" }

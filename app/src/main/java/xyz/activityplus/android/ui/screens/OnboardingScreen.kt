@@ -1,5 +1,8 @@
 package xyz.activityplus.android.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -44,14 +47,19 @@ import xyz.activityplus.android.core.WindowLayout
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.Note
+import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.rememberUsageAccess
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
+import xyz.activityplus.android.ui.theme.forGraphic
 
 @Composable
 fun OnboardingScreen(onRequestNotifications: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
     val access = rememberUsageAccess()
+    val resumes = rememberResumes()
+    val notifGranted = Build.VERSION.SDK_INT < 33 || resumes >= 0 &&
+        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     // Two halves instead of one long column: in landscape the page is wide but short, so the intro
     // stays on the left and the steps (with the start button) sit next to it.
     val intro: @Composable ColumnScope.() -> Unit = {
@@ -78,7 +86,7 @@ fun OnboardingScreen(onRequestNotifications: () -> Unit, onDone: () -> Unit) {
         Card {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.onb_access_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                if (access) Icon(Icons.Outlined.CheckCircle, null, tint = Metric.Energy)
+                if (access) Icon(Icons.Outlined.CheckCircle, null, tint = Metric.Energy.forGraphic())
             }
             Note(stringResource(R.string.access_body))
             if (!access) {
@@ -87,11 +95,18 @@ fun OnboardingScreen(onRequestNotifications: () -> Unit, onDone: () -> Unit) {
                 }
             }
         }
-        Card {
-            Text(stringResource(R.string.onb_notif_title), style = MaterialTheme.typography.titleMedium)
-            Note(stringResource(R.string.onb_notif_body))
-            OutlinedButton(onClick = onRequestNotifications, modifier = Modifier.padding(top = 8.dp)) {
-                Text(stringResource(R.string.onb_notif_button))
+        if (Build.VERSION.SDK_INT >= 33) {
+            Card {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.onb_notif_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    if (notifGranted) Icon(Icons.Outlined.CheckCircle, null, tint = Metric.Energy.forGraphic())
+                }
+                Note(stringResource(R.string.onb_notif_body))
+                if (!notifGranted) {
+                    OutlinedButton(onClick = onRequestNotifications, modifier = Modifier.padding(top = 8.dp)) {
+                        Text(stringResource(R.string.onb_notif_button))
+                    }
+                }
             }
         }
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {

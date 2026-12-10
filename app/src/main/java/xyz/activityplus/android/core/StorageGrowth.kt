@@ -118,16 +118,18 @@ object StorageGrowth {
             val start = baseFor(sorted, latest, window) ?: continue
             val windowDays = (latest.timeMillis - start.timeMillis).toDouble() / DAY_MS
             if (windowDays <= 0) continue
-            val first = sorted.first()
-            val baselineDays = (start.timeMillis - first.timeMillis).toDouble() / DAY_MS
+            val earlier = sorted.filter { it.timeMillis < start.timeMillis }
             for ((pkg, now) in latest.apps) {
                 val then = start.apps[pkg] ?: continue
                 val grown = now.sizeBytes - then.sizeBytes
                 if (grown >= BIG_BYTES) {
                     out += pkg; continue
                 }
-                if (grown < MIN_RELATIVE_BYTES || baselineDays < MIN_BASELINE_DAYS) continue
-                val old = first.apps[pkg] ?: continue
+                if (grown < MIN_RELATIVE_BYTES) continue
+                val firstForPkg = earlier.firstOrNull { pkg in it.apps } ?: continue
+                val baselineDays = (start.timeMillis - firstForPkg.timeMillis).toDouble() / DAY_MS
+                if (baselineDays < MIN_BASELINE_DAYS) continue
+                val old = firstForPkg.apps[pkg] ?: continue
                 val usualPerDay = ((then.sizeBytes - old.sizeBytes) / baselineDays).coerceAtLeast(0.0)
                 if (grown >= FACTOR * usualPerDay * windowDays) out += pkg
             }

@@ -16,5 +16,9 @@ object SpeedTestStore {
         prefs(context).edit().putString(KEY, SpeedTest.encode(SpeedTest.withRun(load(context), run))).apply()
     }
 
+    fun clear(context: Context) {
+        prefs(context).edit().remove(KEY).apply()
+    }
+
     private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 }

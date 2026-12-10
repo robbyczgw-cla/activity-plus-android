@@ -9,6 +9,7 @@ import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.MainActivity
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.BatteryMath
+import xyz.activityplus.android.core.ChargeStatus
 import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.core.Snapshot
 import xyz.activityplus.android.core.ThermalStatus
@@ -38,14 +39,15 @@ class AlertEngine(private val context: Context, private val prefs: Prefs) {
                 else context.getString(R.string.alert_hot_body))
         }
 
-        if (s.storage.freeFraction < 0.05) {
+        if (s.storage.totalBytes > 0 && s.storage.freeFraction < 0.05) {
             notify("storage", now, 24 * HOUR, context.getString(R.string.alert_storage_title),
                 context.getString(R.string.alert_storage_body, Format.bytes(s.storage.freeBytes).toString()))
         }
 
-        // Plugged in, yet the battery loses charge for five minutes.
+        // Plugged in, yet the battery loses charge for five minutes (not when held at a charge limit or full).
         val current = b.currentMa
-        if (b.plugged && current != null && current < -50) {
+        val activePlug = b.plugged && b.status != ChargeStatus.FULL && b.status != ChargeStatus.NOT_CHARGING
+        if (activePlug && current != null && current < -50) {
             if (plugDrainSince == 0L) plugDrainSince = now
             if (now - plugDrainSince >= 5 * MINUTE) {
                 notify("plugdrain", now, 6 * HOUR, context.getString(R.string.alert_plugdrain_title),

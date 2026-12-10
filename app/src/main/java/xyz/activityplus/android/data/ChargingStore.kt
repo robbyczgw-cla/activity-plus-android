@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.CapacityEstimate
 import xyz.activityplus.android.core.ChargerMeasurement
 
@@ -78,8 +79,17 @@ class ChargingStore private constructor(context: Context) : SQLiteOpenHelper(con
         return out
     }
 
+    fun clear() {
+        writableDatabase.transaction {
+            delete("charger_tests", null, null)
+            delete("capacity", null, null)
+        }
+    }
+
     companion object {
         @Volatile private var instance: ChargingStore? = null
+
+        fun exists(context: Context) = context.getDatabasePath("charging.db").exists()
 
         fun get(context: Context): ChargingStore =
             instance ?: synchronized(this) { instance ?: ChargingStore(context.applicationContext).also { instance = it } }

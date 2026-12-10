@@ -110,13 +110,18 @@ object ChargingHabits {
         var warm = 0.0
         var hot = 0.0
         var deep = 0
+        var deepArmed = s.first().level >= LOW_LEVEL
         for (i in 0 until s.size - 1) {
             val a = s[i]
             val b = s[i + 1]
             val gap = b.ts - a.ts
             if (gap <= 0) continue
-            // Going under 10 % while on battery is one deep discharge; charging back up in between counts again.
-            if (a.level >= LOW_LEVEL && b.level < LOW_LEVEL && spanOf[i + 1] < 0) deep++
+            // Going under 10 % while on battery is one deep discharge; bounce at 9-10 % counts once until recharged past 15 %.
+            if (b.level >= LOW_LEVEL + 0.05 || spanOf[i + 1] >= 0) deepArmed = true
+            else if (deepArmed && b.level < LOW_LEVEL && spanOf[i + 1] < 0) {
+                deep++
+                deepArmed = false
+            }
             if (gap > MAX_GAP_MILLIS || spanOf[i] < 0 || spanOf[i] != spanOf[i + 1]) continue
             val seconds = gap / 1000.0
             if (a.level >= FULL_LEVEL) full += seconds
@@ -163,7 +168,7 @@ object ChargingHabits {
      * range from the slope's standard error says how sure the figure is.
      */
     fun ageing(estimates: List<CapacityEstimate>, designMah: Double?): Ageing {
-        val pts = estimates.sortedBy { it.timeMillis }
+        val pts = estimates.filter { it.mah.isFinite() && it.mah > 0 }.sortedBy { it.timeMillis }
         val spanDays = if (pts.size < 2) 0.0 else (pts.last().timeMillis - pts.first().timeMillis) / DAY_MILLIS.toDouble()
         if (pts.size < MIN_MEASUREMENTS || spanDays < MIN_SPAN_DAYS) return Ageing.NotYet(pts.size, spanDays)
 

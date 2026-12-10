@@ -60,8 +60,11 @@ data class BatteryState(
 
     /** Seconds until full (charging) or empty (discharging) at the current average rate. */
     val timeLeftSeconds: Long?
-        get() = if (charging) chargeTimeRemainingSeconds ?: BatteryMath.secondsToFull(levelFraction, percentPerHour)
-        else BatteryMath.secondsToEmpty(levelFraction, percentPerHour)
+        get() = when {
+            charging -> chargeTimeRemainingSeconds ?: BatteryMath.secondsToFull(levelFraction, percentPerHour)
+            plugged -> null
+            else -> BatteryMath.secondsToEmpty(levelFraction, percentPerHour)
+        }
 
     val healthFraction: Double?
         get() {

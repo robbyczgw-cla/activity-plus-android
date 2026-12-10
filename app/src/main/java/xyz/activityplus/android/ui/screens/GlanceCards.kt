@@ -60,6 +60,8 @@ import xyz.activityplus.android.ui.components.SectionTitle
 import xyz.activityplus.android.ui.rememberLoaded
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
+import xyz.activityplus.android.ui.theme.forGraphic
+import xyz.activityplus.android.ui.theme.forText
 import java.time.LocalTime
 
 /*
@@ -204,12 +206,12 @@ private fun GlanceRow(line: Glance.Line, fahrenheit: Boolean, onTarget: (Glance.
         is Glance.Line.Level -> {
             label = stringResource(R.string.glance_label_battery)
             main = outlookText(context, line.fact)
-            leading = { Text(Format.percent(line.fact.fraction), style = MaterialTheme.typography.titleMedium, color = Metric.Energy) }
+            leading = { Text(Format.percent(line.fact.fraction), style = MaterialTheme.typography.titleMedium, color = Metric.Energy.forText()) }
         }
         is Glance.Line.Night -> {
             label = stringResource(R.string.bg_night_title)
             main = nightText(context, line.fact)
-            leading = { Icon(Icons.Outlined.Bedtime, null, tint = if (line.good) Metric.Energy else Metric.Warn) }
+            leading = { Icon(Icons.Outlined.Bedtime, null, tint = (if (line.good) Metric.Energy else Metric.Warn).forGraphic()) }
         }
         is Glance.Line.TopApp -> {
             label = stringResource(R.string.glance_label_top)
@@ -219,12 +221,12 @@ private fun GlanceRow(line: Glance.Line, fahrenheit: Boolean, onTarget: (Glance.
         is Glance.Line.Heads -> {
             label = stringResource(R.string.glance_label_heads)
             main = FindingText.of(context, line.finding, fahrenheit).title
-            leading = { Icon(Icons.Outlined.WarningAmber, null, tint = Metric.Warn) }
+            leading = { Icon(Icons.Outlined.WarningAmber, null, tint = Metric.Warn.forGraphic()) }
         }
         is Glance.Line.Unusual -> {
             label = stringResource(R.string.glance_label_heads)
             main = stringResource(R.string.glance_unusual, appName(context, line.pkg, emptyMap()))
-            leading = { Icon(Icons.Outlined.WarningAmber, null, tint = Metric.Warn) }
+            leading = { Icon(Icons.Outlined.WarningAmber, null, tint = Metric.Warn.forGraphic()) }
         }
     }
     Row(

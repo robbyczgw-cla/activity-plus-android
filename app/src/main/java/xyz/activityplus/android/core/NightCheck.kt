@@ -379,7 +379,9 @@ object NightCheck {
             val w = window(date, zone)
             val inWindow = spans.filter { it.endMillis > w.first && it.startMillis < w.last }
             val night = pick(spans, date, zone)
-            val charged = inWindow.filter { it.plugged }.sumOf { it.durationMs }
+            val charged = inWindow.filter { it.plugged }.sumOf {
+                (minOf(it.endMillis, w.last) - maxOf(it.startMillis, w.first)).coerceAtLeast(0L)
+            }
             val usual = usual(previous)
             val m = night?.let { measure(it, capacityMah) }
             val enough = m != null && m.asleepMs >= MIN_NIGHT_MS

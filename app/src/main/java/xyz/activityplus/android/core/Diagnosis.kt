@@ -197,7 +197,7 @@ object Diagnosis {
         }
 
         // Not a fault, so only info: but each one costs attention, and the screen-ons cost battery.
-        i.noisyApps.take(2).forEach { (c, label) ->
+        i.noisyApps.filter { it.first.pkg != i.ownPackage }.take(2).forEach { (c, label) ->
             out += Finding(
                 Kind.NOISY_NOTIFICATIONS, Severity.INFO, Fix.NOTIFICATION_SETTINGS, c.pkg, label,
                 values = mapOf("times" to c.times.toDouble(), "screenOn" to c.screenOn.toDouble()),

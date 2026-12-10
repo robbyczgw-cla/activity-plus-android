@@ -100,7 +100,7 @@ fun loadApps(days: Int, withStorage: Boolean): AppsData {
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
     val firstDay = today.minusDays(days - 1L)
     val from = firstDay.atStartOfDay(zone).toInstant().toEpochMilli()
-    val interruptions = Interrupters.Counter(from, ActivityPlusApp::dayKey)
+    val interruptions = Interrupters.Counter(from, ActivityPlusApp::dayKey, excludePackage = app.packageName)
     val apps = app.usage.read(from, now, withStorage, interruptions)
     val energy = app.history.energy(firstDay.toString(), today.toString())
         .associate { it.pkg to (it.mwh to it.seconds) }

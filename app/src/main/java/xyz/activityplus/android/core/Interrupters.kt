@@ -80,7 +80,11 @@ object Interrupters {
      * for something else. Counts what happened at or after [from]; earlier events only tell whether the
      * screen was on. [dayOf] turns a time into the day key.
      */
-    class Counter(private val from: Long, private val dayOf: (Long) -> String) {
+    class Counter(
+        private val from: Long,
+        private val dayOf: (Long) -> String,
+        private val excludePackage: String? = null,
+    ) {
         private val counts = HashMap<String, HashMap<String, IntArray>>()
         private val usedDays = HashSet<String>()
         private var events = 0
@@ -93,10 +97,11 @@ object Interrupters {
             when (type) {
                 NOTIFICATION_INTERRUPTION -> {
                     if (pkg == null) return
-                    if (time >= from) {
-                        events++
-                        bump(time, pkg)[0]++
-                    }
+                    if (time >= from) events++
+                    // The own package's ongoing status bar notification still proves the phone reports
+                    // type 12 events, but must not show up as an interrupting app.
+                    if (pkg == excludePackage) return
+                    if (time >= from) bump(time, pkg)[0]++
                     // The latest one before the screen comes on gets the credit.
                     if (screenOn != true) {
                         pendingPkg = pkg

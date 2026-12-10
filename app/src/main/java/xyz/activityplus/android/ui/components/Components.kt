@@ -125,21 +125,24 @@ fun CardHeader(title: String, color: Color, icon: ImageVector? = null, caption: 
             val cp = captionBox?.measure(Constraints())
             val h = maxOf(t.height, cp?.height ?: 0)
             return@Layout layout(t.width + (cp?.let { gap + it.width } ?: 0), h) {
-                t.place(0, (h - t.height) / 2)
-                cp?.place(t.width + gap, (h - cp.height) / 2)
+                t.placeRelative(0, (h - t.height) / 2)
+                cp?.placeRelative(t.width + gap, (h - cp.height) / 2)
             }
         }
         if (captionBox == null) {
             val t = titleBox.measure(Constraints(maxWidth = c.maxWidth))
-            return@Layout layout(c.maxWidth, t.height) { t.place(0, 0) }
+            return@Layout layout(c.maxWidth, t.height) { t.placeRelative(0, 0) }
         }
-        val wanted = titleBox.maxIntrinsicWidth(Constraints.Infinity) + gap + captionBox.maxIntrinsicWidth(Constraints.Infinity)
-        if (wanted > c.maxWidth && fontScale >= LARGE_TEXT) {
+        val titleWanted = titleBox.maxIntrinsicWidth(Constraints.Infinity)
+        val captionWanted = captionBox.maxIntrinsicWidth(Constraints.Infinity)
+        val wanted = titleWanted + gap + captionWanted
+        val minCaption = captionWanted.coerceAtMost(56.dp.roundToPx())
+        if (wanted > c.maxWidth && (fontScale >= LARGE_TEXT || c.maxWidth - gap - titleWanted < minCaption)) {
             val t = titleBox.measure(Constraints(maxWidth = c.maxWidth))
             val cp = captionBox.measure(Constraints(maxWidth = c.maxWidth))
             layout(c.maxWidth, t.height + cp.height) {
-                t.place(0, 0)
-                cp.place(c.maxWidth - cp.width, t.height)
+                t.placeRelative(0, 0)
+                cp.placeRelative(c.maxWidth - cp.width, t.height)
             }
         } else {
             // The title comes first, the caption gets what is left (and is cut when that is little).
@@ -147,8 +150,8 @@ fun CardHeader(title: String, color: Color, icon: ImageVector? = null, caption: 
             val cp = captionBox.measure(Constraints(maxWidth = (c.maxWidth - gap - t.width).coerceAtLeast(0)))
             val h = maxOf(t.height, cp.height)
             layout(c.maxWidth, h) {
-                t.place(0, (h - t.height) / 2)
-                cp.place(c.maxWidth - cp.width, (h - cp.height) / 2)
+                t.placeRelative(0, (h - t.height) / 2)
+                cp.placeRelative(c.maxWidth - cp.width, (h - cp.height) / 2)
             }
         }
     }
@@ -209,7 +212,7 @@ fun StatLine(label: String, value: String, valueColor: Color = Color.Unspecified
             val l = measurables[0].measure(Constraints())
             val v = measurables[1].measure(Constraints())
             val h = maxOf(l.height, v.height)
-            return@Layout layout(l.width + gap + v.width, h) { l.place(0, (h - l.height) / 2); v.place(l.width + gap, (h - v.height) / 2) }
+            return@Layout layout(l.width + gap + v.width, h) { l.placeRelative(0, (h - l.height) / 2); v.placeRelative(l.width + gap, (h - v.height) / 2) }
         }
         if (fontScale >= LARGE_TEXT &&
             measurables[0].maxIntrinsicWidth(Constraints.Infinity) + gap + measurables[1].maxIntrinsicWidth(Constraints.Infinity) > c.maxWidth
@@ -218,16 +221,16 @@ fun StatLine(label: String, value: String, valueColor: Color = Color.Unspecified
             val l = measurables[0].measure(Constraints(maxWidth = c.maxWidth))
             val v = measurables[1].measure(Constraints(maxWidth = c.maxWidth))
             return@Layout layout(c.maxWidth, l.height + v.height) {
-                l.place(0, 0)
-                v.place(c.maxWidth - v.width, l.height)
+                l.placeRelative(0, 0)
+                v.placeRelative(c.maxWidth - v.width, l.height)
             }
         }
         val v = measurables[1].measure(Constraints(maxWidth = (c.maxWidth * 0.62f).toInt()))
         val l = measurables[0].measure(Constraints(maxWidth = (c.maxWidth - v.width - gap).coerceAtLeast(0)))
         val h = maxOf(l.height, v.height)
         layout(c.maxWidth, h) {
-            l.place(0, (h - l.height) / 2)
-            v.place(c.maxWidth - v.width, (h - v.height) / 2)
+            l.placeRelative(0, (h - l.height) / 2)
+            v.placeRelative(c.maxWidth - v.width, (h - v.height) / 2)
         }
     }
 }

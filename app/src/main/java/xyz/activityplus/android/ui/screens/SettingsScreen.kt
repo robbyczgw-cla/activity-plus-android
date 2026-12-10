@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,24 +34,32 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import xyz.activityplus.android.BuildConfig
 import xyz.activityplus.android.R
+import xyz.activityplus.android.core.Db
 import xyz.activityplus.android.core.Format
-import xyz.activityplus.android.data.BackgroundStore
-import xyz.activityplus.android.data.WakeupStore
-import xyz.activityplus.android.data.SelfCostStore
 import xyz.activityplus.android.data.ActionLog
+import xyz.activityplus.android.data.AppReportLoader
+import xyz.activityplus.android.data.BackgroundStore
+import xyz.activityplus.android.data.ChargingStore
+import xyz.activityplus.android.data.ColorMode
+import xyz.activityplus.android.data.ExitStore
+import xyz.activityplus.android.data.MAX_STATUS_ITEMS
 import xyz.activityplus.android.data.NightStore
-import xyz.activityplus.android.data.UpdateLog
+import xyz.activityplus.android.data.PowerRailStore
+import xyz.activityplus.android.data.SelfCostStore
+import xyz.activityplus.android.data.SensorLogStore
+import xyz.activityplus.android.data.SpeedTestStore
+import xyz.activityplus.android.data.StatusItem
+import xyz.activityplus.android.data.StorageGrowthStore
 import xyz.activityplus.android.data.ThermalStore
 import xyz.activityplus.android.data.UpdateLoader
+import xyz.activityplus.android.data.UpdateLog
+import xyz.activityplus.android.data.WakeupStore
 import xyz.activityplus.android.data.WeeklyLoader
-import xyz.activityplus.android.data.PowerRailStore
-import xyz.activityplus.android.data.SensorLogStore
-import xyz.activityplus.android.data.StorageGrowthStore
-import xyz.activityplus.android.data.ColorMode
-import xyz.activityplus.android.data.MAX_STATUS_ITEMS
-import xyz.activityplus.android.data.StatusItem
 import xyz.activityplus.android.pro.ProShell
 import xyz.activityplus.android.service.MonitorService
 import xyz.activityplus.android.ui.Actions
@@ -68,11 +77,12 @@ import xyz.activityplus.android.ui.theme.forText
 @Composable
 fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () -> Unit, onSelfTest: () -> Unit = {}) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val settings = rememberSettings()
     val (s, _) = rememberLive()
     var confirmClear by remember { mutableStateOf(false) }
     var cleared by remember { mutableStateOf(0) }
-    val historySize = rememberLoaded(cleared) { app.history.sizeBytes(context) }
+    val historySize = rememberLoaded(cleared) { allHistoryBytes(context) }
 
     Screen(
         title = stringResource(R.string.settings),
@@ -238,21 +248,11 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
             text = { Text(stringResource(R.string.set_clear_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
-                    if (ActionLog.exists(context)) ActionLog.get(context).clear()
-                    app.history.clear()
-                    BackgroundStore.ifExists(context)?.clear()
-                    WakeupStore.ifExists(context)?.clear()
-                    if (xyz.activityplus.android.data.ExitStore.exists(context)) xyz.activityplus.android.data.ExitStore.get(context).clear()
-                    NightStore.ifExists(context)?.clear()
-                    UpdateLog.ifExists(context)?.clear()
-                    ThermalStore.ifExists(context)?.clear()
-                    if (SelfCostStore.exists(context)) SelfCostStore.get(context).clear()
-                    if (SensorLogStore.exists(context)) SensorLogStore.get(context).clear()
-                    if (StorageGrowthStore.exists(context)) StorageGrowthStore.get(context).clear()
-                    if (PowerRailStore.exists(context)) PowerRailStore.get(context).clear()
-                    WeeklyLoader.forget()
-                    UpdateLoader.forget()
-                    cleared++; confirmClear = false
+                    confirmClear = false
+                    scope.launch {
+                        withContext(Dispatchers.IO) { clearAllHistory(context) }
+                        cleared++
+                    }
                 }) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
@@ -276,6 +276,38 @@ internal fun Toggle(title: String, hint: String?, value: Boolean, onChange: (Boo
         Spacer(Modifier.width(12.dp))
         Switch(checked = value, onCheckedChange = null)
     }
+}
+
+private fun allHistoryBytes(context: android.content.Context): Long {
+    val files = Db.entries.map { it.file } + listOf("exits.db", "actions.db", "selfcost.db")
+    return files.sumOf { name ->
+        val base = context.getDatabasePath(name)
+        listOf(base, java.io.File(base.path + "-wal"), java.io.File(base.path + "-shm"))
+            .sumOf { if (it.exists()) it.length() else 0L }
+    }
+}
+
+private fun clearAllHistory(context: android.content.Context) {
+    val stores: List<() -> Unit> = listOf(
+        { if (ActionLog.exists(context)) ActionLog.get(context).clear() },
+        { app.history.clear() },
+        { if (ChargingStore.exists(context)) ChargingStore.get(context).clear() },
+        { BackgroundStore.ifExists(context)?.clear() },
+        { WakeupStore.ifExists(context)?.clear() },
+        { if (ExitStore.exists(context)) ExitStore.get(context).clear() },
+        { NightStore.ifExists(context)?.clear() },
+        { UpdateLog.ifExists(context)?.clear() },
+        { ThermalStore.ifExists(context)?.clear() },
+        { if (SelfCostStore.exists(context)) SelfCostStore.get(context).clear() },
+        { if (SensorLogStore.exists(context)) SensorLogStore.get(context).clear() },
+        { if (StorageGrowthStore.exists(context)) StorageGrowthStore.get(context).clear() },
+        { if (PowerRailStore.exists(context)) PowerRailStore.get(context).clear() },
+        { SpeedTestStore.clear(context) },
+    )
+    stores.forEach { runCatching { it() } }
+    WeeklyLoader.forget()
+    UpdateLoader.forget()
+    AppReportLoader.forget()
 }
 
 private fun <T> List<T>.swap(a: Int, b: Int): List<T> {

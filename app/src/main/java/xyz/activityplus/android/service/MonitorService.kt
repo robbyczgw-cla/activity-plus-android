@@ -94,10 +94,17 @@ class MonitorService : Service() {
     override fun onCreate() {
         super.onCreate()
         val n = StatusNotification.build(this, null, app.prefs.current, null)
-        if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(StatusNotification.ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        } else {
-            startForeground(StatusNotification.ID, n)
+        // A sticky restart in the background on Android 12+ may be refused by the OS.
+        val started = runCatching {
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(StatusNotification.ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            } else {
+                startForeground(StatusNotification.ID, n)
+            }
+        }.onFailure { Log.w("MonitorService", "startForeground refused", it) }.isSuccess
+        if (!started) {
+            stopSelf()
+            return
         }
         alerts = AlertEngine(this, app.prefs)
         weekly = WeeklyNotifier(this, app.prefs, scope)
@@ -137,6 +144,7 @@ class MonitorService : Service() {
 
     private fun onSample(s: Snapshot) {
         val settings = app.prefs.current
+        if (!settings.live) return
         val fgLabel = s.foregroundPackage?.let { label(it) }
         if (s.screenOn) {
             // Only when something on it changed; the screen coming on posts again (the text may have moved on meanwhile).
@@ -197,21 +205,23 @@ class MonitorService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
-        // Guarded although onCreate registered it: a throw here would skip the rest of the teardown and
-        // leave the monitor registered and the scope alive.
+        // Cancel the sample loop before tearing down listeners and notifications so an in-flight
+        // sample cannot re-post the status notification or hit a stopped recorder.
+        scope.cancel()
+        app.monitor.unregister(CLIENT)
+        // Guarded although onCreate registered it: a throw here would skip the rest of the teardown.
         runCatching { unregisterReceiver(receiver) }
         night.stop()
         updates.stop()
         thermal.stop()
-        app.monitor.unregister(CLIENT)
-        chargeLive.cancel()
+        if (::chargeLive.isInitialized) chargeLive.cancel()
+        runCatching { getSystemService(android.app.NotificationManager::class.java).cancel(StatusNotification.ID) }
         // Keep what was measured since the last full minute.
         val measured = drain.drainByDay()
         // This final write must survive cancellation of the service scope.
         if (measured.isNotEmpty()) CoroutineScope(Dispatchers.IO).launch {
             runCatching { for ((day, values) in measured) app.history.addEnergy(day, values) }
         }
-        scope.cancel()
         super.onDestroy()
     }
 
