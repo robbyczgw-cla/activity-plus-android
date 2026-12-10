@@ -14,7 +14,6 @@
     <string name="ar_overall_from">De %1$d de %2$d categorías; las demás todavía no tienen nota.</string>
     <string name="ar_overall_none">Todavía no hay nota global: ninguna categoría tiene datos suficientes para comparar.</string>
     <string name="ar_mark_a11y">nota %1$s</string>
-    <string name="ar_no_mark">sin nota</string>
 
     <string name="ar_cat_screen">Batería con la pantalla encendida</string>
     <string name="ar_cat_background">Batería en segundo plano</string>
@@ -60,7 +59,7 @@
 
     <string name="ar_m_access">Sin nota: necesita acceso a datos de uso</string>
     <string name="ar_m_grant">Sin nota: necesita un permiso en la página pro</string>
-    <string name="ar_m_off">Sin nota: la medición automática en segundo plano está desactivada (página pro)</string>
+    <string name="ar_m_off">Sin nota: la medición automática en segundo plano está desactivada (Ajustes)</string>
     <string name="ar_m_unsupported">Sin nota: necesita Android 11 o posterior</string>
     <string name="ar_m_not_yet">Sin nota: todavía no hay nada registrado. Activity+ lo recoge mientras está en marcha.</string>
     <string name="ar_m_days">Sin nota: todavía hay pocos días (%1$d registrados, hacen falta %2$d)</string>

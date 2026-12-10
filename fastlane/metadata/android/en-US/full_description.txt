@@ -2,9 +2,10 @@
 
 <p><b>Which app is responsible</b></p>
 <ul>
-<li>Battery, screen time, data (with the background share) and storage per app, on one row</li>
+<li>Battery, screen time, data (with the background share), storage and interrupting notifications per app, on one row</li>
+<li>App report card (A–F) in every app's details comparing it against your other apps over 7 days, shareable as an image or text</li>
 <li>Battery measured while an app is on screen, and "unusual for this app" when it uses far more than on a normal day</li>
-<li>Why is my phone slow? Plain-language findings, each with a button into the Android screen that fixes it. Activity+ never closes apps or deletes files.</li>
+<li>Why is my phone slow? Plain-language findings, each with a button into the Android screen that fixes it, plus "I did this" before-and-after tracking. Activity+ never closes apps or deletes files.</li>
 </ul>
 
 <p><b>Precise battery</b></p>
@@ -24,7 +25,7 @@
 
 <p><b>History and hardware</b></p>
 <ul>
-<li>30 days of history on the phone; tap a point to see the app that was on screen</li>
+<li>30 days of history on the phone with event markers (app updates, heat, crashes, your changes); tap a point or event to see what happened</li>
 <li>Hardware: chip with live clock per core, GPU, RAM split and pressure, display modes, cameras, Widevine level, hardware decoders, sensors</li>
 </ul>
 

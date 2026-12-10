@@ -4,6 +4,7 @@
     <string name="irq_caption">Notifiche che hanno suonato, vibrato o sono comparse, per app. Activity+ le conta soltanto e non vede mai cosa dicono.</string>
     <string name="irq_needs_access">Richiede l\'accesso all\'utilizzo: Android registra queste notifiche solo lì.</string>
     <string name="irq_none_today">Finora oggi nessuna app ti ha interrotto.</string>
+    <string name="irq_none_7d">Nessuna app ti ha interrotto negli ultimi 7 giorni.</string>
     <plurals name="irq_not_reported">
         <item quantity="one">Android non ha segnalato nemmeno una di queste notifiche in %d giorno di utilizzo. Questo telefono potrebbe non segnalarle affatto, quindi questa scheda non può dire chi ti interrompe.</item>
         <item quantity="other">Android non ha segnalato nemmeno una di queste notifiche in %d giorni di utilizzo. Questo telefono potrebbe non segnalarle affatto, quindi questa scheda non può dire chi ti interrompe.</item>

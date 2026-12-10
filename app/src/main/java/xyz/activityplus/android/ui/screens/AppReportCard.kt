@@ -65,7 +65,7 @@ sealed interface AppReportState {
 
 /** Top of the app detail sheet. Reads all stores once off the main thread; the loader keeps the result a few minutes. */
 @Composable
-fun AppReportCard(pkg: String, label: String, onPro: () -> Unit) {
+fun AppReportCard(pkg: String, label: String, onPro: () -> Unit, onSettings: () -> Unit = {}) {
     val context = LocalContext.current
     val state = if (pkg.startsWith("#")) AppReportState.NotAnApp else {
         when (val r = rememberLoadedResult(pkg) { AppReportLoader.load(context) }) {
@@ -77,12 +77,12 @@ fun AppReportCard(pkg: String, label: String, onPro: () -> Unit) {
             )
         }
     }
-    AppReportContent(state, AppReportText.shareName(context, pkg, label), onPro)
+    AppReportContent(state, AppReportText.shareName(context, pkg, label), onPro, onSettings)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AppReportContent(state: AppReportState, name: String, onPro: () -> Unit) {
+fun AppReportContent(state: AppReportState, name: String, onPro: () -> Unit, onSettings: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     Card {
@@ -108,8 +108,13 @@ fun AppReportContent(state: AppReportState, name: String, onPro: () -> Unit) {
             val line = AppReportText.line(context, r, ready.extras)
             CategoryRow(AppReportText.name(context, r.category), r.mark?.grade, line)
         }
-        if (shown.any { it.missing == Missing.NEEDS_GRANT || it.missing == Missing.TURNED_OFF }) {
-            TextButton(onClick = onPro) { Text(stringResource(R.string.es_set_up)) }
+        val needsGrant = shown.any { it.missing == Missing.NEEDS_GRANT }
+        val turnedOff = shown.any { it.missing == Missing.TURNED_OFF }
+        if (needsGrant || turnedOff) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (needsGrant) TextButton(onClick = onPro) { Text(stringResource(R.string.es_set_up)) }
+                if (turnedOff) TextButton(onClick = onSettings) { Text(stringResource(R.string.settings)) }
+            }
         }
         Spacer(Modifier.height(6.dp))
         Note(stringResource(R.string.ar_scale))

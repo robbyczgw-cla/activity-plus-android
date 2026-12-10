@@ -55,7 +55,7 @@ data class AppRow(val usage: AppUsage, val mwh: Double, val usualMwh: Double?, v
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppsScreen(onPro: () -> Unit = {}) {
+fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
     val access = rememberUsageAccess()
     var days by rememberSaveable { mutableStateOf(1) }
     var sort by rememberSaveable { mutableStateOf(AppSort.BATTERY) }
@@ -121,7 +121,7 @@ fun AppsScreen(onPro: () -> Unit = {}) {
     }
     if (sel != null) {
         ModalBottomSheet(onDismissRequest = { selected = null }, containerColor = LocalSurfaces.current.card) {
-            AppDetail(sel, days, onPro)
+            AppDetail(sel, days, onPro, onSettings = { selected = null; onSettings() })
         }
     }
 }
@@ -178,7 +178,7 @@ private fun AppRowView(row: AppRow, sort: AppSort, onClick: () -> Unit) {
 }
 
 @Composable
-private fun AppDetail(row: AppRow, days: Int, onPro: () -> Unit) {
+private fun AppDetail(row: AppRow, days: Int, onPro: () -> Unit, onSettings: () -> Unit = {}) {
     val u = row.usage
     val context = LocalContext.current
     Column(Modifier.sheetContent()) {
@@ -192,7 +192,7 @@ private fun AppDetail(row: AppRow, days: Int, onPro: () -> Unit) {
             }
         }
         Spacer(Modifier.height(14.dp))
-        AppReportCard(u.pkg, u.label, onPro)
+        AppReportCard(u.pkg, u.label, onPro, onSettings)
         Spacer(Modifier.height(10.dp))
         row.unusual?.let {
             Card {

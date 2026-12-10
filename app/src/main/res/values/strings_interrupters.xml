@@ -4,6 +4,7 @@
     <string name="irq_caption">Notifications that made a sound, vibrated or popped up, per app. Activity+ only counts them and never sees what they say.</string>
     <string name="irq_needs_access">This needs usage access: Android records these notifications only there.</string>
     <string name="irq_none_today">No app has interrupted you today so far.</string>
+    <string name="irq_none_7d">No app has interrupted you in the last 7 days.</string>
     <plurals name="irq_not_reported">
         <item quantity="one">Android reported not a single one of these notifications on %d day of use. This phone may not report them at all, so this card cannot say who interrupts you.</item>
         <item quantity="other">Android reported not a single one of these notifications on %d days of use. This phone may not report them at all, so this card cannot say who interrupts you.</item>

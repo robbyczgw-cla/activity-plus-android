@@ -132,7 +132,8 @@ object AppReportText {
 
     /** The text alternative: the same lines as "Wakeups: D · 42 wakeups a day · ...". */
     fun text(c: Context, name: String, card: AppReport.Card, extras: AppReportExtras): ReportBuilder.Report {
-        val rows = listOf(ShareReport.Row(c.getString(R.string.ar_overall, card.overall?.name ?: "–"), overall(c, card))) +
+        val summary = listOfNotNull(overall(c, card), coverage(c, card)).joinToString(" ")
+        val rows = listOf(ShareReport.Row(c.getString(R.string.ar_overall, card.overall?.name ?: "–"), summary)) +
             card.shown.map { r ->
                 ShareReport.Row(name(c, r.category), (r.mark?.grade?.name?.let { "$it · " } ?: "") + line(c, r, extras))
             }

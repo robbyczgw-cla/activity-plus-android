@@ -14,7 +14,6 @@
     <string name="ar_overall_from">Da %1$d categorie su %2$d; le altre non hanno ancora un voto.</string>
     <string name="ar_overall_none">Nessun voto complessivo per ora: nessuna categoria ha abbastanza dati da confrontare.</string>
     <string name="ar_mark_a11y">voto %1$s</string>
-    <string name="ar_no_mark">nessun voto</string>
 
     <string name="ar_cat_screen">Batteria con schermo acceso</string>
     <string name="ar_cat_background">Batteria in background</string>
@@ -60,7 +59,7 @@
 
     <string name="ar_m_access">Nessun voto: richiede l\'accesso all\'utilizzo</string>
     <string name="ar_m_grant">Nessun voto: richiede un\'autorizzazione nella pagina pro</string>
-    <string name="ar_m_off">Nessun voto: la misurazione automatica in background è disattivata (pagina pro)</string>
+    <string name="ar_m_off">Nessun voto: la misurazione automatica in background è disattivata (Impostazioni)</string>
     <string name="ar_m_unsupported">Nessun voto: richiede Android 11 o successivo</string>
     <string name="ar_m_not_yet">Nessun voto: ancora nulla di registrato. Activity+ lo raccoglie mentre è in esecuzione.</string>
     <string name="ar_m_days">Nessun voto: per ora troppi pochi giorni (%1$d registrati, ne servono %2$d)</string>

@@ -27,6 +27,9 @@
 ## 0.6.4 (07.11.2026)
 - Fixes from tests on a real phone: counters read in portions, real wakers first, impossible rows of the battery report left out, jobs when the alarm list is hidden
 
+## 0.7.0 (10.12.2026)
+- Events on the history chart (updates, heat, crashes, tracked actions), "Who interrupts you" (interrupting notifications), App report card (A–F, shareable as image or text), permanent Pro setup through Shizuku, app crashes and battery-saving exemptions, "Did it help?" action tracking, on-demand self-test, and a broad accuracy and reliability cleanup
+
 ## Next
 - [ ] Test on real phones (fuel gauge sign and units differ per vendor; per-core clocks; thermal headroom)
 - [ ] "Unusual for this app" for data and screen time

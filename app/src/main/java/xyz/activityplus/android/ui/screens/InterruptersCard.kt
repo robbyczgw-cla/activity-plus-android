@@ -93,7 +93,10 @@ internal fun InterruptersContent(
                 Spacer(Modifier.height(6.dp))
                 Note(stringResource(R.string.irq_screen_note, (Interrupters.SCREEN_ON_WINDOW_MS / 1000).toInt()))
             }
-            Interrupters.State.NONE -> Text(stringResource(R.string.irq_none_today), style = MaterialTheme.typography.bodyMedium)
+            Interrupters.State.NONE -> Text(
+                stringResource(if (days == 1) R.string.irq_none_today else R.string.irq_none_7d),
+                style = MaterialTheme.typography.bodyMedium,
+            )
             Interrupters.State.NOT_REPORTED -> Text(
                 pluralStringResource(R.plurals.irq_not_reported, week.usedDays, week.usedDays),
                 style = MaterialTheme.typography.bodyMedium,

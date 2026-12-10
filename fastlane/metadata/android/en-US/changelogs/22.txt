@@ -1,0 +1,4 @@
+- Events on the history chart: updates, heat, crashes and your own "I did this" actions appear as markers with an event list below.
+- Who interrupts you: counts apps whose notifications made a sound, vibrated or popped up (no notification access needed).
+- App report card (A-F): grades each app against your other apps over 7 days, shareable as image or text.
+- Permanent Pro setup through Shizuku (no PC needed), crash log, Doze exemptions, before/after action tracking, self-test, and many accuracy and reliability fixes.

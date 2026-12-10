@@ -4,6 +4,7 @@
     <string name="irq_caption">每个应用发出声音、振动或弹出的通知次数。Activity+ 只做计数，从不查看通知内容。</string>
     <string name="irq_needs_access">这需要使用情况访问：Android 只在此处记录这些通知。</string>
     <string name="irq_none_today">今天到目前为止，没有应用打扰过你。</string>
+    <string name="irq_none_7d">过去 7 天内没有应用打扰过你。</string>
     <plurals name="irq_not_reported">
         <item quantity="other">在 %d 个使用日里，Android 一条这类通知都没有报告。这部手机可能根本不报告它们，因此此卡片无法说明谁在打扰你。</item>
     </plurals>

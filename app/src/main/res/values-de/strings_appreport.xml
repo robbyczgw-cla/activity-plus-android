@@ -14,7 +14,6 @@
     <string name="ar_overall_from">Aus %1$d von %2$d Bereichen; die anderen haben noch keine Note.</string>
     <string name="ar_overall_none">Noch keine Gesamtnote: Kein Bereich hat genug Daten zum Vergleichen.</string>
     <string name="ar_mark_a11y">Note %1$s</string>
-    <string name="ar_no_mark">keine Note</string>
 
     <string name="ar_cat_screen">Akku am Bildschirm</string>
     <string name="ar_cat_background">Akku im Hintergrund</string>
@@ -60,7 +59,7 @@
 
     <string name="ar_m_access">Keine Note: braucht den Nutzungszugriff</string>
     <string name="ar_m_grant">Keine Note: braucht eine Freigabe auf der Pro-Seite</string>
-    <string name="ar_m_off">Keine Note: Die automatische Hintergrundmessung ist aus (Pro-Seite)</string>
+    <string name="ar_m_off">Keine Note: Die automatische Hintergrundmessung ist aus (Einstellungen)</string>
     <string name="ar_m_unsupported">Keine Note: braucht Android 11 oder neuer</string>
     <string name="ar_m_not_yet">Keine Note: noch nichts aufgezeichnet. Activity+ sammelt das, während es läuft.</string>
     <string name="ar_m_days">Keine Note: noch zu wenige Tage (%1$d aufgezeichnet, %2$d nötig)</string>

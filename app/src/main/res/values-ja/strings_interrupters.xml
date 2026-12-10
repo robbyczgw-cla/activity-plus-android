@@ -4,6 +4,7 @@
     <string name="irq_caption">音が鳴った、振動した、またはポップアップ表示された通知を、アプリごとに数えます。Activity+ は件数を数えるだけで、通知の内容は一切見ません。</string>
     <string name="irq_needs_access">使用状況へのアクセスが必要です。Android はこの通知をそこにしか記録しません。</string>
     <string name="irq_none_today">今日はまだ、割り込んできたアプリはありません。</string>
+    <string name="irq_none_7d">過去 7 日間に割り込んできたアプリはありません。</string>
     <plurals name="irq_not_reported">
         <item quantity="other">Android は、利用した %d 日間にこれらの通知を 1 件も報告しませんでした。この端末はそもそも報告しない可能性があるため、このカードでは誰が割り込んでくるかを示せません。</item>
     </plurals>

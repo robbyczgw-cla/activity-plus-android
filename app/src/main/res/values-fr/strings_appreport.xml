@@ -12,7 +12,6 @@
     <string name="ar_overall_from">D\'après %1$d catégories sur %2$d ; les autres n\'ont pas encore de note.</string>
     <string name="ar_overall_none">Pas encore de note globale : aucune catégorie n\'a assez de données à comparer.</string>
     <string name="ar_mark_a11y">note %1$s</string>
-    <string name="ar_no_mark">pas de note</string>
     <string name="ar_cat_screen">Batterie à l\'écran</string>
     <string name="ar_cat_background">Batterie en arrière-plan</string>
     <string name="ar_cat_wakeups">Réveils et wakelocks</string>
@@ -54,7 +53,7 @@
     <string name="ar_low">faible dans tous les cas</string>
     <string name="ar_m_access">Pas de note : nécessite l\'accès aux données d\'utilisation</string>
     <string name="ar_m_grant">Pas de note : nécessite une autorisation sur la page pro</string>
-    <string name="ar_m_off">Pas de note : la mesure automatique en arrière-plan est désactivée (page pro)</string>
+    <string name="ar_m_off">Pas de note : la mesure automatique en arrière-plan est désactivée (Paramètres)</string>
     <string name="ar_m_unsupported">Pas de note : nécessite Android 11 ou une version plus récente</string>
     <string name="ar_m_not_yet">Pas de note : rien n\'a encore été enregistré. Activity+ le collecte pendant qu\'il tourne.</string>
     <string name="ar_m_days">Pas de note : pas assez de jours pour l\'instant (%1$d jours enregistrés, %2$d nécessaires)</string>

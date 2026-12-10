@@ -4,6 +4,7 @@
     <string name="irq_caption">Benachrichtigungen, die einen Ton gemacht, vibriert oder sich eingeblendet haben, pro App. Activity+ zählt sie nur und sieht nie, was darin steht.</string>
     <string name="irq_needs_access">Dafür braucht Activity+ den Nutzungszugriff: Nur dort hält Android diese Benachrichtigungen fest.</string>
     <string name="irq_none_today">Heute hat dich bisher keine App unterbrochen.</string>
+    <string name="irq_none_7d">In den letzten 7 Tagen hat dich keine App unterbrochen.</string>
     <plurals name="irq_not_reported">
         <item quantity="one">An %d Tag mit Nutzung hat Android keine einzige dieser Benachrichtigungen gemeldet. Dieses Handy meldet sie vielleicht gar nicht, also kann diese Karte nicht sagen, wer dich unterbricht.</item>
         <item quantity="other">An %d Tagen mit Nutzung hat Android keine einzige dieser Benachrichtigungen gemeldet. Dieses Handy meldet sie vielleicht gar nicht, also kann diese Karte nicht sagen, wer dich unterbricht.</item>

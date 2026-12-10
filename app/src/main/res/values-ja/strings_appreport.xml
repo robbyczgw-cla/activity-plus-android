@@ -14,7 +14,6 @@
     <string name="ar_overall_from">%2$d カテゴリのうち %1$d カテゴリから算出。ほかのカテゴリはまだ評価がありません。</string>
     <string name="ar_overall_none">総合評価はまだありません。比較できるだけのデータがあるカテゴリがありません。</string>
     <string name="ar_mark_a11y">評価 %1$s</string>
-    <string name="ar_no_mark">評価なし</string>
 
     <string name="ar_cat_screen">画面表示中のバッテリー</string>
     <string name="ar_cat_background">バックグラウンドのバッテリー</string>
@@ -55,7 +54,7 @@
 
     <string name="ar_m_access">評価なし: 使用状況へのアクセスが必要</string>
     <string name="ar_m_grant">評価なし: プロページでの許可が必要</string>
-    <string name="ar_m_off">評価なし: 自動のバックグラウンド計測がオフ（プロページ）</string>
+    <string name="ar_m_off">評価なし: 自動のバックグラウンド計測がオフ（設定）</string>
     <string name="ar_m_unsupported">評価なし: Android 11 以降が必要</string>
     <string name="ar_m_not_yet">評価なし: まだ記録がありません。Activity+ は動作中にこれを集めます。</string>
     <string name="ar_m_days">評価なし: 記録された日数がまだ足りません（記録 %1$d 日、必要 %2$d 日）</string>

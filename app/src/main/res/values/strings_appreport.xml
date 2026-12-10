@@ -14,7 +14,6 @@
     <string name="ar_overall_from">From %1$d of %2$d categories; the others have no mark yet.</string>
     <string name="ar_overall_none">No overall mark yet: no category has enough data to compare.</string>
     <string name="ar_mark_a11y">mark %1$s</string>
-    <string name="ar_no_mark">no mark</string>
 
     <string name="ar_cat_screen">Battery on screen</string>
     <string name="ar_cat_background">Background battery</string>
@@ -60,7 +59,7 @@
 
     <string name="ar_m_access">No mark: needs usage access</string>
     <string name="ar_m_grant">No mark: needs a grant on the pro page</string>
-    <string name="ar_m_off">No mark: the automatic background measurement is off (pro page)</string>
+    <string name="ar_m_off">No mark: the automatic background measurement is off (Settings)</string>
     <string name="ar_m_unsupported">No mark: needs Android 11 or later</string>
     <string name="ar_m_not_yet">No mark: nothing recorded yet. Activity+ collects this while it runs.</string>
     <string name="ar_m_days">No mark: too few days so far (%1$d recorded, %2$d needed)</string>

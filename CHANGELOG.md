@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+- **Events on the history chart:** app updates, heat throttling, crashes and freezes, and your own "I did this" actions appear as markers on the chart with a list below it; tapping an event highlights that moment on the curve
+- **Who interrupts you:** notifications that made a sound, vibrated or popped up, per app, plus how often the screen came on right after — counted from Android's usage events (no notification access, never any message content). Shown on the Apps page, as a sort order, and in "Why slow?" when one app interrupts 50+ times a day
+- **App report card (A–F):** every app's detail sheet opens with a mark per category compared against your other apps over the last 7 days (on-screen and background battery, wakeups, background data, storage, crashes, background sensors, interrupting notifications), shareable as an image or text
+- **Permanent Pro setup through Shizuku:** set up the read-only permissions once through Shizuku and turn developer options and Shizuku off again afterwards (no PC needed)
+- **App crashes and battery-saving exemptions:** see which apps crashed or froze in the last 7 days and which apps may skip battery saving (Doze allowlist)
+- **Did it help?** Mark "I did this" on a suggestion to track the before-and-after effect over the next days
+- **Self-test:** on-demand data source check (with raw shareable output and last crash log) to see what your phone reports
+- **Accuracy & reliability round:** fresh live values immediately after screen-on; "Delete history" clears every history database off the main thread; fuel-gauge unit learning ignores readings while plugged in; battery-report unit conversion applied to early rows; thermal parser excludes battery voltage and includes NPU; Back button returns to the previous screen; Onboarding shows notification grant state; widgets, contrast, RTL and translations updated across all 8 languages
+
 ## 0.6.4
 
 Fixes found by testing on a real phone:
