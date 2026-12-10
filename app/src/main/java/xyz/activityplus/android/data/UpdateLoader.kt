@@ -22,10 +22,10 @@ object UpdateLoader {
     /** Overview, apps page and diagnosis all ask; the numbers move by the day, so ten minutes of reuse is plenty. */
     private const val CACHE_MS = 10 * 60_000L
 
-    /** StorageGrowthStore's file; asked for before opening it, so a phone without snapshots does not get an empty one. */
-    private const val STORAGE_FILE = "storage.db"
-
     @Volatile private var cached: Pair<Long, List<SinceUpdate.Result>>? = null
+
+    /** After "Delete history" or an import: the stores no longer hold what the cached results were built from. */
+    fun forget() { cached = null }
 
     /** The updates of the last three weeks, newest first, without Activity+'s own. */
     fun load(context: Context, now: Long = System.currentTimeMillis()): List<SinceUpdate.Result> {
@@ -34,12 +34,11 @@ object UpdateLoader {
     }
 
     private fun compute(context: Context, now: Long): List<SinceUpdate.Result> {
-        if (!UpdateLog.exists(context)) return emptyList()
+        val log = UpdateLog.ifExists(context) ?: return emptyList()
         val zone = ZoneId.systemDefault()
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         fun day(millis: Long) = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
 
-        val log = UpdateLog.get(context)
         val all = log.events(now - 90 * DAY_MS)
         val recent = all.filter { it.pkg != context.packageName && now - it.timeMillis <= SinceUpdate.RECENT_DAYS * DAY_MS }
         if (recent.isEmpty()) return emptyList()
@@ -51,8 +50,8 @@ object UpdateLoader {
         val to = today.toString()
         val daysInSpan = generateSequence(firstDay) { it.plusDays(1) }.takeWhile { it <= today }.map { it.toString() }.toList()
 
-        val background = if (BackgroundStore.exists(context)) BackgroundStore.get(context).let { it.measuredDays(from, to) to it } else null
-        val wakeups = if (WakeupStore.exists(context)) WakeupStore.get(context).allSeries(from, to) else null
+        val background = BackgroundStore.ifExists(context)?.let { it.measuredDays(from, to) to it }
+        val wakeups = WakeupStore.ifExists(context)?.allSeries(from, to)
         val wakeupDays = wakeups?.let { WakeLimit.measuredDays(it, daysInSpan) }
         val netDays = log.netDays(from, to)
         val net = log.netByDay(from, to)
@@ -98,7 +97,8 @@ object UpdateLoader {
 
     /** Every app's app-plus-data size per snapshot; empty if no snapshot with app rows was ever taken. */
     private fun storageSnapshots(context: Context, from: LocalDate): Map<String, List<StorageAt>> {
-        if (!context.getDatabasePath(STORAGE_FILE).exists()) return emptyMap()
+        // Asked before opening it, so a phone without snapshots does not get an empty file.
+        if (!StorageGrowthStore.exists(context)) return emptyMap()
         val out = HashMap<String, ArrayList<StorageAt>>()
         for (snapshot in StorageGrowthStore.get(context).apps(from)) {
             for ((pkg, size) in snapshot.apps) out.getOrPut(pkg) { ArrayList() } += StorageAt(snapshot.timeMillis, size.sizeBytes)

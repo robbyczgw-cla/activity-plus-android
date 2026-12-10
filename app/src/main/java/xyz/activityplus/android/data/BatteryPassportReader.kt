@@ -26,12 +26,17 @@ object BatteryPassportReader {
         val battery = context.getSystemService(BatteryManager::class.java)
         val granted = ProShell.hasBatteryStats(context)
         // One property per try: a refused one must not hide the others.
-        fun property(id: Int): Long? = try {
-            battery.getLongProperty(id)
-        } catch (_: SecurityException) {
-            null
+        fun property(id: Int, minSdk: Int): Long? {
+            if (battery == null || Build.VERSION.SDK_INT < minSdk) return null
+            return try {
+                battery.getLongProperty(id)
+            } catch (_: SecurityException) {
+                null
+            } catch (_: RuntimeException) {
+                null
+            }
         }
-        fun withGrant(id: Int): Long? = if (granted) property(id) else null
+        fun withGrant(id: Int, minSdk: Int): Long? = if (granted) property(id, minSdk) else null
 
         val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val cycles = if (Build.VERSION.SDK_INT >= 34) {
@@ -40,11 +45,11 @@ object BatteryPassportReader {
         val level = if (Build.VERSION.SDK_INT >= 36) capacityLevel(intent) else null
 
         return PassportRaw(
-            manufactureDate = withGrant(PROPERTY_MANUFACTURING_DATE),
-            firstUseDate = withGrant(PROPERTY_FIRST_USAGE_DATE),
-            chargingPolicy = withGrant(PROPERTY_CHARGING_POLICY),
-            stateOfHealth = property(PROPERTY_STATE_OF_HEALTH),
-            partStatus = withGrant(PROPERTY_PART_STATUS),
+            manufactureDate = withGrant(PROPERTY_MANUFACTURING_DATE, 34),
+            firstUseDate = withGrant(PROPERTY_FIRST_USAGE_DATE, 34),
+            chargingPolicy = withGrant(PROPERTY_CHARGING_POLICY, 34),
+            stateOfHealth = property(PROPERTY_STATE_OF_HEALTH, 34),
+            partStatus = withGrant(PROPERTY_PART_STATUS, 35),
             capacityLevel = level,
             cycles = cycles,
             statsGranted = granted,

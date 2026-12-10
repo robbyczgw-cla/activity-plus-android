@@ -29,4 +29,6 @@
     <string name="es_lang_needs_android13">Activity+ segue la lingua del telefono. Scegliere una lingua per questa app richiede Android 13.</string>
     <string name="es_bg_setting_grant">La misurazione automatica in background richiede l\'autorizzazione dal computer nella pagina pro.</string>
     <string name="es_widget_nothing_today">Ancora nulla di misurato oggi</string>
+    <string name="es_notifications_off">Le notifiche sono disattivate per Activity+ in Android, quindi non possono comparire né i valori in tempo reale né gli avvisi. La misurazione continua.</string>
+    <string name="es_notifications_open">Apri impostazioni di notifica</string>
 </resources>

@@ -50,9 +50,11 @@ that stop apps in the background.
 - **Night check** every morning: did the phone sleep well? Deep sleep, Doze and drain against your usual nights,
   and who is to blame: an app, Android itself, or a weak signal.
 - **Since the update**: what changed for an app after it was updated.
-- **Apps**: battery (measured while on screen), screen time, data with the background share and storage,
-  one row per app, with "unusual for this app" when one uses far more than on a normal day.
-- **Why slow?** Plain-language findings, each with a button into the Android screen that fixes it.
+- **Apps**: battery (measured while on screen), screen time, data with the background share, storage and **interrupting notifications**,
+  one row per app, with "unusual for this app" and an **App report card (A–F)** in every app's details (shareable as image or text).
+- **Who interrupts you**: notifications that made a sound, vibrated or popped up per app, and how often the screen came on right after (from Android's usage events, no notification access).
+- **Crashes and exemptions**: apps that crashed or froze recently, and apps allowed to skip battery saving.
+- **Why slow?** Plain-language findings, each with a button into the Android screen that fixes it, plus **"I did this"** before-and-after tracking.
 - **Weekly report** every Monday: the apps with the most battery, screen time and data against the week before.
 
 ### Battery, precisely
@@ -82,8 +84,9 @@ that stop apps in the background.
 - **Landscape, tablets and foldables**: navigation on the side and two columns. **Accessible**: TalkBack reads
   charts and values, large text does not clip.
 - **Alerts** that name the cause: heat, full storage, a charger too weak for the load, an app drawing a lot of power.
-- **History**: 30 days on the phone, one point per minute; tap a point to see the app that was on screen.
+- **History**: 30 days on the phone, one point per minute, with **event markers** (updates, heat, crashes, your changes); tap a point or event to see what happened.
 - **Hardware**: chip with live clock per core, GPU, memory split, display modes, cameras, sensors.
+- **Self-test**: on-demand check of every data source your phone provides.
 
 ### Pro diagnosis (optional)
 Android keeps some things from normal apps. With a one-time grant from a computer, or with
@@ -95,9 +98,10 @@ Android keeps some things from normal apps. With a one-time grant from a compute
 | **Who woke the phone**: wakeups, wakelocks, CPU and jobs per app | yes | yes |
 | **Battery passport**: state of health, manufacturing date, charging policy | yes | yes |
 | **Planned for tonight**: alarms and jobs per app, exact alarms that ignore Doze | yes | yes |
-| **Sensor log**: who used location, camera, microphone, and in the background | yes | no |
+| **Sensor log**: who used location, camera, microphone, and in the background | yes | yes (permanent setup) |
+| **Crashes & battery-saving exemptions** | yes | yes (permanent setup) |
 | Memory and CPU per app | no | yes |
-| Developer options afterwards | off, permanently | needed while you measure |
+| Developer options afterwards | off, permanently | off after permanent setup (only needed while measuring RAM/CPU) |
 
 Banking and ID apps keep working: the grant stays after you turn developer options off again. Power per
 component (display, CPU, GPU, radio) comes from Android's own power meters on Android 15 and newer, without

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="irq_title">Who interrupts you</string>
+    <string name="irq_caption">Notifications that made a sound, vibrated or popped up, per app. Activity+ only counts them and never sees what they say.</string>
+    <string name="irq_needs_access">This needs usage access: Android records these notifications only there.</string>
+    <string name="irq_none_today">No app has interrupted you today so far.</string>
+    <string name="irq_none_7d">No app has interrupted you in the last 7 days.</string>
+    <plurals name="irq_not_reported">
+        <item quantity="one">Android reported not a single one of these notifications on %d day of use. This phone may not report them at all, so this card cannot say who interrupts you.</item>
+        <item quantity="other">Android reported not a single one of these notifications on %d days of use. This phone may not report them at all, so this card cannot say who interrupts you.</item>
+    </plurals>
+    <string name="irq_too_early">No app has interrupted you so far. If this stays at zero over a few days of use, this phone may not report these notifications.</string>
+    <plurals name="irq_times">
+        <item quantity="one">once</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+    <plurals name="irq_row_screen">
+        <item quantity="one">Screen came on right after once</item>
+        <item quantity="other">Screen came on right after %d times</item>
+    </plurals>
+    <plurals name="irq_more">
+        <item quantity="one">and %d more app</item>
+        <item quantity="other">and %d more apps</item>
+    </plurals>
+    <string name="irq_screen_note">“Screen came on right after” means within %d seconds of a notification while the screen was off: the phone lit up for it, or you picked the phone up.</string>
+    <string name="irq_settings">Notification settings</string>
+    <string name="irq_fix">Notification settings for %s</string>
+    <string name="irq_finding_title">%1$s interrupted you %2$d times today</string>
+    <string name="irq_finding_body">That is how often its notifications made a sound, vibrated or popped up since midnight. In its notification settings you can turn off the sound or pop-ups for single kinds of notification, or silence the app.</string>
+    <plurals name="irq_finding_screen">
+        <item quantity="one">The screen came on right after one of them.</item>
+        <item quantity="other">The screen came on right after %d of them.</item>
+    </plurals>
+    <string name="sort_interruptions">Interruptions</string>
+    <string name="st_interruptions">Notification interruptions (7 days)</string>
+</resources>

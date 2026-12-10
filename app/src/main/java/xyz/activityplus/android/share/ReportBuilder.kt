@@ -15,8 +15,8 @@ import xyz.activityplus.android.core.NightCheck.Verdict
 import xyz.activityplus.android.core.ShareReport
 import xyz.activityplus.android.core.ShareReport.Row
 import xyz.activityplus.android.core.ShareReport.Section
-import xyz.activityplus.android.core.SystemSampler
 import xyz.activityplus.android.core.Wakeups
+import xyz.activityplus.android.core.readStorage
 import xyz.activityplus.android.data.WakeupStore
 import xyz.activityplus.android.pro.ProShell
 import xyz.activityplus.android.ui.app
@@ -35,9 +35,8 @@ object ReportBuilder {
 
     /** Blocking (store reads); call off the main thread. */
     fun build(context: Context, nowMillis: Long = System.currentTimeMillis()): Report {
-        val battery = runCatching { app.monitor.batteryNow() }.getOrNull()
-        val storage = app.monitor.latest.value?.storage
-            ?: runCatching { SystemSampler(context.applicationContext).sample().storage }.getOrNull()
+        val battery = app.monitor.batteryNow()
+        val storage = app.monitor.latest.value?.storage ?: readStorage(context)
         return Report(
             title = context.getString(R.string.share_report_title),
             subtitle = DateUtils.formatDateTime(context, nowMillis, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_YEAR),
@@ -52,7 +51,7 @@ object ReportBuilder {
                     listOf(
                         Row(
                             context.getString(R.string.storage_free),
-                            storage?.let { Format.bytes(it.freeBytes).toString() + " " + context.getString(R.string.storage_of, Format.bytes(it.totalBytes).toString()) },
+                            Format.bytes(storage.freeBytes).toString() + " " + context.getString(R.string.storage_of, Format.bytes(storage.totalBytes).toString()),
                         ),
                     ),
                 ),
@@ -146,8 +145,8 @@ object ReportBuilder {
     /** The three apps that woke the phone most today; needs the read grant, like the wakeup card. */
     private fun wakeups(c: Context, now: Long): Section {
         val title = c.getString(R.string.share_sec_wakeups)
-        if (!ProShell.hasBatteryStats(c) || !WakeupStore.exists(c)) return Section(title, emptyList())
-        val apps = runCatching { WakeupStore.get(c).day(ActivityPlusApp.dayKey(now)) }.getOrNull().orEmpty()
+        val store = WakeupStore.ifExists(c)?.takeIf { ProShell.hasBatteryStats(c) } ?: return Section(title, emptyList())
+        val apps = runCatching { store.day(ActivityPlusApp.dayKey(now)) }.getOrNull().orEmpty()
             .filter { !it.pkg.startsWith("#") }
         return Section(
             title,

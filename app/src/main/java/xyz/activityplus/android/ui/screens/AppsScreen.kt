@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -36,32 +38,40 @@ import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.components.tapRow
 import xyz.activityplus.android.ui.app
+import xyz.activityplus.android.ui.Loaded
 import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberUsageAccess
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
 
-enum class AppSort { BATTERY, SCREEN, DATA, BACKGROUND, STORAGE }
+enum class AppSort { BATTERY, SCREEN, DATA, BACKGROUND, STORAGE, INTERRUPTIONS }
 
 /** One row: everything known about an app for the range, including measured battery. */
-data class AppRow(val usage: AppUsage, val mwh: Double, val usualMwh: Double?) {
+data class AppRow(val usage: AppUsage, val mwh: Double, val usualMwh: Double?, val interruptions: Int = 0) {
     /** "3.2×" when today is far above the app's usual day. */
     val unusual: Double? get() = usualMwh?.takeIf { it >= 50 }?.let { mwh / it }?.takeIf { it >= 2.5 && mwh >= 200 }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppsScreen(onPro: () -> Unit = {}) {
+fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
     val access = rememberUsageAccess()
     var days by rememberSaveable { mutableStateOf(1) }
     var sort by rememberSaveable { mutableStateOf(AppSort.BATTERY) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
-    val data = rememberLoaded(access, days) { loadApps(days, withStorage = true) }
-    val updates = rememberAfterUpdates()
+    val loaded = rememberLoadedResult(access, days) { loadApps(days, withStorage = true) }
+    val data = loaded.valueOrNull
+    val updatesLoaded = rememberAfterUpdates()
+    val updates = updatesLoaded.valueOrNull
 
     val rows = data?.let { d ->
-        d.apps.map { AppRow(it, d.energy[it.pkg]?.first ?: 0.0, d.usualEnergy[it.pkg]) }
-            .filter { it.mwh > 0 || it.usage.screenSeconds > 0 || it.usage.totalBytes > 0 || it.usage.serviceSeconds > 0 || sort == AppSort.STORAGE }
+        val interruptions = d.interruptions.total().associate { it.pkg to it.times }
+        d.apps.map { AppRow(it, d.energy[it.pkg]?.first ?: 0.0, d.usualEnergy[it.pkg], interruptions[it.pkg] ?: 0) }
+            .filter {
+                it.mwh > 0 || it.usage.screenSeconds > 0 || it.usage.totalBytes > 0 || it.usage.serviceSeconds > 0 ||
+                    sort == AppSort.STORAGE || (sort == AppSort.INTERRUPTIONS && it.interruptions > 0)
+            }
             .sortedWith(
                 compareByDescending<AppRow> {
                     when (sort) {
@@ -70,12 +80,14 @@ fun AppsScreen(onPro: () -> Unit = {}) {
                         AppSort.DATA -> it.usage.totalBytes.toDouble()
                         AppSort.BACKGROUND -> it.usage.backgroundBytes.toDouble() + it.usage.serviceSeconds * 1e5
                         AppSort.STORAGE -> it.usage.storageBytes.toDouble()
+                        AppSort.INTERRUPTIONS -> it.interruptions.toDouble()
                     }
                 }.thenByDescending { it.usage.screenSeconds }.thenByDescending { it.usage.totalBytes }
             )
     }
 
     Screen(title = stringResource(R.string.tab_apps), subtitle = stringResource(R.string.apps_subtitle)) {
+        // The app list is what this page is for: cards with nothing to say yet go below it.
         if (!access) {
             item { UsageAccessCard() }
             return@Screen
@@ -87,20 +99,29 @@ fun AppsScreen(onPro: () -> Unit = {}) {
             }
         }
         if (rows == null) {
-            item { Note(stringResource(R.string.loading)) }
+            item { LoadNote(loaded) }
             return@Screen
         }
         item { ProEntryCard(onPro) }
-        updates?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }
-        item { CostPerHourCard() }
+        updates?.takeIf { it.changed.isNotEmpty() }?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }
         items(rows.take(80), key = { it.usage.pkg }) { row -> AppRowView(row, sort) { selected = row.usage.pkg } }
+        updates?.takeIf { it.changed.isEmpty() }?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }
+        if (updatesLoaded is Loaded.Failed) item {
+            UnreadCard(updatesLoaded, stringResource(R.string.su_title), Metric.Warn, Icons.Outlined.SystemUpdate)
+        }
+        item { CostPerHourCard() }
+        data?.let { d -> item { InterruptersCard(d.interruptions, days, d.labels) } }
         item { Note(stringResource(R.string.method_apps), Modifier.padding(horizontal = 4.dp)) }
     }
 
-    val sel = rows?.find { it.usage.pkg == selected }
+    // Among all apps, not only the listed rows: an app from "After updates" may have no use in the range.
+    val sel = selected?.let { pkg ->
+        rows?.find { it.usage.pkg == pkg }
+            ?: data?.let { d -> d.apps.find { it.pkg == pkg }?.let { AppRow(it, d.energy[pkg]?.first ?: 0.0, d.usualEnergy[pkg]) } }
+    }
     if (sel != null) {
         ModalBottomSheet(onDismissRequest = { selected = null }, containerColor = LocalSurfaces.current.card) {
-            AppDetail(sel, days, onPro)
+            AppDetail(sel, days, onPro, onSettings = { selected = null; onSettings() })
         }
     }
 }
@@ -113,6 +134,7 @@ private fun sortLabel(s: AppSort) = stringResource(
         AppSort.DATA -> R.string.sort_data
         AppSort.BACKGROUND -> R.string.sort_background
         AppSort.STORAGE -> R.string.sort_storage
+        AppSort.INTERRUPTIONS -> R.string.sort_interruptions
     }
 )
 
@@ -126,6 +148,7 @@ private fun AppRowView(row: AppRow, sort: AppSort, onClick: () -> Unit) {
         AppSort.DATA -> Format.bytes(u.totalBytes).toString()
         AppSort.BACKGROUND -> if (u.serviceSeconds > 0) Format.duration(u.serviceSeconds) else Format.bytes(u.backgroundBytes).toString()
         AppSort.STORAGE -> Format.bytes(u.storageBytes).toString()
+        AppSort.INTERRUPTIONS -> if (row.interruptions > 0) context.resources.getQuantityString(R.plurals.irq_times, row.interruptions, row.interruptions) else "–"
     }
     val secondary = listOfNotNull(
         u.screenSeconds.takeIf { it > 0 && sort != AppSort.SCREEN }?.let { context.getString(R.string.row_on_screen, Format.duration(it)) },
@@ -155,7 +178,7 @@ private fun AppRowView(row: AppRow, sort: AppSort, onClick: () -> Unit) {
 }
 
 @Composable
-private fun AppDetail(row: AppRow, days: Int, onPro: () -> Unit) {
+private fun AppDetail(row: AppRow, days: Int, onPro: () -> Unit, onSettings: () -> Unit = {}) {
     val u = row.usage
     val context = LocalContext.current
     Column(Modifier.sheetContent()) {
@@ -164,10 +187,13 @@ private fun AppDetail(row: AppRow, days: Int, onPro: () -> Unit) {
             Spacer(Modifier.width(14.dp))
             Column {
                 Text(u.label, style = MaterialTheme.typography.titleLarge)
-                Note(u.pkg)
+                // "#system" is this app's own key for the shared-uid row, not a package name.
+                if (!u.pkg.startsWith("#")) Note(u.pkg)
             }
         }
         Spacer(Modifier.height(14.dp))
+        AppReportCard(u.pkg, u.label, onPro, onSettings)
+        Spacer(Modifier.height(10.dp))
         row.unusual?.let {
             Card {
                 Text(
@@ -211,8 +237,10 @@ private fun AppDetail(row: AppRow, days: Int, onPro: () -> Unit) {
             if (p.cpuMs > 0) StatLine(stringResource(R.string.detail_pro_cpu), Format.duration(p.cpuMs / 1000))
             p.pssBytes?.let { StatLine(stringResource(R.string.detail_pro_ram), Format.bytes(it).toString(), Metric.Memory) }
         }
+        AppActionEffect(u.pkg)
         AppBackgroundSection(u.pkg)
         AppWakeupSection(u.pkg)
+        AppExitSection(u.pkg)
         AppUpdateSection(u.pkg)
         AppHeatSection(u.pkg)
         AppSensorSection(u.pkg)

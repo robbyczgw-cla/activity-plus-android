@@ -23,6 +23,7 @@ import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.MainActivity
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.Format
+import xyz.activityplus.android.core.appLabel
 import xyz.activityplus.android.core.Snapshot
 import xyz.activityplus.android.data.Settings
 import xyz.activityplus.android.data.StatusItem
@@ -129,6 +130,7 @@ object WidgetUpdater {
     internal fun footer(c: Context, s: Snapshot): String {
         val b = s.battery
         if (b.plugged) {
+            if (!b.charging) return pluggedStatusText(c, b.status)
             val w = b.avgPowerMw?.takeIf { it > 0 } ?: return c.getString(R.string.status_charging)
             return c.getString(R.string.notif_charging, Format.watts(w).toString()) +
                 (b.timeLeftSeconds?.let { " · " + c.getString(R.string.widget_full_in, Format.duration(it)) } ?: "")
@@ -138,9 +140,13 @@ object WidgetUpdater {
         val top = runCatching { ActivityPlusApp.instance.history.energy(day, day) }.getOrNull()
             // An empty footer would look like a broken widget; early in the day there is simply nothing yet.
             ?.firstOrNull { !it.pkg.startsWith("#") && it.pkg != c.packageName } ?: return c.getString(R.string.es_widget_nothing_today)
-        val label = runCatching { c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(top.pkg, 0)).toString() }
-            .getOrDefault(top.pkg)
-        return c.getString(R.string.widget_most_today, label, Format.energy(top.mwh).toString())
+        return c.getString(R.string.widget_most_today, c.appLabel(top.pkg), Format.energy(top.mwh).toString())
+    }
+
+    private fun pluggedStatusText(c: Context, status: xyz.activityplus.android.core.ChargeStatus): String = when (status) {
+        xyz.activityplus.android.core.ChargeStatus.FULL -> c.getString(R.string.status_full)
+        xyz.activityplus.android.core.ChargeStatus.NOT_CHARGING -> c.getString(R.string.status_not_charging)
+        else -> c.getString(R.string.status_charging)
     }
 
     private fun battery(c: Context, s: Snapshot): RemoteViews {
@@ -149,12 +155,13 @@ object WidgetUpdater {
         v.setImageViewBitmap(R.id.ring, ring(b.levelFraction, b.plugged))
         v.setContentDescription(R.id.ring, c.getString(R.string.a11y_widget_ring, Format.percent(b.levelFraction)))
         val power = b.avgPowerMw?.let { Format.watts(abs(it)).toString() }
-        v.setTextViewText(R.id.line1, listOfNotNull(power, b.percentPerHour?.let { (if (it > 0) "+" else "") + Format.number(it, 1) + " %/h" }).joinToString(" · "))
+        val line1 = listOfNotNull(power, b.percentPerHour?.let { (if (it > 0) "+" else "") + Format.number(it, 1) + " %/h" }).joinToString(" · ")
+        v.setTextViewText(R.id.line1, line1.ifEmpty { "–" })
         v.setTextViewText(
             R.id.line2,
             b.timeLeftSeconds?.let {
                 c.getString(if (b.charging) R.string.widget_full_in else R.string.widget_left, Format.duration(it))
-            } ?: c.getString(if (b.plugged) R.string.status_charging else R.string.status_discharging),
+            } ?: if (b.plugged) pluggedStatusText(c, b.status) else c.getString(R.string.status_discharging),
         )
         return v
     }

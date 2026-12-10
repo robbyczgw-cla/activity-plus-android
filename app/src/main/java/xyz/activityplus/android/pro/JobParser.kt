@@ -65,7 +65,7 @@ object JobParser {
     // "  -1m45s630ms   START: #u0a143/771 @ns@com.app/.Service"  (START-P for periodic jobs)
     private val historyStart = Regex("""^\s*(-\S+)\s+START(?:-P)?: #[0-9a-z]+/-?\d+ (?:@[^@\s]*@)?([^/\s]+)/""")
 
-    private val lastRunFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    private val lastRunFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", java.util.Locale.ROOT)
 
     /** [zone]: the phone's time zone, in which the report prints its dates. */
     fun parse(text: String, zone: ZoneId): Report {

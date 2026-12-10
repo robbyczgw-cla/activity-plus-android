@@ -1,0 +1,25 @@
+<resources>
+    <string name="exits_title">Cierres y paradas</string>
+    <string name="exits_unsupported">El historial de procesos terminados necesita Android 11 o posterior.</string>
+    <string name="exits_grant">Hace falta un permiso desde el ordenador para leer los registros de Android.</string>
+    <string name="exits_pro">Configurar el acceso</string>
+    <string name="exits_empty">Todavía no hay registros. Activity+ lee el historial limitado de Android mientras la monitorización está en marcha.</string>
+    <string name="exits_explain">Lo que Android registró en los últimos 7 días. Toca una app para ver los detalles.</string>
+    <string name="exits_none">No se registraron problemas ni paradas visibles del sistema en los últimos 7 días.</string>
+    <string name="exits_row">%1$s · problemas: %2$d · terminada por el sistema: %3$d</string>
+    <string name="exits_problem">Problema</string>
+    <string name="exits_system">Terminada por el sistema</string>
+    <string name="exits_finding_title">Cierres o bloqueos repetidos: %1$s</string>
+    <string name="exits_finding_body">Android registró %1$d cierres o salidas sin respuesta en los últimos 7 días. Aquí se muestran a partir de tres.</string>
+    <string name="idle_title">Puede saltarse el ahorro de batería</string>
+    <string name="idle_legitimate">Las excepciones suelen ser útiles, por ejemplo para mensajes y alarmas.</string>
+    <string name="idle_failed">No se pudo leer la lista de ahorro de batería de Android.</string>
+    <string name="idle_none">Android no informa de excepciones de usuario.</string>
+    <plurals name="idle_woke">
+        <item quantity="one">%1$s tiene excepción y despertó el teléfono %2$d vez anoche.</item>
+        <item quantity="other">%1$s tiene excepción y despertó el teléfono %2$d veces anoche.</item>
+    </plurals>
+    <string name="idle_own_yes">Activity+ tiene excepción en el ahorro de batería.</string>
+    <string name="idle_own_no">Activity+ no tiene excepción en el ahorro de batería.</string>
+    <string name="idle_open">Abrir la lista de optimización de batería de Android</string>
+</resources>

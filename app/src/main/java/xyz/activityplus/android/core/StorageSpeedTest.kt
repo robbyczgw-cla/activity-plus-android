@@ -31,11 +31,15 @@ object StorageSpeedTest {
 
     /** Runs on IO. Cancelling the coroutine stops between chunks and still deletes the file. */
     suspend fun run(dir: File, onProgress: (Progress) -> Unit): Outcome = withContext(Dispatchers.IO) {
-        val free = StatFs(dir.path).availableBytes
-        if (!SpeedTest.hasRoom(free)) return@withContext Outcome.NoRoom
         val file = File(dir, FILE_NAME)
-        try {
+        val free = runCatching {
+            dir.mkdirs()
+            // Remove any leftover file from an interrupted run before checking free space.
             file.delete()
+            StatFs(dir.path).availableBytes
+        }.getOrNull() ?: return@withContext Outcome.Failed
+        if (!SpeedTest.hasRoom(free)) return@withContext Outcome.NoRoom
+        try {
             // One random chunk, written over and over: the random data stays out of the timing.
             val chunk = Random.Default.nextBytes(SpeedTest.CHUNK_BYTES)
             val chunks = (SpeedTest.FILE_BYTES / SpeedTest.CHUNK_BYTES).toInt()

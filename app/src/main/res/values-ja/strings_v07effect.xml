@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="effect_title">効果はあった？</string>
+    <string name="effect_did_it">自分でやった</string>
+    <string name="effect_diagnosis">アプリの修正を試したら “自分でやった” をタップして、バッテリー画面で前後の日を比べてください。</string>
+    <string name="effect_tracking">記録しています。3 日後にバッテリー画面へ比較が表示されます。</string>
+    <string name="effect_explain">記録したあなたの操作と、その前後の比較です。</string>
+    <string name="effect_cause">この期間から、変化の原因は証明できません。端末の使い方も変わっているかもしれません。</string>
+    <string name="effect_phone">端末</string>
+    <string name="effect_stop">取り消す / 記録をやめる</string>
+    <string name="effect_updated">この比較の間に、このアプリが更新されました。</string>
+    <string name="effect_wait_days">操作後の 3 日分が揃うのを待っています。</string>
+    <string name="effect_wait_before">操作前の計測値を待っています。</string>
+    <string name="effect_wait_after">操作後に計測された 3 日分を待っています。</string>
+    <string name="effect_better">明らかに改善: %1$s から %2$s へ</string>
+    <string name="effect_same">明確な変化なし: %1$s から %2$s へ</string>
+    <string name="effect_worse">悪化: %1$s から %2$s へ</string>
+    <string name="effect_background">バックグラウンドのバッテリー</string>
+    <string name="effect_wakeups">ウェイクアップ</string>
+    <string name="effect_wakelock">wakelock の時間</string>
+    <string name="effect_mobile">モバイルデータ</string>
+    <string name="effect_wifi">Wi-Fi データ</string>
+    <string name="effect_drain">画面オフ中の消費</string>
+    <string name="effect_sleep">ディープスリープ</string>
+    <string name="effect_per_day">%1$s/日</string>
+</resources>

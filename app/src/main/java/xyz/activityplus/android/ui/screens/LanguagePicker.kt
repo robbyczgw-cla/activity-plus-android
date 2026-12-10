@@ -65,15 +65,19 @@ object AppLanguage {
             if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
     }
 
-    /** The phone's own language, named in itself: "Deutsch". */
-    fun systemName(): String {
-        val l = LocaleList.getDefault()[0] ?: Locale.getDefault()
+    /**
+     * The phone's own language, named in itself: "Deutsch". Asked from LocaleManager: with a language chosen
+     * for this app, the default locale list starts with that one.
+     */
+    fun systemName(context: Context): String {
+        val system = if (supported) context.getSystemService(LocaleManager::class.java).systemLocales else LocaleList.getDefault()
+        val l = system.takeIf { !it.isEmpty }?.get(0) ?: Locale.getDefault()
         return l.getDisplayLanguage(l).replaceFirstChar { it.titlecase(l) }
     }
 
     fun label(context: Context, tag: String): String {
         val match = options.firstOrNull { (t, _) -> t.isNotEmpty() && (t == tag || tag.startsWith("$t-") || t.startsWith("$tag-")) }
-        return match?.second ?: context.getString(R.string.lang_system, systemName())
+        return match?.second ?: context.getString(R.string.lang_system, systemName(context))
     }
 }
 
@@ -108,7 +112,7 @@ fun LanguageRow(modifier: Modifier = Modifier) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(selected = chosen, onClick = null)
-                            Text(name ?: stringResource(R.string.lang_system, AppLanguage.systemName()))
+                            Text(name ?: stringResource(R.string.lang_system, AppLanguage.systemName(context)))
                         }
                     }
                 }

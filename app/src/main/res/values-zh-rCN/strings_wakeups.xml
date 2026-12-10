@@ -24,8 +24,4 @@
     <string name="wk_detail_gps">今天的定位</string>
     <string name="wk_detail_usual">平常的一天</string>
     <string name="wk_detail_chart">每日唤醒次数</string>
-    <plurals name="wk_night_line">
-        <item quantity="other">%1$s 昨晚唤醒手机 %2$d 次</item>
-    </plurals>
-    <string name="wk_night_awake">%1$s 昨晚的 wakelock 时间为 %2$s（上限总和）</string>
 </resources>

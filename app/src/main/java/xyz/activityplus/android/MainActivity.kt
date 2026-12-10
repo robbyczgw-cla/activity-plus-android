@@ -65,7 +65,9 @@ import xyz.activityplus.android.ui.screens.HistoryScreen
 import xyz.activityplus.android.ui.screens.MediaScreen
 import xyz.activityplus.android.ui.screens.OnboardingScreen
 import xyz.activityplus.android.ui.screens.OverviewScreen
+import xyz.activityplus.android.ui.screens.SelfTestScreen
 import xyz.activityplus.android.ui.screens.ProScreen
+import xyz.activityplus.android.ui.screens.GrantSetupScreen
 import xyz.activityplus.android.ui.screens.SensorLogScreen
 import xyz.activityplus.android.ui.screens.SettingsScreen
 import xyz.activityplus.android.ui.screens.StorageScreen
@@ -73,8 +75,8 @@ import xyz.activityplus.android.ui.screens.WeeklyReportScreen
 import xyz.activityplus.android.ui.theme.ActivityPlusTheme
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 
-/** DIAGNOSIS, PRO, WEEKLY, MEDIA and SENSORS have no tab of their own; the overview, apps, battery and settings screens open them. */
-enum class Tab { OVERVIEW, APPS, BATTERY, HISTORY, HARDWARE, DIAGNOSIS, PRO, WEEKLY, STORAGE, MEDIA, SENSORS }
+/** DIAGNOSIS, PRO, GRANT_SETUP, SELFTEST, WEEKLY, STORAGE, MEDIA and SENSORS have no tab of their own; the other screens and the settings open them. */
+enum class Tab { OVERVIEW, APPS, BATTERY, HISTORY, HARDWARE, DIAGNOSIS, PRO, GRANT_SETUP, SELFTEST, WEEKLY, STORAGE, MEDIA, SENSORS }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -103,7 +105,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        if (app.prefs.current.onboarded && app.prefs.current.live) runCatching { MonitorService.start(this) }
+        if (app.prefs.current.onboarded && app.prefs.current.live) MonitorService.start(this)
     }
 
     private val app get() = ActivityPlusApp.instance
@@ -132,18 +134,73 @@ class MainActivity : ComponentActivity() {
 private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRequestHandled: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(startTab) }
     var showSettings by rememberSaveable { mutableStateOf(startSettings) }
+    // Back stack of previous places ("SETTINGS" or a Tab name) so Back returns where the user came from.
+    var history by rememberSaveable { mutableStateOf(emptyList<String>()) }
+
+    fun pushCurrent() {
+        val current = if (showSettings) "SETTINGS" else tab.name
+        history = (history.filterNot { it == current } + current).takeLast(8)
+    }
+
+    fun openTab(target: Tab) {
+        if (!showSettings && target == tab) return
+        pushCurrent()
+        tab = target
+        showSettings = false
+    }
+
+    fun openSettings() {
+        if (showSettings) return
+        pushCurrent()
+        showSettings = true
+    }
+
+    fun selectTopTab(target: Tab) {
+        history = emptyList()
+        tab = target
+        showSettings = false
+    }
+
+    fun goBack() {
+        val prev = history.lastOrNull()
+        if (prev != null) {
+            history = history.dropLast(1)
+            if (prev == "SETTINGS") {
+                showSettings = true
+            } else {
+                showSettings = false
+                tab = Tab.entries.find { it.name == prev } ?: Tab.OVERVIEW
+            }
+            return
+        }
+        if (showSettings) {
+            showSettings = false
+        } else {
+            tab = when (tab) {
+                Tab.MEDIA -> Tab.STORAGE
+                Tab.GRANT_SETUP -> Tab.PRO
+                else -> Tab.OVERVIEW
+            }
+        }
+    }
+
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
+            history = emptyList()
             tab = requestedTab
             showSettings = false
             onRequestHandled()
         }
     }
-    BackHandler(enabled = showSettings) { showSettings = false }
-    BackHandler(enabled = !showSettings && tab != Tab.OVERVIEW) { tab = if (tab == Tab.MEDIA) Tab.STORAGE else Tab.OVERVIEW }
+    BackHandler(enabled = showSettings || history.isNotEmpty() || tab != Tab.OVERVIEW) { goBack() }
 
     if (showSettings) {
-        SettingsScreen(onBack = { showSettings = false }, onWeekly = { tab = Tab.WEEKLY; showSettings = false })
+        SettingsScreen(
+            onBack = { goBack() },
+            onWeekly = { openTab(Tab.WEEKLY) },
+            onGrantSetup = { openTab(Tab.GRANT_SETUP) },
+            onSelfTest = { openTab(Tab.SELFTEST) },
+        )
         return
     }
     val surfaces = LocalSurfaces.current
@@ -156,17 +213,19 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
     )
     val content: @Composable () -> Unit = {
         when (tab) {
-            Tab.OVERVIEW -> OverviewScreen(onOpen = { tab = it }, onSettings = { showSettings = true })
-            Tab.APPS -> AppsScreen(onPro = { tab = Tab.PRO })
-            Tab.BATTERY -> BatteryScreen(onPro = { tab = Tab.PRO }, onSelfCost = { showSettings = true }, onOpen = { tab = it })
-            Tab.HISTORY -> HistoryScreen()
-            Tab.HARDWARE -> HardwareScreen(onOpen = { tab = it })
-            Tab.DIAGNOSIS -> DiagnosisScreen(onOpen = { tab = it })
-            Tab.PRO -> ProScreen()
+            Tab.OVERVIEW -> OverviewScreen(onOpen = ::openTab, onSettings = ::openSettings)
+            Tab.APPS -> AppsScreen(onPro = { openTab(Tab.PRO) }, onSettings = ::openSettings)
+            Tab.BATTERY -> BatteryScreen(onPro = { openTab(Tab.PRO) }, onSelfCost = ::openSettings, onOpen = ::openTab)
+            Tab.HISTORY -> HistoryScreen(onPro = { openTab(Tab.PRO) })
+            Tab.HARDWARE -> HardwareScreen(onOpen = ::openTab)
+            Tab.DIAGNOSIS -> DiagnosisScreen(onOpen = ::openTab)
+            Tab.PRO -> ProScreen(onGrantSetup = { openTab(Tab.GRANT_SETUP) }, onSelfTest = { openTab(Tab.SELFTEST) })
+            Tab.GRANT_SETUP -> GrantSetupScreen()
+            Tab.SELFTEST -> SelfTestScreen()
             Tab.STORAGE -> StorageScreen()
             Tab.WEEKLY -> WeeklyReportScreen()
             Tab.MEDIA -> MediaScreen()
-            Tab.SENSORS -> SensorLogScreen(onPro = { tab = Tab.PRO })
+            Tab.SENSORS -> SensorLogScreen(onPro = { openTab(Tab.PRO) })
         }
     }
 
@@ -185,7 +244,7 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
                     items.forEach { (t, icon, label) ->
                         NavigationRailItem(
                             selected = tab == t,
-                            onClick = { tab = t },
+                            onClick = { selectTopTab(t) },
                             icon = { Icon(icon, contentDescription = null) },
                             label = { Text(stringResource(label), maxLines = 1) },
                             colors = NavigationRailItemDefaults.colors(indicatorColor = surfaces.cardRaised),
@@ -205,7 +264,7 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
                 items.forEach { (t, icon, label) ->
                     NavigationBarItem(
                         selected = tab == t,
-                        onClick = { tab = t },
+                        onClick = { selectTopTab(t) },
                         icon = { Icon(icon, contentDescription = null) },
                         label = { NavLabel(stringResource(label)) },
                         colors = NavigationBarItemDefaults.colors(indicatorColor = surfaces.cardRaised),

@@ -1,5 +1,4 @@
 # Draft for a merge request to https://gitlab.com/fdroid/fdroiddata (metadata/xyz.activityplus.android.yml).
-# Fill in the repository URL once the code is public.
 Categories:
   - System
 License: MIT
@@ -99,11 +98,18 @@ Builds:
     gradle:
       - yes
 
+  - versionName: 0.7.0
+    versionCode: 22
+    commit: v0.7.0
+    subdir: app
+    gradle:
+      - yes
+
 # Release key of the APKs on GitHub (SHA-256 of the signing certificate). Needed by IzzyOnDroid,
 # and by F-Droid only if it ships the developer-signed APK after a reproducible build.
 AllowedAPKSigningKeys: 0738faa125506add65728d087ddbae79cba8c2ad87b396c0cc8d15033251c3c1
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.6.4
-CurrentVersionCode: 19
+CurrentVersion: 0.7.0
+CurrentVersionCode: 22

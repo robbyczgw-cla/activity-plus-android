@@ -4,18 +4,22 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.Column
 import xyz.activityplus.android.core.DataTransfer
 import xyz.activityplus.android.core.Db
 import xyz.activityplus.android.core.Table
+import xyz.activityplus.android.core.Tables
 import xyz.activityplus.android.data.BackgroundStore
 import xyz.activityplus.android.data.ChargingStore
 import xyz.activityplus.android.data.NightStore
 import xyz.activityplus.android.data.SensorLogStore
 import xyz.activityplus.android.data.StorageGrowthStore
 import xyz.activityplus.android.data.ThermalStore
+import xyz.activityplus.android.data.UpdateLoader
 import xyz.activityplus.android.data.UpdateLog
 import xyz.activityplus.android.data.WakeupStore
+import xyz.activityplus.android.data.WeeklyLoader
 import xyz.activityplus.android.ui.app
 
 /**
@@ -29,7 +33,13 @@ object ImportData {
 
     /** Throws when the file cannot be read or a database fails; tables merged before that stay merged, and a second run adds the rest. */
     fun run(context: Context, uri: Uri, format: Int, nowMillis: Long = System.currentTimeMillis()): DataTransfer.Report =
-        context.contentResolver.openInputStream(uri)!!.use { DataTransfer.import(it, format, Database(context), nowMillis) }
+        try {
+            context.contentResolver.openInputStream(uri)!!.use { DataTransfer.import(it, format, Database(context), nowMillis) }
+        } finally {
+            // Also after a failure: tables merged before it stay merged.
+            WeeklyLoader.forget()
+            UpdateLoader.forget()
+        }
 
     private class Database(private val context: Context) : DataTransfer.Sink {
         // Opening a store here creates its file when this phone never ran the feature; that is wanted, it is going to hold rows.
@@ -65,16 +75,7 @@ object ImportData {
             return keys
         }
 
-        override fun transaction(table: Table, block: () -> Unit) {
-            val db = open(table)
-            db.beginTransaction()
-            try {
-                block()
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
-            }
-        }
+        override fun transaction(table: Table, block: () -> Unit) = open(table).transaction { block() }
 
         override fun insert(table: Table, rows: List<List<Any?>>) {
             val db = open(table)
@@ -91,6 +92,11 @@ object ImportData {
                 }
                 // IGNORE on top of the key check: whatever is already stored is never replaced.
                 db.insertWithOnConflict(table.dbTable, null, v, SQLiteDatabase.CONFLICT_IGNORE)
+            }
+            if (table === Tables.BACKGROUND_DAYS && rows.isNotEmpty()) {
+                // These rows are mAh; the phone's own may not be yet (see noteImportedDays).
+                val day = table.stored.indexOfFirst { it.db == "day" }
+                BackgroundStore.get(context).noteImportedDays(rows.maxOf { it[day].toString() })
             }
         }
     }

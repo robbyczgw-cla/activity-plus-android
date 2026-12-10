@@ -110,7 +110,7 @@ class NightRecorder(private val context: Context, private val scope: CoroutineSc
 
     /** [plugged] null: as the battery says now. */
     private fun begin(now: Long, plugged: Boolean?) {
-        val b = ActivityPlusApp.instance.monitor.batteryNow()
+        val b = ActivityPlusApp.instance.monitor.batteryNow() ?: return
         open = Open(
             startMillis = now,
             startElapsed = SystemClock.elapsedRealtime(),
@@ -130,7 +130,7 @@ class NightRecorder(private val context: Context, private val scope: CoroutineSc
     private fun finish(now: Long, plugged: Boolean?) {
         val o = open ?: return
         open = null
-        val b = ActivityPlusApp.instance.monitor.batteryNow()
+        val b = ActivityPlusApp.instance.monitor.batteryNow() ?: return
         val span = NightCheck.Span(
             startMillis = o.startMillis,
             endMillis = now,
@@ -154,11 +154,7 @@ class NightRecorder(private val context: Context, private val scope: CoroutineSc
             runCatching {
                 val store = NightStore.get(app)
                 store.save(span)
-                val pruned = store.meta(NightStore.META_PRUNED)?.toLongOrNull() ?: 0L
-                if (now - pruned > 86_400_000L) {
-                    store.prune(now)
-                    store.setMeta(NightStore.META_PRUNED, now.toString())
-                }
+                store.pruneDaily(now)
             }.onFailure { Log.w(TAG, "saving the span failed", it) }
         }
     }

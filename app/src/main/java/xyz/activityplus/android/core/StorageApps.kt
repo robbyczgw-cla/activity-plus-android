@@ -24,7 +24,7 @@ object StorageApps {
     const val HISTORY_DAYS = 120
     val UNUSED_CHOICES = listOf(30, 60, 90)
     const val DEFAULT_UNUSED_DAYS = 60
-    const val TOP_CACHES = 10
+    private const val TOP_CACHES = 10
 
     // Breakdown
 

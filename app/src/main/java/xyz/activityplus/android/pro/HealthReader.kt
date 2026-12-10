@@ -9,8 +9,8 @@ import android.os.health.UidHealthStats
 import xyz.activityplus.android.core.Wakeups
 
 /**
- * Android's per-app counters without a shell: one SystemHealthManager call for the uids of all
- * apps Activity+ can see. Needs BATTERY_STATS (pro page); without it [read] returns null.
+ * Android's per-app counters without a shell: SystemHealthManager calls, in batches, for the uids of
+ * all apps Activity+ can see. Needs BATTERY_STATS (pro page); without it [read] returns null.
  */
 object HealthReader {
     class Reading(

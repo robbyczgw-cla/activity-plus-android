@@ -17,9 +17,9 @@ object AlarmParser {
     /** setAndAllowWhileIdle() / setExactAndAllowWhileIdle(). */
     const val FLAG_ALLOW_WHILE_IDLE = 0x4
     /** The same for Android itself and allow-listed apps, without the quota. */
-    const val FLAG_ALLOW_WHILE_IDLE_UNRESTRICTED = 0x8
+    private const val FLAG_ALLOW_WHILE_IDLE_UNRESTRICTED = 0x8
     /** Allow-while-idle under the older, stricter quota (apps on Doze's allow list since Android 12). */
-    const val FLAG_ALLOW_WHILE_IDLE_COMPAT = 0x20
+    private const val FLAG_ALLOW_WHILE_IDLE_COMPAT = 0x20
 
     data class Alarm(
         val pkg: String,
@@ -163,8 +163,8 @@ object AlarmParser {
         var i = start + 1
         while (i < lines.size) {
             val line = lines[i]
-            // The block ends at the first blank line.
-            if (line.isBlank()) break
+            // Blank lines may separate packages; a new section ends the block.
+            if (line.isNotBlank() && indentOf(line) <= indentOf(lines[start]) && statsPackage.find(line) == null) break
             val p = statsPackage.find(line)
             val t = statsTag.find(line)
             when {

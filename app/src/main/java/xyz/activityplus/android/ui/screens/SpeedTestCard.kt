@@ -56,9 +56,10 @@ fun SpeedTestCard() {
     var job by remember { mutableStateOf<Job?>(null) }
     var message by remember { mutableStateOf<Int?>(null) }
     var saved by remember { mutableIntStateOf(0) }
-    val runs = rememberLoaded(saved) { SpeedTestStore.load(context) }.orEmpty()
+    val runs = rememberLoaded(refresh = saved) { SpeedTestStore.load(context) }.orEmpty()
 
     fun start() {
+        if (job != null) return
         message = null
         job = scope.launch {
             try {

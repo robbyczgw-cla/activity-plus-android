@@ -1,0 +1,25 @@
+<resources>
+    <string name="effect_title">Did it help?</string>
+    <string name="effect_did_it">I did this</string>
+    <string name="effect_diagnosis">After you try an app fix, tap “I did this” to compare the days before and after on the Battery screen.</string>
+    <string name="effect_tracking">Tracked. The comparison appears on the Battery screen after three days.</string>
+    <string name="effect_explain">Your tracked actions and their before-and-after comparisons.</string>
+    <string name="effect_cause">These periods cannot prove what caused a change; your phone use may also have changed.</string>
+    <string name="effect_phone">Phone</string>
+    <string name="effect_stop">Undo / stop tracking</string>
+    <string name="effect_updated">This app was updated during the comparison.</string>
+    <string name="effect_wait_days">Waiting for three complete days after the action.</string>
+    <string name="effect_wait_before">Waiting for measurements from before the action.</string>
+    <string name="effect_wait_after">Waiting for three measured days after the action.</string>
+    <string name="effect_better">Clearly better, from %1$s to %2$s</string>
+    <string name="effect_same">No clear change, from %1$s to %2$s</string>
+    <string name="effect_worse">Worse, from %1$s to %2$s</string>
+    <string name="effect_background">Background battery</string>
+    <string name="effect_wakeups">Wakeups</string>
+    <string name="effect_wakelock">Wakelock time</string>
+    <string name="effect_mobile">Mobile data</string>
+    <string name="effect_wifi">Wi-Fi data</string>
+    <string name="effect_drain">Screen-off drain</string>
+    <string name="effect_sleep">Deep sleep</string>
+    <string name="effect_per_day">%1$s/day</string>
+</resources>

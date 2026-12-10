@@ -36,7 +36,7 @@ import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberUsageAccess
 import xyz.activityplus.android.ui.theme.BannerBrush
 import xyz.activityplus.android.ui.theme.LocalSurfaces
@@ -48,16 +48,17 @@ import xyz.activityplus.android.ui.theme.forText
 fun WeeklyReportScreen() {
     val context = LocalContext.current
     val access = rememberUsageAccess()
-    val result = rememberLoaded(access) { runCatching { WeeklyLoader.load(context) } }
-    val loaded = result?.getOrNull()
+    val result = rememberLoadedResult(access) { WeeklyLoader.load(context) }
+    val loaded = result.valueOrNull
 
     Screen(
         title = stringResource(R.string.weekly_title),
         subtitle = loaded?.let { range(context, it.weeks) },
     ) {
         when {
-            result == null -> item { Note(stringResource(R.string.loading)) }
-            loaded == null || !loaded.report.enough -> item {
+            // A week that could not be read is not a week without enough days.
+            loaded == null -> item { LoadNote(result) }
+            !loaded.report.enough -> item {
                 Card {
                     Text(stringResource(R.string.weekly_not_enough_title), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
@@ -131,13 +132,6 @@ fun WeeklyHeadline(text: String, onClick: (() -> Unit)? = null) {
             }
         }
     }
-}
-
-/** The overview card, Monday to Wednesday. */
-@Composable
-fun WeeklyCard(loaded: WeeklyLoader.Loaded, onClick: () -> Unit) {
-    val text = WeeklyText.headline(LocalContext.current, loaded) ?: return
-    WeeklyHeadline(text, onClick)
 }
 
 @Composable

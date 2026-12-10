@@ -33,6 +33,8 @@ class ForegroundTracker(private val context: Context) {
                 // Only the activity that is open ends the session; apps switch activities internally.
                 UsageEvents.Event.ACTIVITY_PAUSED ->
                     if (event.packageName == current && event.className == currentClass) current = null
+                // After a restart nothing is on screen until the first app is opened, whatever was open before.
+                UsageEvents.Event.DEVICE_SHUTDOWN, UsageEvents.Event.DEVICE_STARTUP -> current = null
             }
         }
         // Events are delivered with a delay of up to a second; overlap so none are lost.

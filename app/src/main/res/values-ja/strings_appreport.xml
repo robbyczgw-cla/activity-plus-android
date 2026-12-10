@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- アプリの成績表: カテゴリごとの評価 A〜F。直近 7 日間でほかのアプリと比較（アプリの詳細） -->
+    <string name="ar_title">成績表</string>
+    <string name="ar_caption">ほかのアプリと比較（直近 7 日間）</string>
+    <string name="ar_failed">今回は成績表を読み込めませんでした。このシートを閉じて、開き直してください。</string>
+    <string name="ar_not_app">ここには成績表がありません。この行は 1 つのアプリではありません。</string>
+    <string name="ar_no_access">使用状況へのアクセスが必要です。これがないと、Activity+ は比較できるほかのアプリを確認できません。</string>
+
+    <string name="ar_overall">総合 %1$s</string>
+    <string name="ar_overall_a11y">総合評価 %1$s</string>
+    <string name="ar_overall_weakest">最も低いカテゴリで決まります: %1$s</string>
+    <string name="ar_overall_even">目立って低いカテゴリはありません。</string>
+    <string name="ar_overall_from">%2$d カテゴリのうち %1$d カテゴリから算出。ほかのカテゴリはまだ評価がありません。</string>
+    <string name="ar_overall_none">総合評価はまだありません。比較できるだけのデータがあるカテゴリがありません。</string>
+    <string name="ar_mark_a11y">評価 %1$s</string>
+
+    <string name="ar_cat_screen">画面表示中のバッテリー</string>
+    <string name="ar_cat_background">バックグラウンドのバッテリー</string>
+    <string name="ar_cat_wakeups">ウェイクアップと wakelock</string>
+    <string name="ar_cat_data">バックグラウンドのデータ通信</string>
+    <string name="ar_cat_storage">ストレージ</string>
+    <string name="ar_cat_crashes">クラッシュとフリーズ</string>
+    <string name="ar_cat_sensors">バックグラウンドでの位置情報・カメラ・マイク</string>
+    <string name="ar_cat_interruptions">割り込み通知</string>
+
+    <string name="ar_v_screen">画面表示中 1 時間あたり %1$s</string>
+    <string name="ar_v_background">バックグラウンドで 1 日あたり %1$s</string>
+    <plurals name="ar_v_wakeups">
+        <item quantity="other">1 日あたり %1$d 回のウェイクアップ</item>
+    </plurals>
+    <string name="ar_v_wakelock">1 日あたり %1$s 端末を起こし続けた</string>
+    <string name="ar_v_data">画面オフ中は 1 日あたり %1$s</string>
+    <string name="ar_v_size">キャッシュを除き %1$s</string>
+    <plurals name="ar_v_growth">
+        <item quantity="other">%2$d 日間で %1$s 増えた</item>
+    </plurals>
+    <string name="ar_v_crashes_none">%1$d 日間、クラッシュもフリーズもありません</string>
+    <plurals name="ar_v_crashes">
+        <item quantity="other">%2$d 日間でクラッシュまたはフリーズ %1$d 件</item>
+    </plurals>
+    <string name="ar_v_sensors_none">%1$d 日間、バックグラウンドでの使用はありません</string>
+    <plurals name="ar_v_sensors">
+        <item quantity="other">%3$d 日間でバックグラウンドでの使用 %1$d 回（%2$s）</item>
+    </plurals>
+    <plurals name="ar_v_interruptions">
+        <item quantity="other">1 日あたり割り込み通知 %1$d 件</item>
+    </plurals>
+
+    <string name="ar_more_than" formatted="false">ほかのアプリの %1$d%% より多い</string>
+    <string name="ar_more_than_all">ほかのすべてのアプリより多い</string>
+    <string name="ar_not_more">ほかのアプリ以下</string>
+    <string name="ar_low">いずれにせよ低い</string>
+
+    <string name="ar_m_access">評価なし: 使用状況へのアクセスが必要</string>
+    <string name="ar_m_grant">評価なし: プロページでの許可が必要</string>
+    <string name="ar_m_off">評価なし: 自動のバックグラウンド計測がオフ（設定）</string>
+    <string name="ar_m_unsupported">評価なし: Android 11 以降が必要</string>
+    <string name="ar_m_not_yet">評価なし: まだ記録がありません。Activity+ は動作中にこれを集めます。</string>
+    <string name="ar_m_days">評価なし: 記録された日数がまだ足りません（記録 %1$d 日、必要 %2$d 日）</string>
+    <string name="ar_m_little_use">評価なし: 計測中の画面表示が %1$d 分未満で、公平な数値にするには少なすぎます</string>
+    <string name="ar_m_new">評価なし: 1 週間以内にインストールされ、比較する以前のサイズがありません</string>
+    <string name="ar_m_apps">評価なし: 比較するアプリが足りません（データのあるほかのアプリ %1$d 個、必要 %2$d 個）</string>
+    <string name="ar_m_not_connected">評価なし: このバージョンでは計測されていません</string>
+
+    <string name="ar_scale" formatted="false">A: ほかのアプリの半分より少ない。B: 75 % まで。C: 90 % まで。D: 97 % まで。F: 上位 3 %。少ない量は常に A。</string>
+    <string name="ar_fair">評価は比べるためのもので、良し悪しを判断するものではありません。たとえばナビアプリは位置情報が必要で、ゲームは容量を使います。</string>
+
+    <string name="ar_share_title">%1$s: 成績表</string>
+    <string name="ar_share_marks">評価</string>
+    <string name="ar_share_unnamed">このアプリ</string>
+    <string name="ar_share_footer">Activity+ for Android</string>
+</resources>

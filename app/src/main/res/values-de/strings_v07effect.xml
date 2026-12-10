@@ -1,0 +1,25 @@
+<resources>
+    <string name="effect_title">Hat es geholfen?</string>
+    <string name="effect_did_it">Das habe ich gemacht</string>
+    <string name="effect_diagnosis">Wenn du eine App-Einstellung geändert hast, tippe auf „Das habe ich gemacht“. Auf der Akku-Seite siehst du den Vergleich davor und danach.</string>
+    <string name="effect_tracking">Gemerkt. Der Vergleich erscheint nach drei Tagen auf der Akku-Seite.</string>
+    <string name="effect_explain">Deine erfassten Maßnahmen und ihre Vorher-nachher-Vergleiche.</string>
+    <string name="effect_cause">Der Vergleich beweist keine Ursache; vielleicht hast du dein Handy auch anders genutzt.</string>
+    <string name="effect_phone">Handy</string>
+    <string name="effect_stop">Rückgängig / nicht mehr verfolgen</string>
+    <string name="effect_updated">Diese App wurde während des Vergleichs aktualisiert.</string>
+    <string name="effect_wait_days">Warte auf drei vollständige Tage nach der Maßnahme.</string>
+    <string name="effect_wait_before">Warte auf Messwerte von vor der Maßnahme.</string>
+    <string name="effect_wait_after">Warte auf drei gemessene Tage nach der Maßnahme.</string>
+    <string name="effect_better">Deutlich besser, von %1$s auf %2$s</string>
+    <string name="effect_same">Keine deutliche Änderung, von %1$s auf %2$s</string>
+    <string name="effect_worse">Schlechter, von %1$s auf %2$s</string>
+    <string name="effect_background">Akku im Hintergrund</string>
+    <string name="effect_wakeups">Aufweckvorgänge</string>
+    <string name="effect_wakelock">Wakelock-Zeit</string>
+    <string name="effect_mobile">Mobile Daten</string>
+    <string name="effect_wifi">WLAN-Daten</string>
+    <string name="effect_drain">Verbrauch bei ausgeschaltetem Display</string>
+    <string name="effect_sleep">Tiefschlaf</string>
+    <string name="effect_per_day">%1$s/Tag</string>
+</resources>

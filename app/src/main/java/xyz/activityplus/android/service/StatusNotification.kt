@@ -48,7 +48,10 @@ object StatusNotification {
         settings.items.take(cells.size).forEach { append(it.name).append('=').append(StatusText.value(it, s, settings)).append(StatusText.color(it, s, settings.colorMode)).append(';') }
         if (settings.appLine) {
             append(foregroundLabel).append('|')
-            s.battery.avgPowerMw?.let { append(it < 0).append(Format.watts(abs(it))) }
+            s.battery.avgPowerMw?.let { mw ->
+                val drawing = mw < 0 || (!s.battery.plugged && mw == 0.0)
+                append(drawing).append(Format.watts(abs(mw)))
+            }
         }
     }
 
@@ -82,8 +85,9 @@ object StatusNotification {
             if (foregroundLabel != null) append(context.getString(R.string.notif_on_screen, foregroundLabel))
             s.battery.avgPowerMw?.let { mw ->
                 if (isNotEmpty()) append(" · ")
+                val drawing = mw < 0 || (!s.battery.plugged && mw == 0.0)
                 append(
-                    if (mw < 0) context.getString(R.string.notif_drawing, Format.watts(-mw).toString())
+                    if (drawing) context.getString(R.string.notif_drawing, Format.watts(abs(mw)).toString())
                     else context.getString(R.string.notif_charging, Format.watts(mw).toString())
                 )
             }

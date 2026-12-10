@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.UpdateDetect.Event
 import xyz.activityplus.android.core.UpdateDetect.Installed
 
@@ -56,8 +57,7 @@ class UpdateLog private constructor(context: Context) : SQLiteOpenHelper(context
     /** Writes [events] and makes [now] the new base, in one transaction; packages that are gone are forgotten. */
     fun save(events: List<Event>, now: List<Installed>) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             for (e in events) {
                 // The same update seen twice (a scan racing the receiver) is one row.
                 db.insertWithOnConflict("updates", null, ContentValues().apply {
@@ -73,9 +73,6 @@ class UpdateLog private constructor(context: Context) : SQLiteOpenHelper(context
                     put("first_install", n.firstInstallMillis); put("last_update", n.lastUpdateMillis)
                 })
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 
@@ -99,17 +96,13 @@ class UpdateLog private constructor(context: Context) : SQLiteOpenHelper(context
     /** Wi-Fi and mobile bytes of one finished day per package; apps that used nothing get no row. */
     fun saveNetDay(day: String, bytes: Map<String, Pair<Long, Long>>) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             db.delete("net", "day = ?", arrayOf(day))
             for ((pkg, b) in bytes) {
                 if (b.first + b.second <= 0) continue
                 db.insert("net", null, ContentValues().apply { put("day", day); put("pkg", pkg); put("wifi", b.first); put("mobile", b.second) })
             }
             db.insertWithOnConflict("net_days", null, ContentValues().apply { put("day", day) }, SQLiteDatabase.CONFLICT_REPLACE)
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 
@@ -130,9 +123,9 @@ class UpdateLog private constructor(context: Context) : SQLiteOpenHelper(context
         return out
     }
 
-    fun prune(nowMillis: Long, firstNetDay: String, keepDays: Int = 90) {
+    fun prune(nowMillis: Long, firstNetDay: String) {
         val db = writableDatabase
-        db.delete("updates", "ts < ?", arrayOf((nowMillis - keepDays * 86_400_000L).toString()))
+        db.delete("updates", "ts < ?", arrayOf((nowMillis - 90 * 86_400_000L).toString()))
         db.delete("net", "day < ?", arrayOf(firstNetDay))
         db.delete("net_days", "day < ?", arrayOf(firstNetDay))
     }
@@ -150,7 +143,7 @@ class UpdateLog private constructor(context: Context) : SQLiteOpenHelper(context
         fun get(context: Context): UpdateLog =
             instance ?: synchronized(this) { instance ?: UpdateLog(context.applicationContext).also { instance = it } }
 
-        /** Without opening (and so creating) the file when no scan ever ran. */
-        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
+        /** For readers: null when no scan ever ran, so that asking does not open (and so create) the file. */
+        fun ifExists(context: Context): UpdateLog? = if (instance != null || context.getDatabasePath(FILE).exists()) get(context) else null
     }
 }

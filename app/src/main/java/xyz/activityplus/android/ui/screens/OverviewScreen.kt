@@ -1,6 +1,8 @@
 package xyz.activityplus.android.ui.screens
 
 import android.content.Context
+import android.content.Intent
+import android.net.VpnService
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.background
@@ -46,12 +48,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.LaunchedEffect
+import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.Tab
 import xyz.activityplus.android.core.ChargeStatus
 import xyz.activityplus.android.core.Diagnosis
 import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.core.Glance
+import xyz.activityplus.android.core.Interrupters
 import xyz.activityplus.android.core.SinceUpdate
 import xyz.activityplus.android.core.SensorLog
 import xyz.activityplus.android.core.Snapshot
@@ -61,7 +65,6 @@ import xyz.activityplus.android.core.Transport
 import xyz.activityplus.android.core.WakeLimit
 import xyz.activityplus.android.core.WeeklyReport
 import xyz.activityplus.android.data.Monitor
-import xyz.activityplus.android.data.VpnApps
 import xyz.activityplus.android.data.WeeklyLoader
 import xyz.activityplus.android.ui.FindingText
 import xyz.activityplus.android.ui.WeeklyText
@@ -99,18 +102,18 @@ fun OverviewScreen(onOpen: (Tab) -> Unit, onSettings: () -> Unit) {
             delay(60_000); minute.intValue++
         }
     }
-    val dataResult = rememberLoadedResult(access, minute.intValue) { loadApps(1, withStorage = false) }
-    val data = if (dataResult is Loaded.Value) dataResult.value else null
+    val dataResult = rememberLoadedResult(access, refresh = minute.intValue) { loadApps(1, withStorage = false) }
+    val data = dataResult.valueOrNull
     val findings = rememberFindings(s, data, minute.intValue)
     // Reloaded on every return: the user may have just allowed unrestricted battery.
     val resumes = rememberResumes()
-    val interruption = rememberLoaded(resumes) { loadInterruption(context) }
+    val interruption = rememberLoaded(refresh = resumes) { loadInterruption(context) }
     var dismissed by remember { mutableStateOf(false) }
     // Monday to Wednesday, once the last week has enough data.
     val weekly = rememberLoaded(access) {
         if (WeeklyReport.cardDay(System.currentTimeMillis())) WeeklyLoader.load(context).takeIf { it.report.enough } else null
     }
-    val night = rememberNightCheck(morningOnly = true)
+    val night = rememberNightCheck(morningOnly = true).valueOrNull
     val weeklyHeadline = weekly?.let { WeeklyText.headline(context, it) }
     // The verdict above already says its top finding; the two items are what comes after it.
     val worthALook = Glance.worthALook(
@@ -175,11 +178,13 @@ fun diagnose(
     sinceUpdate: List<Pair<SinceUpdate.Result, String>> = emptyList(),
     throttlers: List<Pair<Thermal.AppHeat, String>> = emptyList(),
     backgroundLocation: List<Pair<SensorLog.BackgroundUse, String>> = emptyList(),
+    repeated: List<Diagnosis.Finding> = emptyList(),
 ): List<Diagnosis.Finding> {
     val animator = runCatching {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
     }.getOrDefault(1f)
-    return Diagnosis.run(
+    // Sorted again (stable): a repeated crash is a warning and must not stand before a BAD finding.
+    return (repeated + Diagnosis.run(
         Diagnosis.Input(
             storageFreeBytes = s.storage.freeBytes,
             storageTotalBytes = s.storage.totalBytes,
@@ -200,14 +205,19 @@ fun diagnose(
             voltage = s.battery.voltageV,
             nowMillis = s.timeMillis,
             ownPackage = context.packageName,
-            vpnPackages = VpnApps.packages(context),
+            // A VPN runs its service all day on purpose. Visible to us because the manifest queries android.net.VpnService.
+            vpnPackages = context.packageManager.queryIntentServices(Intent(VpnService.SERVICE_INTERFACE), 0)
+                .mapNotNull { it.serviceInfo?.packageName }.toSet(),
             wakeLimit = wakeLimit.values.map { it to appName(context, it.pkg, data.labels) },
             sinceUpdate = sinceUpdate,
             throttlers = throttlers,
             backgroundLocation = backgroundLocation,
             dozeAlarms = cachedDozeAlarms(context, data.labels),
+            // Today's counts come from the same pass as data.apps (see loadApps).
+            noisyApps = Interrupters.noisy(data.interruptions.on(ActivityPlusApp.dayKey(s.timeMillis)))
+                .map { it to appName(context, it.pkg, data.labels) },
         )
-    )
+    )).sortedByDescending { it.severity }
 }
 
 /** The finding the verdict card tells: the first warning, else the app that used the most. */
@@ -390,3 +400,11 @@ fun thermalLabel(status: ThermalStatus): String = stringResource(
         else -> R.string.thermal_critical
     }
 )
+
+fun loadRepeatedExits(context: Context, now: Long): List<Diagnosis.Finding> {
+    return if (xyz.activityplus.android.service.ExitLogSampler.hasGrant(context) && xyz.activityplus.android.data.ExitStore.exists(context)) {
+        xyz.activityplus.android.data.ExitStore.get(context).recent(now).groupBy { it.pkg }.filterValues { xyz.activityplus.android.core.ExitLog.repeated(it) }.map { (pkg, exits) ->
+            Diagnosis.Finding(Diagnosis.Kind.REPEATED_EXITS, Diagnosis.Severity.WARN, Diagnosis.Fix.APP_INFO, pkg, appName(context, pkg, emptyMap()), mapOf("count" to exits.count { it.reason in 4..6 }.toDouble()))
+        }
+    } else emptyList()
+}

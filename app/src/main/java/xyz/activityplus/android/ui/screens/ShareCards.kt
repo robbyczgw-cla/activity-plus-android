@@ -43,7 +43,8 @@ import xyz.activityplus.android.share.ReportBuilder
 import xyz.activityplus.android.share.ShareActions
 import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.Note
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.Loaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import java.time.LocalDate
 
 /*
@@ -77,7 +78,8 @@ fun ShareReportTextButton() {
 private fun ShareReportDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val report = rememberLoaded(Unit) { ReportBuilder.build(context) }
+    val built = rememberLoadedResult(Unit) { ReportBuilder.build(context) }
+    val report = built.valueOrNull
     var text by remember(report) { mutableStateOf(report?.text ?: "") }
     val failed = { Toast.makeText(context, R.string.share_failed, Toast.LENGTH_SHORT).show() }
 
@@ -88,7 +90,9 @@ private fun ShareReportDialog(onDismiss: () -> Unit) {
             Column(Modifier.dialogContent()) {
                 Note(stringResource(R.string.share_dialog_hint))
                 Spacer(Modifier.height(10.dp))
-                if (report == null) {
+                if (built is Loaded.Failed) {
+                    LoadNote(built)
+                } else if (report == null) {
                     CircularProgressIndicator(Modifier.size(28.dp))
                 } else {
                     OutlinedTextField(

@@ -1,0 +1,4 @@
+- Ereignisse im Verlauf: Updates, Hitze, Abstürze und „Das habe ich gemacht“ erscheinen als Marker im Diagramm mit Ereignisliste darunter.
+- Wer stört dich: zählt Apps, deren Benachrichtigungen geklingelt, vibriert oder aufgepoppt sind (ohne Benachrichtigungszugriff).
+- App-Zeugnis (A–F): benotet jede App im Vergleich zu deinen anderen Apps über 7 Tage, teilbar als Bild oder Text.
+- Dauerhafte Pro-Freigabe über Shizuku (ohne PC), Absturzliste, Doze-Ausnahmen, Vorher/Nachher-Kontrolle, Selbsttest und viele Stabilitätskorrekturen.

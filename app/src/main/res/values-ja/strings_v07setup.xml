@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_open">永続的なプロアクセスを設定</string>
+    <string name="setup_intro">Shizuku を一度使うだけで、パソコンなしにプロレポートを開けます。</string>
+    <string name="setup_install_title">1. Shizuku をインストール</string>
+    <string name="setup_not_installed">Shizuku はまだインストールされていません。</string>
+    <string name="setup_installed">Shizuku はインストールされています。</string>
+    <string name="setup_start_title">2. Shizuku を起動</string>
+    <string name="setup_start_body">Android の設定で端末情報を開き、ビルド番号を 7 回タップして開発者オプションを有効にします。ワイヤレスデバッグをオンにします（Android 11 以降）。Shizuku を開き、そのペアリングと起動の手順に従ってから、ここに戻ります。古い Android では、下のパソコン経由の方法を使ってください。</string>
+    <string name="setup_install_first">先に Shizuku をインストールしてください。</string>
+    <string name="setup_not_running">Shizuku が動いていません。開いて、ワイヤレスデバッグを使って起動してください。</string>
+    <string name="setup_old">この Shizuku のバージョンは古すぎます。更新して起動し、ここに戻ってください。</string>
+    <string name="setup_running">Shizuku は動作中です。</string>
+    <string name="setup_developer_button">開発者オプションを開く</string>
+    <string name="setup_allow_title">3. Shizuku で Activity+ を許可</string>
+    <string name="setup_allowed">Activity+ は許可されています。</string>
+    <string name="setup_allow_body">Shizuku のダイアログで Activity+ を許可してください。</string>
+    <string name="setup_denied">許可されませんでした。Shizuku を開き、認可されたアプリで Activity+ を許可してから、ここに戻ってください。</string>
+    <string name="setup_start_first">先に、最新バージョンの Shizuku を起動してください。</string>
+    <string name="setup_grant_title">4. 永続的に許可</string>
+    <string name="setup_grant_body">この端末が対応している権限を許可します。各結果は Android で確認されます。</string>
+    <string name="setup_grant_button">永続的に許可</string>
+    <string name="setup_allow_first">許可の前に、Shizuku を起動して Activity+ を許可してください。</string>
+    <string name="setup_granted">%1$s: 許可済み</string>
+    <string name="setup_missing">%1$s: 未許可</string>
+    <string name="setup_failed">許可が反映されませんでした。Shizuku が動いていて Activity+ が許可されているか確認し、もう一度試してください。機種によっては、設定中に別の開発者オプションが必要です。Xiaomi: USB デバッグ（セキュリティ設定）。OnePlus/Oppo: Disable permission monitoring（新しい機種では Disable system optimization）。下のパソコン経由の方法も使えます。</string>
+    <string name="setup_wait">Android が許可を保存できるよう、再起動の前に約 10 秒待ってください。</string>
+    <string name="setup_done_title">5. 完了</string>
+    <string name="setup_done">永続的なアクセスの準備ができました。アプリごとのバックグラウンドのバッテリー、ウェイクアップ、バッテリーのデータ、対応する電力値、システムレポートが使えます。これで Shizuku と開発者オプションをオフにできます。銀行アプリはそのまま通常どおり動きます。Activity+ を再インストールしたら繰り返してください。アプリごとのメモリと CPU は、計測時に Shizuku が動いている必要があります。</string>
+    <string name="setup_not_done">永続的なアクセスを使うには、上の許可を完了してください。</string>
+</resources>

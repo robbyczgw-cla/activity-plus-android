@@ -62,4 +62,23 @@ class UsageCostTest {
         assertEquals("app7", rows.first().pkg)
         assertEquals(1, UsageCost.rank(apps, battery, limit = 1).size)
     }
+
+    @Test fun usualDayIsTheAverageOverTheMeasuredDays() {
+        val byDay = mapOf(
+            "#screen_off" to mapOf("2026-03-01" to 100.0, "2026-03-02" to 100.0, "2026-03-03" to 100.0, "2026-03-04" to 50.0),
+            // Used on one of the three earlier days only: the two others count as zero.
+            "a.game" to mapOf("2026-03-02" to 900.0, "2026-03-04" to 800.0),
+        )
+        val usual = UsageCost.usualDay(byDay, today = "2026-03-04")
+        assertEquals(300.0, usual.getValue("a.game"), 1e-9)
+        assertEquals(100.0, usual.getValue("#screen_off"), 1e-9)
+    }
+
+    @Test fun noUsualDayInTheFirstDays() {
+        // Two earlier days are not enough: one heavy day would otherwise be spread over seven
+        // and a normal day today would count as "2.8× usual".
+        val byDay = mapOf("a.game" to mapOf("2026-03-02" to 2000.0, "2026-03-03" to 10.0, "2026-03-04" to 800.0))
+        assertTrue(UsageCost.usualDay(byDay, today = "2026-03-04").isEmpty())
+        assertTrue(UsageCost.usualDay(emptyMap(), today = "2026-03-04").isEmpty())
+    }
 }

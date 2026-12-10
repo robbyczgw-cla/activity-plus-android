@@ -53,7 +53,8 @@ import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.components.tapRow
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.Loaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -87,10 +88,8 @@ fun loadNightCheck(context: Context, nowMillis: Long = System.currentTimeMillis(
     val zone = ZoneId.systemDefault()
     val date = NightCheck.nightDate(nowMillis, zone)
     val dates = (DAYS - 1 downTo 0).map { date.minusDays(it.toLong()) }
-    val spans = if (NightStore.exists(context)) {
-        NightStore.get(context).spans(NightCheck.window(dates.first(), zone).first - NightCheck.MAX_GAP_MS, nowMillis)
-    } else emptyList()
-    val capacity = if (storedOnly) app.monitor.latest.value?.battery?.capacityMah else runCatching { app.monitor.batteryNow().capacityMah }.getOrNull()
+    val spans = NightStore.ifExists(context)?.spans(NightCheck.window(dates.first(), zone).first - NightCheck.MAX_GAP_MS, nowMillis).orEmpty()
+    val capacity = if (storedOnly) app.monitor.latest.value?.battery?.capacityMah else app.monitor.batteryNow()?.capacityMah
     val wakeups = ProShell.hasBatteryStats(context)
     // The last half hour of the night is counted at the next reading; take it now if it is due.
     if (wakeups && !storedOnly) WakeupSampler.recordIfDue(context, WakeupSchedule.Trigger.SCREEN)
@@ -112,11 +111,11 @@ fun loadMorningNight(context: Context, nowMillis: Long = System.currentTimeMilli
  * that ends the night may come while the app is already open. [morningOnly] for the Overview.
  */
 @Composable
-fun rememberNightCheck(morningOnly: Boolean): NightReport? {
+fun rememberNightCheck(morningOnly: Boolean): Loaded<NightReport?> {
     val context = LocalContext.current
     val resumes = rememberResumes()
     val saved by NightStore.saved.collectAsState()
-    return rememberLoaded(resumes, saved, morningOnly) {
+    return rememberLoadedResult(morningOnly, refresh = resumes to saved) {
         if (morningOnly) loadMorningNight(context) else loadNightCheck(context)
     }
 }
@@ -128,17 +127,12 @@ fun rememberNightCheck(morningOnly: Boolean): NightReport? {
  */
 private fun nightSuspects(context: Context, m: NightCheck.Measured, wakeups: Boolean, background: Boolean): List<NightCheck.Suspect>? {
     val window = m.fromMillis..m.toMillis
-    val counted = if (wakeups && WakeupStore.exists(context)) {
-        val intervals = WakeupStore.get(context).intervals(window.first, window.last)
-        if (intervals.isEmpty()) null
-        else Wakeups.inWindow(intervals, window).map { NightCheck.Suspect(it.pkg, it.counters.wakelockMs, it.counters.wakeups) }
-    } else null
+    val counted = WakeupStore.ifExists(context)?.takeIf { wakeups }?.intervals(window.first, window.last)?.ifEmpty { null }
+        ?.let { intervals -> Wakeups.inWindow(intervals, window).map { NightCheck.Suspect(it.pkg, it.counters.wakelockMs, it.counters.wakeups) } }
     // The morning reading runs at the screen-on that ends the night, a few seconds after it.
-    val reported = if (background && BackgroundStore.exists(context)) {
-        BackgroundStore.get(context).span(window.first, window.last)?.apps
-            ?.filter { it.pkg != ProReport.SYSTEM }
-            ?.map { NightCheck.Suspect(it.pkg, it.wakelockMs, 0, it.mah) }
-    } else null
+    val reported = BackgroundStore.ifExists(context)?.takeIf { background }?.span(window.first, window.last)?.apps
+        ?.filter { it.pkg != ProReport.SYSTEM }
+        ?.map { NightCheck.Suspect(it.pkg, it.wakelockMs, 0, it.mah) }
     if (counted == null || reported == null) return counted ?: reported
     val mah = reported.associate { it.pkg to it.mah }
     return counted.map { it.copy(mah = mah[it.pkg]) }
@@ -174,6 +168,7 @@ fun NightCheckCard(report: NightReport, onPro: () -> Unit) {
             if (!report.appsGrant) ProHint(onPro)
         }
         NextStep(r)
+        if (r.verdict == Verdict.APP_KEPT_AWAKE && r.suspect != null) TrackActionButton(r.suspect.pkg, "NIGHT")
         Spacer(Modifier.height(4.dp))
         Note(stringResource(R.string.nc_tap_history))
         ShareReportTextButton()

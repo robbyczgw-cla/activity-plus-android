@@ -29,6 +29,7 @@ import xyz.activityplus.android.ui.screens.ForecastContent
 import xyz.activityplus.android.ui.screens.HabitsData
 import xyz.activityplus.android.ui.screens.NightCheckCard
 import xyz.activityplus.android.ui.screens.NightReport
+import xyz.activityplus.android.ui.screens.PlanState
 import xyz.activityplus.android.ui.screens.PowerRailContent
 import xyz.activityplus.android.ui.screens.PowerRailUnavailable
 import xyz.activityplus.android.ui.screens.PowerWindow
@@ -47,18 +48,31 @@ class BatteryCardsTest : CardTest() {
     // Remaining time by your pattern
 
     @Test fun forecastWithoutPatternOrRateSaysWhatItNeeds() {
-        show { ForecastContent(battery(), Forecast.profile(emptyList(), emptyList()), NOW) }
+        show { ForecastContent(battery(), Loaded.Value(Forecast.profile(emptyList(), emptyList())), NOW) }
         shown(str(R.string.fc_title))
         shown(str(R.string.es_forecast_none))
     }
 
     @Test fun forecastWhilePatternLoadsSaysLoading() {
-        show { ForecastContent(battery(), null, NOW) }
+        show { ForecastContent(battery(), Loaded.Loading, NOW) }
         shown(str(R.string.loading))
     }
 
+    @Test fun forecastWhosePatternCouldNotBeReadSaysSo() {
+        show { ForecastContent(battery(), Loaded.Failed, NOW) }
+        shown(str(R.string.fc_title))
+        shown(str(R.string.fix063_read_failed))
+        absent(str(R.string.loading))
+    }
+
+    @Test fun forecastAtTheCurrentRateStillSaysThePatternCouldNotBeRead() {
+        show { ForecastContent(battery(currentMa = -500.0, designMah = 4000.0), Loaded.Failed, NOW) }
+        shown(str(R.string.fix063_read_failed))
+        absent(str(R.string.es_forecast_none))
+    }
+
     @Test fun forecastAtTheCurrentRateNotesThePatternIsStillLearning() {
-        show { ForecastContent(battery(currentMa = -500.0, designMah = 4000.0), Forecast.profile(emptyList(), emptyList()), NOW) }
+        show { ForecastContent(battery(currentMa = -500.0, designMah = 4000.0), Loaded.Value(Forecast.profile(emptyList(), emptyList())), NOW) }
         shown(str(R.string.fc_not_enough))
         absent(str(R.string.es_forecast_none))
     }
@@ -66,23 +80,30 @@ class BatteryCardsTest : CardTest() {
     // Since unplugging
 
     @Test fun sinceUnplugWithoutSessionSaysWhenItStarts() {
-        show { SinceUnplugCard(null, loaded = true) }
+        show { SinceUnplugCard(Loaded.Value(null)) }
         shown(str(R.string.session_since_unplug_title))
         shown(str(R.string.es_unplug_none))
     }
 
     @Test fun sinceUnplugInTheFirstMinuteSaysTheNumbersFollow() {
-        show { SinceUnplugCard(session(seconds = 30), loaded = true) }
+        show { SinceUnplugCard(Loaded.Value(session(seconds = 30))) }
         shown(str(R.string.es_unplug_soon))
     }
 
     @Test fun sinceUnplugWhileSessionsLoadSaysLoading() {
-        show { SinceUnplugCard(null, loaded = false) }
+        show { SinceUnplugCard(Loaded.Loading) }
         shown(str(R.string.loading))
     }
 
+    @Test fun sinceUnplugWhenSessionsCouldNotBeReadSaysSo() {
+        show { SinceUnplugCard(Loaded.Failed) }
+        shown(str(R.string.session_since_unplug_title))
+        shown(str(R.string.fix063_read_failed))
+        absent(str(R.string.loading))
+    }
+
     @Test fun sinceUnplugWithASessionShowsIt() {
-        show { SinceUnplugCard(session(seconds = 7200), loaded = true) }
+        show { SinceUnplugCard(Loaded.Value(session(seconds = 7200))) }
         shown(str(R.string.session_screen_on))
         absent(str(R.string.es_unplug_none))
     }
@@ -128,22 +149,29 @@ class BatteryCardsTest : CardTest() {
     }
 
     @Test fun powerRailsWhileLoadingSaysLoading() {
-        show { rails(rates = null, enough = false) }
+        show { rails(rates = Loaded.Loading, enough = false) }
         shown(str(R.string.loading))
     }
 
     @Test fun powerRailsWithTooLittleDataSaysHowLong() {
-        show { rails(rates = emptyMap(), enough = false) }
+        show { rails(rates = Loaded.Value(emptyMap()), enough = false) }
         shown(str(R.string.power_wait, Format.duration(PowerRails.minWindowMs(false) / 1000)))
     }
 
+    @Test fun powerRailsWhoseStoreCouldNotBeReadSaysSo() {
+        show { rails(rates = Loaded.Failed, enough = false) }
+        shown(str(R.string.power_title))
+        shown(str(R.string.fix063_read_failed))
+        absent(str(R.string.loading))
+    }
+
     @Test fun powerRailsWithPlaceholderMetersSaysSo() {
-        show { rails(rates = mapOf("[Rail1]:Display" to 2.0), enough = true) }
+        show { rails(rates = Loaded.Value(mapOf("[Rail1]:Display" to 2.0)), enough = true) }
         shown(str(R.string.power_silent))
     }
 
     @Test fun powerRailsWithReadingsShowsTheBreakdown() {
-        show { rails(rates = mapOf("[Rail1]:Display" to 600.0, "[Rail2]:CPU" to 900.0), enough = true) }
+        show { rails(rates = Loaded.Value(mapOf("[Rail1]:Display" to 600.0, "[Rail2]:CPU" to 900.0)), enough = true) }
         shown(str(R.string.power_measured))
     }
 
@@ -253,30 +281,42 @@ class BatteryCardsTest : CardTest() {
     }
 
     @Test fun scheduleWhileReading() {
-        show { ScheduleContent(null, reading = true, failed = false, canRead = false, onRead = {}, onSelect = {}) }
+        show { ScheduleContent(PlanState.Reading, onRead = null, onSelect = {}) }
         shown(str(R.string.sc_reading))
     }
 
     @Test fun scheduleReadingFailed() {
-        show { ScheduleContent(null, reading = false, failed = true, canRead = false, onRead = {}, onSelect = {}) }
+        show { ScheduleContent(PlanState.Failed, onRead = null, onSelect = {}) }
         shown(str(R.string.fix063_schedule_failed))
     }
 
+    @Test fun scheduleBeingReadThroughShizukuOffersNoSecondReading() {
+        show { ScheduleContent(PlanState.Reading, onRead = {}, onSelect = {}) }
+        shown(str(R.string.sc_reading))
+        absent(str(R.string.sc_read_now))
+    }
+
+    @Test fun scheduleReadingThroughShizukuFailedOffersAnother() {
+        show { ScheduleContent(PlanState.Failed, onRead = {}, onSelect = {}) }
+        shown(str(R.string.fix063_schedule_failed))
+        shownPart(str(R.string.sc_read_now))
+    }
+
     @Test fun scheduleWithShizukuWaitsForTheTap() {
-        show { ScheduleContent(null, reading = false, failed = false, canRead = true, onRead = {}, onSelect = {}) }
+        show { ScheduleContent(PlanState.NotReadYet, onRead = {}, onSelect = {}) }
         shown(str(R.string.sc_shizuku))
         shownPart(str(R.string.sc_read_now))
     }
 
     @Test fun scheduleWithNothingPlanned() {
         val plan = Schedule.Plan(NOW, NOW until NOW + 8 * 3_600_000L, null, null, emptyList())
-        show { ScheduleContent(plan, reading = false, failed = false, canRead = false, onRead = {}, onSelect = {}) }
+        show { ScheduleContent(PlanState.Read(plan), onRead = null, onSelect = {}) }
         shown(str(R.string.sc_quiet))
     }
 
     @Test fun scheduleWithoutTheAlarmListDoesNotClaimAQuietNight() {
         val plan = Schedule.Plan(NOW, NOW until NOW + 8 * 3_600_000L, null, null, emptyList(), alarmsHidden = true)
-        show { ScheduleContent(plan, reading = false, failed = false, canRead = false, onRead = {}, onSelect = {}) }
+        show { ScheduleContent(PlanState.Read(plan), onRead = null, onSelect = {}) }
         shown(str(R.string.sc_alarms_hidden))
         assertTrue(rule.onAllNodesWithText(str(R.string.sc_quiet)).fetchSemanticsNodes().isEmpty())
     }
@@ -306,9 +346,9 @@ class BatteryCardsTest : CardTest() {
     private fun estimate(days: Long, mah: Double) = CapacityEstimate(NOW + days * 86_400_000L, mah, 0.2, 0.9)
 
     @androidx.compose.runtime.Composable
-    private fun rails(rates: Map<String, Double>?, enough: Boolean) = PowerRailContent(
+    private fun rails(rates: Loaded<Map<String, Double>>, enough: Boolean) = PowerRailContent(
         options = listOf(PowerWindow.HOUR, PowerWindow.TODAY), window = PowerWindow.HOUR, onChoose = {},
-        rates = rates, coveredMs = 0L, enough = enough, drawMw = null, fine = false, canGetExact = false, onPro = {},
+        loaded = rates, coveredMs = 0L, enough = enough, drawMw = null, fine = false, canGetExact = false, onPro = {},
     )
 
 }

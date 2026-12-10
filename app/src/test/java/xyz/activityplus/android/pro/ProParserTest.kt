@@ -47,6 +47,39 @@ class ProParserTest {
         assertEquals(listOf("com.example.maps"), r.packages[10201])
     }
 
+    @Test fun aChargeThatIsNoNumberIsLeftOut() {
+        val r = ProParser.batteryCheckin(
+            """
+            9,10201,l,pwi,uid,NaN,0,0,0
+            9,10201,l,cpu,600000,120000,0
+            9,10202,l,pwi,uid,-3,0,0,0
+            9,10203,l,pwi,uid,Infinity,0,0,0
+            9,10204,l,pwi,uid,12.5,0,0,0
+            9,0,l,pwi,scrn,NaN,1,0,0
+            """.trimIndent()
+        )
+        // The CPU time of the app is still worth having.
+        assertEquals(0.0, r.byUid.getValue(10201).mah, 0.0)
+        assertEquals(720_000L, r.byUid.getValue(10201).cpuMs)
+        assertEquals(setOf(10201, 10204), r.byUid.keys)
+        assertEquals(12.5, r.byUid.getValue(10204).mah, 1e-9)
+        assertTrue(r.system.isEmpty())
+    }
+
+    @Test fun anEmptyOrRefusedReportGivesNothing() {
+        for (text in listOf("", "Permission Denial: can't dump batterystats from pid=1, uid=10001")) {
+            val r = ProParser.batteryCheckin(text)
+            assertTrue(r.byUid.isEmpty())
+            assertTrue(r.system.isEmpty())
+            assertEquals(null, r.onBatteryMs)
+        }
+    }
+
+    @Test fun commasInWakelockNameDoNotHidePartialTime() {
+        val report = ProParser.batteryCheckin("9,10201,l,wl,tag,99,p,tail,0,f,0,0,0,0,1234,p,1,0,0,0,0,bp,0,0,0,0,0,w,0,0,0,0")
+        assertEquals(1234L, report.byUid.getValue(10201).wakelockMs)
+    }
+
     @Test fun meminfoPssByProcess() {
         val pss = ProParser.meminfoPss(fixture("meminfo.txt"))
         assertTrue(pss.size > 20)

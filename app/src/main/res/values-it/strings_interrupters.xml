@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="irq_title">Chi ti interrompe</string>
+    <string name="irq_caption">Notifiche che hanno suonato, vibrato o sono comparse, per app. Activity+ le conta soltanto e non vede mai cosa dicono.</string>
+    <string name="irq_needs_access">Richiede l\'accesso all\'utilizzo: Android registra queste notifiche solo lì.</string>
+    <string name="irq_none_today">Finora oggi nessuna app ti ha interrotto.</string>
+    <string name="irq_none_7d">Nessuna app ti ha interrotto negli ultimi 7 giorni.</string>
+    <plurals name="irq_not_reported">
+        <item quantity="one">Android non ha segnalato nemmeno una di queste notifiche in %d giorno di utilizzo. Questo telefono potrebbe non segnalarle affatto, quindi questa scheda non può dire chi ti interrompe.</item>
+        <item quantity="other">Android non ha segnalato nemmeno una di queste notifiche in %d giorni di utilizzo. Questo telefono potrebbe non segnalarle affatto, quindi questa scheda non può dire chi ti interrompe.</item>
+    </plurals>
+    <string name="irq_too_early">Finora nessuna app ti ha interrotto. Se resta a zero per alcuni giorni di utilizzo, questo telefono potrebbe non segnalare queste notifiche.</string>
+    <plurals name="irq_times">
+        <item quantity="one">%d volta</item>
+        <item quantity="other">%d volte</item>
+    </plurals>
+    <plurals name="irq_row_screen">
+        <item quantity="one">Schermo acceso subito dopo %d volta</item>
+        <item quantity="other">Schermo acceso subito dopo %d volte</item>
+    </plurals>
+    <plurals name="irq_more">
+        <item quantity="one">e altra %d app</item>
+        <item quantity="other">e altre %d app</item>
+    </plurals>
+    <string name="irq_screen_note">“Schermo acceso subito dopo” significa entro %d secondi da una notifica, con lo schermo spento: il telefono si è acceso per essa, oppure hai preso il telefono in mano.</string>
+    <string name="irq_settings">Impostazioni notifiche</string>
+    <string name="irq_fix">Impostazioni notifiche di %s</string>
+    <string name="irq_finding_title">%1$s ti ha interrotto %2$d volte oggi</string>
+    <string name="irq_finding_body">È il numero di volte in cui le sue notifiche hanno suonato, vibrato o sono comparse da mezzanotte. Nelle sue impostazioni di notifica puoi disattivare suono o comparse per singoli tipi di notifica, oppure silenziare l\'app.</string>
+    <plurals name="irq_finding_screen">
+        <item quantity="one">Lo schermo si è acceso subito dopo %d di queste.</item>
+        <item quantity="other">Lo schermo si è acceso subito dopo %d di queste.</item>
+    </plurals>
+    <string name="sort_interruptions">Interruzioni</string>
+    <string name="st_interruptions">Interruzioni da notifiche (7 giorni)</string>
+</resources>

@@ -26,7 +26,7 @@
     <string name="nc_drain_signal">Das Mobilfunksignal war schwach: Das Funkmodul braucht dann viel mehr Strom, um das Netz zu halten.</string>
     <string name="nc_reason_no_record">Keine Nacht aufgezeichnet. Activity+ zeichnet die Nacht auf, solange der Live-Status an ist.</string>
     <string name="nc_reason_charged">Das Handy hat über Nacht geladen. Beim Laden nutzt Android keinen Doze, also gibt es nichts zu bewerten.</string>
-    <string name="nc_reason_short">Der Bildschirm war letzte Nacht nie 3 Stunden am Stück aus.</string>
+    <string name="nc_reason_short">Zwischen 20:00 und 12:00 Uhr war der Bildschirm nicht 3 Stunden am Stück aus.</string>
 
     <string name="nc_stat_asleep">Bildschirm aus</string>
     <string name="nc_stat_deep">Tiefschlaf</string>

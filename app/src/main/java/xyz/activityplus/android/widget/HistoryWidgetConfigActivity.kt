@@ -30,6 +30,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import xyz.activityplus.android.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.MinTouch
 import xyz.activityplus.android.ui.components.Note
@@ -86,7 +89,9 @@ class HistoryWidgetConfigActivity : ComponentActivity() {
 
     private fun save(id: Int, mode: HistoryMode) {
         HistoryWidgetPrefs.setMode(this, id, mode)
-        SlowWidgets.redrawHistory(this, id)
+        // Off the main thread: a query for the last hours and a bitmap.
+        val context = applicationContext
+        CoroutineScope(Dispatchers.IO).launch { SlowWidgets.redrawHistory(context, id) }
         setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
         finish()
     }

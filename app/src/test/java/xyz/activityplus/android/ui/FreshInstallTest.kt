@@ -1,6 +1,7 @@
 package xyz.activityplus.android.ui
 
 import android.Manifest
+import android.app.NotificationManager
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithText
 import org.junit.Assert.assertEquals
@@ -60,8 +61,20 @@ class FreshInstallTest : CardTest() {
     }
 
     @Test fun settingsWithoutGrantExplainTheMissingSwitch() {
-        show { SettingsScreen(onBack = {}, onWeekly = {}) }
+        show { SettingsScreen(onBack = {}, onWeekly = {}, onGrantSetup = {}) }
         shown(str(R.string.es_bg_setting_grant))
+    }
+
+    @Test fun settingsWithNotificationsOffSayWhyTheStatusBarStaysEmpty() {
+        shadowOf(context.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(false)
+        show { SettingsScreen(onBack = {}, onWeekly = {}, onGrantSetup = {}) }
+        shown(str(R.string.es_notifications_off))
+        shownPart(str(R.string.es_notifications_open))
+    }
+
+    @Test fun settingsWithNotificationsAllowedSayNothingAboutThem() {
+        show { SettingsScreen(onBack = {}, onWeekly = {}, onGrantSetup = {}) }
+        absent(str(R.string.es_notifications_off))
     }
 
     @Test fun panelWidgetFooterBeforeAnyMeasurement() {

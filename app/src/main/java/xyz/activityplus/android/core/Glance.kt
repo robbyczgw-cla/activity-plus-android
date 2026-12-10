@@ -22,6 +22,8 @@ object Glance {
         NIGHT("night", Group.LAST_NIGHT),
         WAKEUP("wakeups", Group.LAST_NIGHT),
         DRAIN("drain", Group.APPS),
+        EXITS("exits", Group.APPS),
+        EXEMPT("exempt", Group.APPS),
         CHARGER_TEST("chargerTest", Group.CHARGING_HEALTH),
         HEALTH("health", Group.CHARGING_HEALTH),
         PASSPORT("passport", Group.CHARGING_HEALTH),
@@ -40,7 +42,7 @@ object Glance {
     // ---- Which cards have something to say ----
 
     /** Why a card folds into a line. Each has its own wording; none says "empty". */
-    enum class Quiet { NOTHING_YET, NEEDS_DAYS, NEEDS_ACCESS, PLUG_IN, UNSUPPORTED }
+    enum class Quiet { NOTHING_YET, NEEDS_DAYS, NEEDS_ACCESS, PLUG_IN, UNSUPPORTED, UNREADABLE }
 
     /**
      * [quiet] null: the card is open. Otherwise it shows as one line with the reason; [expandable] says
@@ -53,7 +55,10 @@ object Glance {
 
     private val OPEN = Status()
 
-    /** What the Battery screen knows about its data. Null means "still loading": the card waits instead of flashing a reason. */
+    /**
+     * What the Battery screen knows about its data. Null means "still loading": the card waits instead of
+     * flashing a reason. A reading that failed never arrives, so its cards are named in [unreadable].
+     */
     data class Inputs(
         val plugged: Boolean,
         val charging: Boolean,
@@ -76,17 +81,22 @@ object Glance {
         val pastSessions: Boolean?,
         /** The computer grant or Shizuku, which the alarm and job reading needs. */
         val scheduleAccess: Boolean,
+        /** The DUMP grant: exit reasons of other apps and the Doze exemption list need it. */
+        val computerGrant: Boolean = false,
         /** The background measurement runs (setting and computer grant). */
         val backgroundOn: Boolean,
         /** Today's background rows are loaded; only asked when [backgroundOn]. */
         val backgroundLoaded: Boolean,
+        /** Cards whose data could not be read: where one would still wait for its data, it says so in a line. */
+        val unreadable: Set<CardId> = emptySet(),
     )
 
     /** Only the cards that should appear now; a missing card is not applicable or still loading. */
     fun statuses(i: Inputs): Map<CardId, Status> {
         val out = LinkedHashMap<CardId, Status>()
         fun put(card: CardId, status: Status?) {
-            if (status != null) out[card] = status
+            val shown = status ?: Status(Quiet.UNREADABLE, expandable = false).takeIf { card in i.unreadable }
+            if (shown != null) out[card] = shown
         }
         put(CardId.LIVE, OPEN)
         if (!i.plugged) put(CardId.FORECAST, i.forecast?.let { if (it) OPEN else Status(Quiet.NEEDS_DAYS, expandable = false) })
@@ -95,6 +105,8 @@ object Glance {
         put(CardId.POWER_RAIL, i.powerRails?.let { if (it) OPEN else Status(Quiet.UNSUPPORTED, expandable = false) })
         put(CardId.NIGHT, i.night?.let { if (it == NightCheck.Verdict.NOT_ENOUGH_DATA) Status(Quiet.NOTHING_YET) else OPEN })
         put(CardId.WAKEUP, if (i.wakeupAccess) OPEN else Status(Quiet.NEEDS_ACCESS))
+        put(CardId.EXITS, if (i.computerGrant) OPEN else Status(Quiet.NEEDS_ACCESS))
+        put(CardId.EXEMPT, if (i.computerGrant) OPEN else Status(Quiet.NEEDS_ACCESS))
         put(CardId.DRAIN, i.drainApps?.let { if (it) OPEN else Status(Quiet.NOTHING_YET) })
         // Charging is the moment the test can run; unplugged it is a line unless there is a ranking to read.
         put(CardId.CHARGER_TEST, if (i.charging) OPEN else i.chargerTests?.let { if (it) OPEN else Status(Quiet.PLUG_IN, expandable = false) })
@@ -252,10 +264,10 @@ object Glance {
     private const val PINNED = 1000
 
     /** The lines on the Battery screen's card: the level, one heads-up, last night, the busiest app. */
-    const val GLANCE_LINES = 4
+    private const val GLANCE_LINES = 4
 
     /** At most this many items on the Overview. */
-    const val WORTH_A_LOOK = 2
+    private const val WORTH_A_LOOK = 2
 
     /** The key a finding has as a [Line], for [worthALook]'s skip set. */
     fun findingKey(f: Diagnosis.Finding) = "finding:${f.kind}:${f.pkg.orEmpty()}"
@@ -286,6 +298,7 @@ object Glance {
 
     /** Everything else a finding can be about; the Overview shows these too. */
     private fun otherTarget(kind: Diagnosis.Kind): Target? = when (kind) {
+        Diagnosis.Kind.REPEATED_EXITS -> Target.Page(Destination.DIAGNOSIS)
         Diagnosis.Kind.STORAGE_FULL -> Target.Page(Destination.STORAGE)
         Diagnosis.Kind.LOW_MEMORY, Diagnosis.Kind.LONG_UPTIME, Diagnosis.Kind.SLOW_ANIMATIONS, Diagnosis.Kind.UNUSED_APPS ->
             Target.Page(Destination.DIAGNOSIS)

@@ -28,7 +28,7 @@ import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.Metric
 import java.time.ZoneId
@@ -41,12 +41,13 @@ import java.time.ZoneId
 fun BatteryPassportCard(b: BatteryState, onPro: () -> Unit) {
     val context = LocalContext.current
     // Reloads when the user comes back from Pro or system settings, where the grant is given.
-    val passport = rememberLoaded(rememberResumes()) {
+    val loaded = rememberLoadedResult(refresh = rememberResumes()) {
         BatteryPassport.from(
             BatteryPassportReader.read(context), b.designMah, ChargingStore.get(context).capacity(),
             System.currentTimeMillis(), ZoneId.systemDefault(),
         )
-    } ?: return
+    }
+    val passport = loaded.valueOrNull ?: return UnreadCard(loaded, stringResource(R.string.passport_title), Metric.Energy, Icons.Outlined.Badge)
     BatteryPassportContent(passport, onPro)
 }
 

@@ -10,8 +10,6 @@
     <string name="not_reported">Nicht gemeldet</string>
     <string name="delete">Löschen</string>
     <string name="cancel">Abbrechen</string>
-    <string name="move_up">Nach oben</string>
-    <string name="move_down">Nach unten</string>
 
     <string name="channel_live">Live-Status</string>
     <string name="channel_live_desc">Die Werte in der Statusleiste. Ausschalten in den Einstellungen von Activity+.</string>
@@ -34,7 +32,6 @@
     <string name="card_memory">Arbeitsspeicher</string>
     <string name="card_network">Netzwerk</string>
     <string name="card_storage">Speicher</string>
-    <string name="card_cpu">CPU</string>
     <string name="card_temperature">Temperatur</string>
     <string name="battery_no_current">Dieses Handy meldet den Strom nicht</string>
     <string name="battery_charging">Fließt in den Akku</string>
@@ -60,9 +57,6 @@
     <string name="storage_of">von %1$s</string>
     <string name="storage_free">Frei</string>
     <string name="storage_used">Belegt</string>
-    <string name="cpu_cores">%1$d Kerne</string>
-    <string name="cpu_clock_note">Mittlerer Takt</string>
-    <string name="cpu_own">Activity+ selbst</string>
     <string name="temp_battery">Akkutemperatur</string>
     <string name="temp_headroom">Bis zur Drosselung</string>
     <string name="thermal_none">Normal</string>
@@ -70,8 +64,6 @@
     <string name="thermal_moderate">Gedrosselt</string>
     <string name="thermal_severe">Heiß</string>
     <string name="thermal_critical">Kritisch</string>
-    <string name="busiest_title">Am meisten heute</string>
-    <string name="busiest_caption">Anteil am Akku</string>
     <string name="method_foreground">Gemessen: Der Strom, der fließt, während eine App auf dem Bildschirm ist, zählt für diese App. Android lässt Apps den Hintergrundverbrauch anderer Apps nicht sehen.</string>
 
     <string name="apps_subtitle">Jede App mit Akku, Bildschirmzeit, Daten und Speicher</string>
@@ -119,7 +111,6 @@
     <string name="plug_usb">USB</string>
     <string name="plug_wireless">Kabellos</string>
     <string name="plug_dock">Dock</string>
-    <string name="charging_into_battery">In den Akku</string>
     <string name="charging_adapter_offers">Ladegerät bietet</string>
     <string name="charging_time_to_full">Voll in</string>
     <string name="not_charging_badge">Lädt nicht</string>
@@ -286,7 +277,6 @@
     <string name="hw_governor">Governor</string>
     <string name="hw_abi">Architektur</string>
     <string name="hw_gpu">Grafik</string>
-    <string name="hw_memory_storage">Arbeitsspeicher und Speicher</string>
     <string name="hw_ram">RAM</string>
     <string name="hw_zram">Komprimiert (zram)</string>
     <string name="hw_internal">Interner Speicher</string>
@@ -352,7 +342,7 @@
     <string name="ram_cache">Cache, den Android sofort freigeben kann</string>
     <string name="ram_free">Frei</string>
     <string name="ram_day_chart">Letzte 24 Stunden: im Schnitt %1$s belegt, höchstens %2$s</string>
-    <string name="ram_per_app_note">Android lässt Apps nicht sehen, wie viel Arbeitsspeicher andere Apps belegen. Dafür braucht es Shizuku, das ist geplant.</string>
+    <string name="ram_per_app_note">Android lässt Apps nicht sehen, wie viel Arbeitsspeicher andere Apps belegen. Mit Shizuku zeigt „Genau messen“ das.</string>
     <string name="ram_pressure">Speicherdruck</string>
     <string name="ram_pressure_high">Hoch: Apps werden geschlossen</string>
     <string name="ram_pressure_medium">Mittel</string>

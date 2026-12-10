@@ -18,13 +18,13 @@ object ChargeUnit {
      * Units a report could plausibly be in, as "this many per mAh": mAh itself, µAh, mC, and µC (the
      * unit of Android's measured-energy counters, the same factor as mA·ms).
      */
-    val CANDIDATES = listOf(1.0, 1_000.0, 3_600.0, 3_600_000.0)
+    private val CANDIDATES = listOf(1.0, 1_000.0, 3_600.0, 3_600_000.0)
 
     /**
      * The battery must have lost at least this much, so the level's 1 % steps do not make the
      * drained figure (and the ratio) too coarse to tell µAh from mC.
      */
-    const val MIN_DRAINED_MAH = 20.0
+    private const val MIN_DRAINED_MAH = 20.0
 
     /** No phone battery comes near this; a capacity beyond it is in some other unit. */
     private const val MAX_CAPACITY_MAH = 50_000.0
@@ -54,7 +54,7 @@ object ChargeUnit {
      * The candidate [ratio] points to, only when it is clearly closer to that one than to any other
      * (in orders of magnitude): between µAh and mC (3.6 apart) a ratio of ~1900 says nothing.
      */
-    internal fun unambiguous(ratio: Double): Double? {
+    private fun unambiguous(ratio: Double): Double? {
         if (ratio <= 0 || ratio.isNaN() || ratio.isInfinite()) return null
         val byDistance = CANDIDATES.sortedBy { abs(ln(ratio / it)) }
         val best = abs(ln(ratio / byDistance[0]))

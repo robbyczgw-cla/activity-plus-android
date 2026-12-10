@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exits_title">Plantages et arrêts</string>
+    <string name="exits_unsupported">L\'historique des arrêts de processus demande Android 11 ou une version plus récente.</string>
+    <string name="exits_grant">Une autorisation depuis un ordinateur est nécessaire pour lire les relevés d\'Android.</string>
+    <string name="exits_pro">Configurer l\'accès</string>
+    <string name="exits_empty">Aucun relevé pour l\'instant. Activity+ lit l\'historique limité d\'Android pendant que la surveillance tourne.</string>
+    <string name="exits_explain">Ce qu\'Android a enregistré au cours des 7 derniers jours. Touchez une app pour les détails.</string>
+    <string name="exits_none">Aucun problème ni arrêt visible par le système enregistré au cours des 7 derniers jours.</string>
+    <string name="exits_row">%1$s · problèmes : %2$d · arrêts par le système : %3$d</string>
+    <string name="exits_problem">Problème</string>
+    <string name="exits_system">Arrêt par le système</string>
+    <string name="exits_finding_title">Plantages ou blocages répétés : %1$s</string>
+    <string name="exits_finding_body">Android a enregistré %1$d plantages ou blocages au cours des 7 derniers jours. À partir de trois, ils sont affichés ici.</string>
+    <string name="idle_title">Peut contourner l\'économiseur de batterie</string>
+    <string name="idle_legitimate">Les exemptions sont souvent utiles, par exemple pour les messages et les alarmes.</string>
+    <string name="idle_failed">La liste d\'économiseur de batterie d\'Android n\'a pas pu être lue.</string>
+    <string name="idle_none">Android ne signale aucune exemption accordée par l\'utilisateur.</string>
+    <plurals name="idle_woke">
+        <item quantity="one">%1$s est exemptée et a réveillé le téléphone %2$d fois cette nuit.</item>
+        <item quantity="other">%1$s est exemptée et a réveillé le téléphone %2$d fois cette nuit.</item>
+    </plurals>
+    <string name="idle_own_yes">Activity+ est exempté de l\'économiseur de batterie.</string>
+    <string name="idle_own_no">Activity+ n\'est pas exempté de l\'économiseur de batterie.</string>
+    <string name="idle_open">Ouvrir la liste d\'optimisation de la batterie d\'Android</string>
+</resources>

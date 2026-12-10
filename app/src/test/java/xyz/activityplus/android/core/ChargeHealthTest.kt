@@ -8,7 +8,7 @@ import org.junit.Test
 class ChargeHealthTest {
     private fun session(
         from: Double = 0.2, to: Double = 0.8, mwh: Double = 13_000.0, charging: Boolean = true, end: Long = 1_000L,
-    ) = BatterySession(charging, 0, end, from, to, mwh, 18_000.0, 0.0, 0.0, 33.0)
+    ) = BatterySession(charging, 0, end, from, to, mwh, 18_000.0, 0.0, 0.0, 33.0, end / 1000.0)
 
     @Test fun estimatesCapacityFromEnergyVoltageAndLevelChange() {
         // 13 Wh at 3.9 V is 3333 mAh for 60 % of the battery: 5556 mAh in full.
@@ -17,6 +17,11 @@ class ChargeHealthTest {
         assertEquals(0.2, e.levelFrom, 1e-9)
         assertEquals(0.8, e.levelTo, 1e-9)
         assertEquals(1_000L, e.timeMillis)
+    }
+
+    @Test fun rejectsIncompleteOrUnknownCoverage() {
+        assertNull(ChargeHealth.estimate(session().copy(measuredSeconds = 0.5), 3.9, 5500.0))
+        assertNull(ChargeHealth.estimate(session().copy(measuredSeconds = null), 3.9, 5500.0))
     }
 
     @Test fun worksWithoutKnownDesignCapacity() {

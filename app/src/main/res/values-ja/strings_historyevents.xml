@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 履歴グラフの出来事と、その下の一覧 -->
+    <string name="hev_title">この期間の出来事</string>
+    <string name="hev_none">この期間にマークするものはありません。Activity+ は、アプリの更新、発熱による速度低下、アプリのクラッシュ、“自分でやった”とマークした変更を表示します。</string>
+    <string name="hev_no_chart">グラフ上にこれらを配置するには、まだ履歴が足りません。</string>
+    <string name="hev_before_chart">%1$s 以降に記録された履歴。それより前の出来事は、グラフ上の点なしで一覧に表示されます。</string>
+    <string name="hev_crash_grant">アプリのクラッシュとフリーズは、パソコンからの許可がある場合にのみマークされます。Android がその記録を共有するのはその場合だけだからです。</string>
+    <string name="hev_crash_old">Android 10 はアプリのクラッシュを記録しないため、何もマークされません。</string>
+    <plurals name="hev_more">
+        <item quantity="other">ほか %d 件</item>
+    </plurals>
+    <string name="hev_show">グラフに表示</string>
+    <string name="hev_kind_crash">クラッシュまたはフリーズ</string>
+    <string name="hev_kind_heat">発熱</string>
+    <string name="hev_kind_update">更新</string>
+    <string name="hev_kind_action">自分の変更</string>
+    <string name="hev_update">%1$s を %2$s に更新</string>
+    <string name="hev_update_nov">%1$s を更新</string>
+    <string name="hev_heat">発熱により端末の速度が %1$s 低下</string>
+    <string name="hev_heat_app">発熱により端末の速度が %1$s 低下（%2$s 画面表示）</string>
+    <string name="hev_heat_ongoing">発熱により端末の速度が、これまでに %1$s 低下</string>
+    <string name="hev_heat_ongoing_app">発熱により端末の速度が、これまでに %1$s 低下（%2$s 画面表示）</string>
+    <string name="hev_crash">%1$s がクラッシュ</string>
+    <string name="hev_anr">%1$s が応答しなくなった</string>
+    <string name="hev_start_failed">%1$s の起動に失敗</string>
+    <string name="hev_excessive">リソースを使いすぎたため、Android が %1$s を停止</string>
+    <string name="hev_action">%1$s について “自分でやった” とマーク</string>
+    <string name="hev_action_phone">端末について “自分でやった” とマーク</string>
+    <string name="a11y_hev_prev">前の出来事</string>
+    <string name="a11y_hev_next">次の出来事</string>
+    <plurals name="a11y_hev_count">
+        <item quantity="other">%d 件の出来事をマーク済み</item>
+    </plurals>
+</resources>

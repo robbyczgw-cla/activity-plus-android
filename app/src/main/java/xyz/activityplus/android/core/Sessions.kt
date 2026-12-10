@@ -13,6 +13,8 @@ data class BatterySession(
     val screenOnSeconds: Double,
     val screenOffSeconds: Double,
     val maxTempC: Double,
+    /** Seconds with a usable power reading; null for sessions restored from older storage. */
+    val measuredSeconds: Double? = null,
 ) {
     val seconds get() = (endMillis - startMillis) / 1000.0
     val averageMw get() = if (seconds > 0) energyMwh / (seconds / 3600) else 0.0
@@ -37,7 +39,7 @@ class SessionTracker(private val maxTickSeconds: Double = 120.0) {
         val cur = current
         if (cur == null || cur.charging != plugged) {
             val finished = cur?.takeIf { it.endMillis > it.startMillis }
-            current = BatterySession(plugged, now, now, level, level, 0.0, 0.0, 0.0, 0.0, tempC)
+            current = BatterySession(plugged, now, now, level, level, 0.0, 0.0, 0.0, 0.0, tempC, 0.0)
             lastTick = now
             return finished
         }
@@ -47,6 +49,7 @@ class SessionTracker(private val maxTickSeconds: Double = 120.0) {
         val counted = dt.coerceIn(0.0, maxTickSeconds)
         val p = powerMw?.let { if (plugged) it.coerceAtLeast(0.0) else (-it).coerceAtLeast(0.0) } ?: 0.0
         current = cur.copy(
+            measuredSeconds = cur.measuredSeconds?.plus(if (powerMw != null) counted else 0.0),
             endMillis = now,
             endLevel = level,
             energyMwh = cur.energyMwh + p * counted / 3600,

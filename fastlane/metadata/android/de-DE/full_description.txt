@@ -2,9 +2,10 @@
 
 <p><b>Welche App verantwortlich ist</b></p>
 <ul>
-<li>Akku, Bildschirmzeit, Daten (mit Hintergrundanteil) und Speicher pro App in einer Zeile</li>
+<li>Akku, Bildschirmzeit, Daten (mit Hintergrundanteil), Speicher und störende Benachrichtigungen pro App in einer Zeile</li>
+<li>App-Zeugnis (A–F) in den App-Details im Vergleich zu deinen anderen Apps über 7 Tage, teilbar als Bild oder Text</li>
 <li>Akku gemessen, während eine App auf dem Bildschirm ist, und „ungewöhnlich für diese App“, wenn sie deutlich mehr braucht als an einem normalen Tag</li>
-<li>Warum ist mein Handy langsam? Klare Befunde, jeweils mit einem Knopf zur passenden Android-Einstellung. Activity+ schließt nie Apps und löscht nie Dateien.</li>
+<li>Warum ist mein Handy langsam? Klare Befunde, jeweils mit einem Knopf zur passenden Android-Einstellung und „Das habe ich gemacht“-Verlauf. Activity+ schließt nie Apps und löscht nie Dateien.</li>
 </ul>
 
 <p><b>Akku genau</b></p>
@@ -24,7 +25,7 @@
 
 <p><b>Verlauf und Hardware</b></p>
 <ul>
-<li>30 Tage Verlauf auf dem Handy; tippe auf einen Punkt, um die App auf dem Bildschirm zu sehen</li>
+<li>30 Tage Verlauf auf dem Handy mit Ereignis-Markern (App-Updates, Hitze, Abstürze, deine Änderungen); tippe auf einen Punkt oder ein Ereignis</li>
 <li>Hardware: Chip mit Takt pro Kern live, GPU, RAM-Aufteilung und Speicherdruck, Display-Modi, Kameras, Widevine-Stufe, Hardware-Decoder, Sensoren</li>
 </ul>
 

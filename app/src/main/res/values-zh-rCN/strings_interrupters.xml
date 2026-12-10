@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="irq_title">谁在打扰你</string>
+    <string name="irq_caption">每个应用发出声音、振动或弹出的通知次数。Activity+ 只做计数，从不查看通知内容。</string>
+    <string name="irq_needs_access">这需要使用情况访问：Android 只在此处记录这些通知。</string>
+    <string name="irq_none_today">今天到目前为止，没有应用打扰过你。</string>
+    <string name="irq_none_7d">过去 7 天内没有应用打扰过你。</string>
+    <plurals name="irq_not_reported">
+        <item quantity="other">在 %d 个使用日里，Android 一条这类通知都没有报告。这部手机可能根本不报告它们，因此此卡片无法说明谁在打扰你。</item>
+    </plurals>
+    <string name="irq_too_early">到目前为止没有应用打扰过你。如果连续几个使用日都保持为零，这部手机可能不报告这些通知。</string>
+    <plurals name="irq_times">
+        <item quantity="other">%d 次</item>
+    </plurals>
+    <plurals name="irq_row_screen">
+        <item quantity="other">之后屏幕亮起 %d 次</item>
+    </plurals>
+    <plurals name="irq_more">
+        <item quantity="other">以及另外 %d 个应用</item>
+    </plurals>
+    <string name="irq_screen_note">“之后屏幕亮起”指：屏幕关闭时，在一条通知后 %d 秒内亮起。可能是手机为它亮起，也可能是你拿起了手机。</string>
+    <string name="irq_settings">通知设置</string>
+    <string name="irq_fix">设置 %s 的通知</string>
+    <string name="irq_finding_title">%1$s 今天打扰了你 %2$d 次</string>
+    <string name="irq_finding_body">这是自午夜以来，它的通知发出声音、振动或弹出的次数。在它的通知设置中，你可以关闭某类通知的声音或弹窗，或直接将该应用静音。</string>
+    <plurals name="irq_finding_screen">
+        <item quantity="other">其中 %d 次之后屏幕亮起。</item>
+    </plurals>
+    <string name="sort_interruptions">打扰</string>
+    <string name="st_interruptions">通知打扰（7 天）</string>
+</resources>

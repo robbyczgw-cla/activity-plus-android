@@ -45,7 +45,12 @@ class ThermalRecorder(private val context: Context, private val scope: Coroutine
     }
 
     fun stop() {
-        power.removeThermalStatusListener(listener)
+        // Throws for a listener that was not added yet: start() registers it from its executor.
+        runCatching { power.removeThermalStatusListener(listener) }
+        // Nobody watches from here on. Left open, the episode would count as still running, for hours,
+        // on every screen until the next start.
+        val now = System.currentTimeMillis()
+        executor.execute { runCatching { closeOpenEpisode(now) }.onFailure { Log.w(TAG, "closing the episode failed", it) } }
         executor.shutdown()
     }
 
@@ -62,12 +67,14 @@ class ThermalRecorder(private val context: Context, private val scope: Coroutine
     /**
      * The service died (or the phone was switched off) while throttling: nothing is known after the
      * last sign of life, so the episode ends there and not at the first status of the next start.
+     * A service that is stopped in order knows the end itself ([endMillis]).
      */
-    private fun closeOpenEpisode() {
+    private fun closeOpenEpisode(endMillis: Long? = null) {
         val prev = store.last()
         last = prev?.status
         if (prev?.status != null && prev.status >= Thermal.THROTTLING) {
-            val alive = store.meta(ThermalStore.META_ALIVE)?.toLongOrNull()?.takeIf { it > prev.timeMillis } ?: prev.timeMillis
+            val alive = endMillis?.takeIf { it > prev.timeMillis }
+                ?: store.meta(ThermalStore.META_ALIVE)?.toLongOrNull()?.takeIf { it > prev.timeMillis } ?: prev.timeMillis
             store.save(Thermal.Event(alive + 1, status = null))
             last = null
         }

@@ -68,6 +68,6 @@ class ShellService : IShellService.Stub() {
          */
         val OPEN_WITH_DUMP = setOf(BATTERY, APP_OPS, ALARMS, JOBS, THERMAL, DEVICE_IDLE)
         fun grantCommand(permission: String) = "pm grant ${BuildConfig.APPLICATION_ID} $permission"
-        val ALLOWED = OPEN_WITH_DUMP + setOf(MEMORY, CPU) + ProShell.EXTRA_GRANTS.map(::grantCommand)
+        val ALLOWED = OPEN_WITH_DUMP + setOf(MEMORY, CPU) + (ProShell.COMPUTER_GRANTS + ProShell.EXTRA_GRANTS).map(::grantCommand)
     }
 }

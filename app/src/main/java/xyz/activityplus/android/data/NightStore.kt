@@ -72,15 +72,18 @@ class NightStore private constructor(context: Context) : SQLiteOpenHelper(contex
         return out
     }
 
-    fun meta(key: String): String? =
+    private fun meta(key: String): String? =
         readableDatabase.rawQuery("SELECT v FROM meta WHERE k = ?", arrayOf(key)).use { c -> if (c.moveToFirst()) c.getString(0) else null }
 
-    fun setMeta(key: String, value: String) {
+    private fun setMeta(key: String, value: String) {
         writableDatabase.insertWithOnConflict("meta", null, ContentValues().apply { put("k", key); put("v", value) }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun prune(nowMillis: Long, keepDays: Int = KEEP_DAYS) {
-        writableDatabase.delete("spans", "end_ts < ?", arrayOf((nowMillis - keepDays * 86_400_000L).toString()))
+    /** Drops what is past its keeping time, at most once a day. The last time is kept in the file, so a restart does not repeat it. */
+    fun pruneDaily(nowMillis: Long) {
+        if (nowMillis - (meta(META_PRUNED)?.toLongOrNull() ?: 0L) <= 86_400_000L) return
+        writableDatabase.delete("spans", "end_ts < ?", arrayOf((nowMillis - KEEP_DAYS * 86_400_000L).toString()))
+        setMeta(META_PRUNED, nowMillis.toString())
     }
 
     fun clear() {
@@ -90,8 +93,8 @@ class NightStore private constructor(context: Context) : SQLiteOpenHelper(contex
 
     companion object {
         const val FILE = "nights.db"
-        const val KEEP_DAYS = 60
-        const val META_PRUNED = "pruned_ts"
+        private const val KEEP_DAYS = 60
+        private const val META_PRUNED = "pruned_ts"
 
         @Volatile private var instance: NightStore? = null
 
@@ -102,7 +105,7 @@ class NightStore private constructor(context: Context) : SQLiteOpenHelper(contex
         fun get(context: Context): NightStore =
             instance ?: synchronized(this) { instance ?: NightStore(context.applicationContext).also { instance = it } }
 
-        /** Without opening (and so creating) the file before the first night was recorded. */
-        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
+        /** For readers: null before the first night was recorded, so that asking does not open (and so create) the file. */
+        fun ifExists(context: Context): NightStore? = if (instance != null || context.getDatabasePath(FILE).exists()) get(context) else null
     }
 }

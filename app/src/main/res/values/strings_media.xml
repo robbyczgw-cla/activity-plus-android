@@ -38,7 +38,7 @@
     <string name="media_old_note">Files of 50 MB or more that have not been changed for a year.</string>
 
     <string name="media_dup_title">Duplicates</string>
-    <string name="media_dup_intro">Files of the same type and size are compared by reading the start and end of each one. A match is very likely, but not certain, the same file. This can take a while.</string>
+    <string name="media_dup_intro">Files of the same type and size are compared using a hash of their full contents. This can take a while.</string>
     <string name="media_dup_start">Look for duplicates</string>
     <string name="media_dup_again">Check again</string>
     <string name="media_dup_cancel">Cancel</string>

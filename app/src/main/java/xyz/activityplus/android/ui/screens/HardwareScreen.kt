@@ -56,6 +56,7 @@ import xyz.activityplus.android.ui.components.tapRow
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.rememberLive
 import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -68,7 +69,8 @@ fun HardwareScreen(onOpen: (Tab) -> Unit = {}) {
     val context = LocalContext.current
     val (s, _) = rememberLive()
     val settings = rememberSettings()
-    val hw = rememberLoaded(Unit) { cached ?: HardwareInfo.read(context.applicationContext).also { cached = it } } ?: cached
+    val loaded = rememberLoadedResult(Unit) { cached ?: HardwareInfo.read(context.applicationContext).also { cached = it } }
+    val hw = loaded.valueOrNull ?: cached
     val powerRails = rememberPowerRailsSupport()
 
     Screen(
@@ -76,7 +78,7 @@ fun HardwareScreen(onOpen: (Tab) -> Unit = {}) {
         subtitle = hw?.let { "${it.manufacturer} ${it.model}" },
     ) {
         if (hw == null) {
-            item { Note(stringResource(R.string.loading)) }
+            item { LoadNote(loaded) }
             return@Screen
         }
         item { DeviceCard(hw) }
@@ -259,7 +261,7 @@ private fun BatteryHwCard(s: Snapshot) {
         StatLine(stringResource(R.string.health_design), b.designMah?.let { Format.number(it, 0) + " mAh" } ?: stringResource(R.string.not_reported))
         b.estimatedFullMah?.let { StatLine(stringResource(R.string.health_measured), Format.number(it, 0) + " mAh") }
         StatLine(stringResource(R.string.health_cycles), b.cycleCount?.toString() ?: stringResource(R.string.not_reported))
-        StatLine(stringResource(R.string.health_system), if (b.health == BatteryHealth.GOOD) stringResource(R.string.health_good) else b.health.name.lowercase())
+        StatLine(stringResource(R.string.health_system), stringResource(healthLabel(b.health)))
         StatLine(stringResource(R.string.battery_voltage), Format.number(b.voltageV, 3) + " V")
         StatLine(stringResource(R.string.battery_current), b.currentMa?.let { Format.number(it, 0) + " mA" } ?: stringResource(R.string.not_reported))
     }

@@ -15,6 +15,14 @@ import xyz.activityplus.android.core.MediaCheck.Item
 import xyz.activityplus.android.core.MediaCheck.Kind
 
 class MediaCheckTest {
+    @Test fun fullHashesDistinguishDifferentMiddles() {
+        val a = ByteArray(200_000) { 1 }
+        val b = a.copyOf().also { it[100_000] = 2 }
+        assertEquals(MediaCheck.partialHash(a.inputStream(), a.size.toLong()), MediaCheck.partialHash(b.inputStream(), b.size.toLong()))
+        org.junit.Assert.assertNotEquals(MediaCheck.fullHash(a.inputStream(), a.size.toLong()), MediaCheck.fullHash(b.inputStream(), b.size.toLong()))
+        org.junit.Assert.assertNull(MediaCheck.fullHash(a.inputStream(), a.size.toLong() + 1))
+    }
+
     private val day = 86_400_000L
     private val now = 1_800_000_000_000L
     private val mb = 1_000_000L

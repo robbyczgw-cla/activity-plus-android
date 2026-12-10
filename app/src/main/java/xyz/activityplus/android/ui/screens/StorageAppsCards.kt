@@ -2,14 +2,9 @@ package xyz.activityplus.android.ui.screens
 
 import android.app.usage.StorageStatsManager
 import android.app.usage.UsageStatsManager
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.net.Uri
-import android.os.Environment
 import android.os.Process
-import android.os.StatFs
 import android.os.storage.StorageManager
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -23,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +37,7 @@ import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.core.ForegroundTracker
 import xyz.activityplus.android.core.PackageStorage
 import xyz.activityplus.android.core.StorageApps
+import xyz.activityplus.android.core.readStorage
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.AppIcon
 import xyz.activityplus.android.ui.components.Card
@@ -50,7 +45,8 @@ import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.SegmentBar
 import xyz.activityplus.android.ui.components.tapRow
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.Loaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.rememberUsageAccess
 import xyz.activityplus.android.ui.theme.LocalSurfaces
@@ -114,28 +110,14 @@ private object StorageAppsLoader {
     }
 }
 
-/** Keeps showing the last result while a refresh runs, so coming back does not flash the loading note. */
-@Composable
-private fun <T> keepLast(value: T?): T? {
-    var kept by remember { mutableStateOf(value) }
-    LaunchedEffect(value) { if (value != null) kept = value }
-    return value ?: kept
-}
-
 // 1. Breakdown
 
 private class BreakdownResult(val parts: StorageApps.Breakdown, val detailed: Boolean)
 
 private fun loadBreakdown(context: Context, access: Boolean): BreakdownResult {
-    val stats = context.getSystemService(StorageStatsManager::class.java)
-    var total = runCatching { stats.getTotalBytes(StorageManager.UUID_DEFAULT) }.getOrNull()
-    var free = runCatching { stats.getFreeBytes(StorageManager.UUID_DEFAULT) }.getOrNull()
-    if (total == null || free == null) {
-        val fs = StatFs(Environment.getDataDirectory().path)
-        total = fs.totalBytes
-        free = fs.availableBytes
-    }
+    val device = readStorage(context)
     if (access) {
+        val stats = context.getSystemService(StorageStatsManager::class.java)
         val user = Process.myUserHandle()
         val internal = runCatching { stats.queryStatsForUser(StorageManager.UUID_DEFAULT, user) }.getOrNull()
         val external = runCatching { stats.queryExternalStatsForUser(StorageManager.UUID_DEFAULT, user) }.getOrNull()
@@ -144,11 +126,11 @@ private fun loadBreakdown(context: Context, access: Boolean): BreakdownResult {
             // adding ExternalStorageStats.getAppBytes() would count them twice.
             val apps = internal.appBytes + internal.dataBytes
             return BreakdownResult(
-                StorageApps.breakdown(total, free, apps, external.imageBytes, external.videoBytes, external.audioBytes), true,
+                StorageApps.breakdown(device.totalBytes, device.freeBytes, apps, external.imageBytes, external.videoBytes, external.audioBytes), true,
             )
         }
     }
-    return BreakdownResult(StorageApps.breakdown(total, free, 0, 0, 0, 0), false)
+    return BreakdownResult(StorageApps.breakdown(device.totalBytes, device.freeBytes, 0, 0, 0, 0), false)
 }
 
 @Composable
@@ -156,14 +138,15 @@ fun StorageBreakdownSection() {
     val context = LocalContext.current
     val access = rememberUsageAccess()
     val resumes = rememberResumes()
-    val result = keepLast(rememberLoaded(access, resumes) { loadBreakdown(context, access) })
+    val loaded = rememberLoadedResult(access, refresh = resumes) { loadBreakdown(context, access) }
+    val result = loaded.valueOrNull
     Card {
         CardHeader(
             stringResource(R.string.storageapps_break_title), Metric.Disk,
             caption = result?.let { stringResource(R.string.storageapps_break_caption, Format.bytes(it.parts.freeBytes).toString()) },
         )
         if (result == null) {
-            Note(stringResource(R.string.storageapps_loading), Modifier.padding(top = 8.dp))
+            LoadNote(loaded, Modifier.padding(top = 8.dp), loading = R.string.storageapps_loading)
             return@Card
         }
         val b = result.parts
@@ -203,22 +186,25 @@ fun StorageCachesSection() {
     val context = LocalContext.current
     val access = rememberUsageAccess()
     val resumes = rememberResumes()
-    val data = keepLast(rememberLoaded(access, resumes) { StorageAppsLoader.load(context, resumes) })
+    val data = rememberLoadedResult(access, refresh = resumes) { StorageAppsLoader.load(context, resumes) }
     StorageCachesContent(access, data)
 }
 
-/** [data] is null while it loads; its apps are null without usage access. */
+/** Without usage access there is nothing to wait for; with it [loaded] says where the reading stands. */
 @Composable
-internal fun StorageCachesContent(access: Boolean, data: StorageAppsData?) {
+internal fun StorageCachesContent(access: Boolean, loaded: Loaded<StorageAppsData>) {
     val context = LocalContext.current
     Card {
         CardHeader(stringResource(R.string.storageapps_cache_title), Metric.Network)
+        val data = loaded.valueOrNull
         val apps = data?.apps
-        if (!access || apps == null) {
-            Note(
-                stringResource(if (!access) R.string.storageapps_needs_access else R.string.storageapps_loading),
-                Modifier.padding(top = 8.dp),
-            )
+        if (!access) {
+            Note(stringResource(R.string.storageapps_needs_access), Modifier.padding(top = 8.dp))
+            return@Card
+        }
+        if (apps == null) {
+            // Read a moment before the access was given: the reading with it is on its way.
+            LoadNote(loaded, Modifier.padding(top = 8.dp), loading = R.string.storageapps_loading)
             return@Card
         }
         val caches = remember(data) { StorageApps.caches(apps, data?.userCacheBytes) }
@@ -266,17 +252,6 @@ private fun AppLine(
 
 // 4. Unused apps
 
-/** Android shows its own confirmation every time; nothing is removed without it. */
-private fun uninstall(context: Context, pkg: String) {
-    try {
-        context.startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    } catch (_: ActivityNotFoundException) {
-        Actions.appInfo(context, pkg)
-    } catch (_: SecurityException) {
-        Actions.appInfo(context, pkg)
-    }
-}
-
 private const val COLLAPSED_ROWS = 8
 
 @Composable
@@ -284,24 +259,26 @@ fun StorageUnusedSection() {
     val context = LocalContext.current
     val access = rememberUsageAccess()
     val resumes = rememberResumes()
-    val data = keepLast(rememberLoaded(access, resumes) { StorageAppsLoader.load(context, resumes) })
+    val data = rememberLoadedResult(access, refresh = resumes) { StorageAppsLoader.load(context, resumes) }
     StorageUnusedContent(access, data)
 }
 
-/** [data] is null while it loads; its apps are null without usage access. */
+/** As [StorageCachesContent]: the same reading, the apps not opened for a while. */
 @Composable
-internal fun StorageUnusedContent(access: Boolean, data: StorageAppsData?) {
+internal fun StorageUnusedContent(access: Boolean, loaded: Loaded<StorageAppsData>) {
     val context = LocalContext.current
     var days by rememberSaveable { mutableStateOf(StorageApps.DEFAULT_UNUSED_DAYS) }
     var showAll by rememberSaveable { mutableStateOf(false) }
     Card {
         CardHeader(stringResource(R.string.storageapps_unused_title), Metric.Warn)
+        val data = loaded.valueOrNull
         val apps = data?.apps
-        if (!access || apps == null) {
-            Note(
-                stringResource(if (!access) R.string.storageapps_needs_access else R.string.storageapps_loading),
-                Modifier.padding(top = 8.dp),
-            )
+        if (!access) {
+            Note(stringResource(R.string.storageapps_needs_access), Modifier.padding(top = 8.dp))
+            return@Card
+        }
+        if (apps == null) {
+            LoadNote(loaded, Modifier.padding(top = 8.dp), loading = R.string.storageapps_loading)
             return@Card
         }
         val now = remember(data) { System.currentTimeMillis() }
@@ -335,7 +312,7 @@ internal fun StorageUnusedContent(access: Boolean, data: StorageAppsData?) {
                 AppLine(
                     a, "", detail = stringResource(R.string.storageapps_detail, Format.bytes(a.sizeBytes).toString(), last),
                     trailing = {
-                        TextButton(onClick = { uninstall(context, a.pkg) }) { Text(stringResource(R.string.storageapps_uninstall)) }
+                        TextButton(onClick = { Actions.uninstall(context, a.pkg) }) { Text(stringResource(R.string.storageapps_uninstall)) }
                     },
                 )
             }

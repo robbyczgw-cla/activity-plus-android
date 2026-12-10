@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hev_title">Événements de cette période</string>
+    <string name="hev_none">Rien à marquer sur cette période. Activity+ marque les mises à jour d\'apps, les ralentissements liés à la chaleur, les plantages d\'apps et les changements que vous avez marqués avec « J\'ai fait ceci ».</string>
+    <string name="hev_no_chart">Le graphique a besoin de plus d\'historique avant de pouvoir placer ces événements sur la courbe.</string>
+    <string name="hev_before_chart">Historique enregistré depuis %1$s. Les événements plus anciens figurent dans la liste, sans point sur le graphique.</string>
+    <string name="hev_crash_grant">Les plantages et blocages d\'apps ne sont marqués qu\'avec l\'autorisation depuis un ordinateur, puisque Android ne partage ses relevés à ce sujet qu\'alors.</string>
+    <string name="hev_crash_old">Android 10 n\'enregistre pas les plantages d\'apps, donc aucun n\'est marqué.</string>
+    <plurals name="hev_more">
+        <item quantity="one">et %d de plus</item>
+        <item quantity="other">et %d de plus</item>
+    </plurals>
+    <string name="hev_show">Afficher dans le graphique</string>
+    <string name="hev_kind_crash">Plantage ou blocage</string>
+    <string name="hev_kind_heat">Chaleur</string>
+    <string name="hev_kind_update">Mise à jour</string>
+    <string name="hev_kind_action">Votre changement</string>
+    <string name="hev_update">%1$s : mise à jour vers %2$s</string>
+    <string name="hev_update_nov">%1$s : mise à jour</string>
+    <string name="hev_heat">Téléphone ralenti par la chaleur pendant %1$s</string>
+    <string name="hev_heat_app">Téléphone ralenti par la chaleur pendant %1$s, %2$s à l\'écran</string>
+    <string name="hev_heat_ongoing">Téléphone ralenti par la chaleur pendant %1$s jusqu\'ici</string>
+    <string name="hev_heat_ongoing_app">Téléphone ralenti par la chaleur pendant %1$s jusqu\'ici, %2$s à l\'écran</string>
+    <string name="hev_crash">%1$s a planté</string>
+    <string name="hev_anr">%1$s ne répond plus</string>
+    <string name="hev_start_failed">%1$s n\'a pas pu démarrer</string>
+    <string name="hev_excessive">Android a arrêté %1$s pour une utilisation excessive de ressources</string>
+    <string name="hev_action">Vous avez marqué « J\'ai fait ceci » pour %1$s</string>
+    <string name="hev_action_phone">Vous avez marqué « J\'ai fait ceci » pour le téléphone</string>
+    <string name="a11y_hev_prev">Événement précédent</string>
+    <string name="a11y_hev_next">Événement suivant</string>
+    <plurals name="a11y_hev_count">
+        <item quantity="one">%d événement marqué</item>
+        <item quantity="other">%d événements marqués</item>
+    </plurals>
+</resources>

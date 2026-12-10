@@ -83,7 +83,7 @@ private fun readSelfCost(context: Context, settings: Settings, env: SelfCost.Env
     val series = store?.series(days.first(), days.last()).orEmpty()
 
     // Energy: Android's own estimate for Activity+ from the automatic background measurement.
-    val background = if (env.computerGrant && BackgroundStore.exists(context)) BackgroundStore.get(context) else null
+    val background = BackgroundStore.ifExists(context)?.takeIf { env.computerGrant }
     val mah = background?.series(context.packageName, days.first(), days.last()).orEmpty()
     val measured = background?.measuredDays(days.first(), days.last()).orEmpty()
     val capacity = app.monitor.latest.value?.battery?.capacityMah
@@ -103,7 +103,7 @@ fun SelfCostCard() {
     val settings = rememberSettings()
     // Again on every return: the grant and the settings are changed on other pages.
     val resumes = rememberResumes()
-    val data = rememberLoaded(resumes, settings.live, settings.backgroundMeasure, settings.alerts, settings.weekly) { loadSelfCost(context, settings) }
+    val data = rememberLoaded(settings.live, settings.backgroundMeasure, settings.alerts, settings.weekly, refresh = resumes) { loadSelfCost(context, settings) }
     Card {
         CardHeader(stringResource(R.string.own_title), Metric.Energy, Icons.Outlined.Speed, stringResource(R.string.own_caption))
         Spacer(Modifier.height(8.dp))

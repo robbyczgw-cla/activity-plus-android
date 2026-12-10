@@ -13,7 +13,6 @@
     <string name="a11y_series_power">最近几分钟的功率</string>
     <string name="a11y_series_memory">最近几分钟的内存使用量</string>
     <string name="a11y_series_download">最近几分钟的下载速度</string>
-    <string name="a11y_series_temperature">最近几分钟的电池温度</string>
     <string name="a11y_cpu_cores">各核心的 CPU 频率</string>
     <string name="a11y_ram_day">最近 24 小时的内存使用量</string>
     <string name="a11y_history_subject">%1$s，时间范围：%2$s</string>

@@ -30,7 +30,6 @@
     <string name="glance_collapse">Masquer</string>
     <string name="glance_hidden">Masquée : %1$s</string>
     <string name="glance_show">Afficher</string>
-    <string name="glance_background_hint">Lit le rapport d\'Android sur la batterie toutes les quelques heures. Nécessite l\'autorisation depuis un ordinateur ; touchez pour voir comment.</string>
 
     <!-- Settings -->
     <string name="glance_set_section">Cartes</string>

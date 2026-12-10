@@ -164,6 +164,18 @@ class SensorLogTest {
         assertFalse(afternoon in w)
     }
 
+    @Test fun nightEndsAtSixOnTheClockWhenTheClocksChange() {
+        val vienna = java.time.ZoneId.of("Europe/Vienna")
+        // 29 March 2026: 02:00 becomes 03:00, so 06:00 is five hours after midnight.
+        val spring = SensorLog.nightWindow(Instant.parse("2026-03-29T10:00:00Z").toEpochMilli(), vienna)
+        assertEquals(Instant.parse("2026-03-28T23:00:00Z").toEpochMilli(), spring.first)
+        assertEquals(Instant.parse("2026-03-29T04:00:00Z").toEpochMilli(), spring.last)
+        // 25 October 2026: 03:00 becomes 02:00, seven hours.
+        val autumn = SensorLog.nightWindow(Instant.parse("2026-10-25T11:00:00Z").toEpochMilli(), vienna)
+        assertEquals(Instant.parse("2026-10-24T22:00:00Z").toEpochMilli(), autumn.first)
+        assertEquals(Instant.parse("2026-10-25T05:00:00Z").toEpochMilli(), autumn.last)
+    }
+
     @Test fun reportAccessesCarryTheirPackage() {
         val report = AppOpsParser.Report(
             mapOf(

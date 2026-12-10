@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="effect_title">Cela a-t-il aidé ?</string>
+    <string name="effect_did_it">« J\'ai fait ceci »</string>
+    <string name="effect_diagnosis">Après avoir essayé un réglage d\'app, touchez « J\'ai fait ceci » pour comparer les jours avant et après sur l\'écran Batterie.</string>
+    <string name="effect_tracking">Enregistré. La comparaison apparaît sur l\'écran Batterie après trois jours.</string>
+    <string name="effect_explain">Vos actions suivies et leurs comparaisons avant-après.</string>
+    <string name="effect_cause">Ces périodes ne peuvent pas prouver ce qui a causé un changement ; votre usage du téléphone a peut-être aussi changé.</string>
+    <string name="effect_phone">Téléphone</string>
+    <string name="effect_stop">Annuler / arrêter le suivi</string>
+    <string name="effect_updated">Cette app a été mise à jour pendant la comparaison.</string>
+    <string name="effect_wait_days">En attente de trois journées complètes après l\'action.</string>
+    <string name="effect_wait_before">En attente de mesures d\'avant l\'action.</string>
+    <string name="effect_wait_after">En attente de trois jours mesurés après l\'action.</string>
+    <string name="effect_better">Nettement mieux, de %1$s à %2$s</string>
+    <string name="effect_same">Pas de changement net, de %1$s à %2$s</string>
+    <string name="effect_worse">Pire, de %1$s à %2$s</string>
+    <string name="effect_background">Batterie en arrière-plan</string>
+    <string name="effect_wakeups">Réveils</string>
+    <string name="effect_wakelock">Durée des wakelocks</string>
+    <string name="effect_mobile">Données mobiles</string>
+    <string name="effect_wifi">Données Wi-Fi</string>
+    <string name="effect_drain">Consommation écran éteint</string>
+    <string name="effect_sleep">Veille profonde</string>
+    <string name="effect_per_day">%1$s/jour</string>
+</resources>

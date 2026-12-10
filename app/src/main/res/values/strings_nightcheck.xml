@@ -26,7 +26,7 @@
     <string name="nc_drain_signal">The mobile signal was weak: the radio needs much more power to hold the network.</string>
     <string name="nc_reason_no_record">No night recorded. Activity+ records the night while its live status is on.</string>
     <string name="nc_reason_charged">The phone was charging overnight. Android does not Doze while charging, so there is nothing to judge.</string>
-    <string name="nc_reason_short">The screen was never off for 3 hours at a stretch last night.</string>
+    <string name="nc_reason_short">No three-hour screen-off stretch between 20:00 and noon.</string>
 
     <string name="nc_stat_asleep">Screen off</string>
     <string name="nc_stat_deep">Deep sleep</string>

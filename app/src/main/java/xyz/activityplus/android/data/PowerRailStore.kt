@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.EnergySlice
 import xyz.activityplus.android.core.RailBaseline
 import xyz.activityplus.android.core.RailReading
@@ -13,7 +14,7 @@ import xyz.activityplus.android.core.SlotRow
  * Energy per power monitor in 15-minute slots for 30 days, in its own file. The last reading of each monitor
  * is kept too, so the energy between the last sample before the app was killed and the first one after is not lost.
  */
-class PowerRailStore private constructor(context: Context) : SQLiteOpenHelper(context, "power.db", null, 1) {
+class PowerRailStore private constructor(context: Context) : SQLiteOpenHelper(context, FILE, null, 1) {
 
     override fun onCreate(db: SQLiteDatabase) {
         // uws may be slightly negative: coarse readings carry noise that only cancels out in sums.
@@ -26,8 +27,7 @@ class PowerRailStore private constructor(context: Context) : SQLiteOpenHelper(co
     /** Adds to the slots (several writes into one slot sum up) and replaces the baselines, in one transaction. */
     fun record(slices: Map<String, List<EnergySlice>>, baselines: Map<String, RailBaseline>) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             for ((key, list) in slices) {
                 for (s in list) {
                     // UPDATE first: the upsert syntax needs a newer SQLite than Android 10 has.
@@ -42,9 +42,6 @@ class PowerRailStore private constructor(context: Context) : SQLiteOpenHelper(co
                 v.put("key", key); v.put("uws", b.reading.energyUws); v.put("ts", b.reading.timestampMs); v.put("boot", b.bootMillis)
                 db.insert("baseline", null, v)
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 
@@ -70,8 +67,17 @@ class PowerRailStore private constructor(context: Context) : SQLiteOpenHelper(co
         writableDatabase.delete("energy", "slot < ?", arrayOf(firstKept.toString()))
     }
 
+    /** "Delete history". The baselines stay: they are the meters' last readings, not history. */
+    fun clear() {
+        writableDatabase.delete("energy", null, null)
+    }
+
     companion object {
+        const val FILE = "power.db"
+
         @Volatile private var instance: PowerRailStore? = null
+
+        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
 
         fun get(context: Context): PowerRailStore =
             instance ?: synchronized(this) { instance ?: PowerRailStore(context.applicationContext).also { instance = it } }

@@ -38,20 +38,22 @@ object ShareActions {
      * The summary as a PNG, through a content:// URI of our own FileProvider so the receiving app
      * can read exactly this one file from the cache. Blocking (draws and writes); call off the main thread.
      */
-    fun imageIntent(context: Context, report: ReportBuilder.Report): Intent {
+    fun imageIntent(context: Context, report: ReportBuilder.Report): Intent = imageIntent(context, report.title, renderCard(context, report))
+
+    /** Any card drawn for sharing (e.g. the app report card); recycles [bitmap]. Blocking, like the above. */
+    fun imageIntent(context: Context, title: String, bitmap: Bitmap): Intent {
         val dir = File(context.cacheDir, SHARE_DIR).apply { mkdirs() }
         // Keep recent grants valid while clearing old reports.
         val cutoff = System.currentTimeMillis() - 60 * 60 * 1000L
         dir.listFiles()?.filter { it.name.startsWith("activityplus-report") && it.lastModified() < cutoff }?.forEach { it.delete() }
         val file = File.createTempFile("activityplus-report-", ".png", dir)
-        val bitmap = renderCard(context, report)
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.share", file)
         return Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, report.title)
+            putExtra(Intent.EXTRA_SUBJECT, title)
             // The chooser grants read access through the clip, and shows the preview.
             clipData = ClipData.newRawUri(null, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -70,13 +72,13 @@ object ShareActions {
     private const val SHARE_DIR = "share"
 
     // The card follows the app's dark theme: the same background, card and accent colours.
-    private const val BACKGROUND = 0xFF0E1024.toInt()
-    private const val CARD = 0xFF171A33.toInt()
-    private const val TEXT = 0xFFF2F3FA.toInt()
-    private const val MUTED = 0xFF9AA0BC.toInt()
-    private const val ACCENT = 0xFF26A862.toInt()
-    private const val BRAND_START = 0xFF3E8BFF.toInt()
-    private const val BRAND_END = 0xFF9B5CF6.toInt()
+    internal const val BACKGROUND = 0xFF0E1024.toInt()
+    internal const val CARD = 0xFF171A33.toInt()
+    internal const val TEXT = 0xFFF2F3FA.toInt()
+    internal const val MUTED = 0xFF9AA0BC.toInt()
+    internal const val ACCENT = 0xFF26A862.toInt()
+    internal const val BRAND_START = 0xFF3E8BFF.toInt()
+    internal const val BRAND_END = 0xFF9B5CF6.toInt()
 
     private const val WIDTH = 1080
     private const val MARGIN = 40f
@@ -86,7 +88,7 @@ object ShareActions {
     private const val ROW_H = 62f
 
     /** The report's lines drawn on a dark card, tall enough for however many there are. */
-    fun renderCard(context: Context, report: ReportBuilder.Report): Bitmap {
+    private fun renderCard(context: Context, report: ReportBuilder.Report): Bitmap {
         val lines = ShareReport.lines(report.sections)
         val height = (2 * MARGIN + 2 * PAD + HEAD_H + lines.sumOf { (if (it.heading) SECTION_H else ROW_H).toDouble() } + 20).toInt()
         val bmp = Bitmap.createBitmap(WIDTH, height, Bitmap.Config.ARGB_8888)

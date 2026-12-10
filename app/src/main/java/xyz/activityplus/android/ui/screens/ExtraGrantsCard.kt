@@ -31,6 +31,9 @@ import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.tapRow
 import xyz.activityplus.android.ui.theme.Metric
 
+/** The one-tap grant through Shizuku: the button rests while it runs, and a failure stays until the next try. */
+private enum class Granting { IDLE, RUNNING, FAILED }
+
 /**
  * Shown on the pro page while the read permissions added in 0.4.0 are missing: with Shizuku one tap
  * grants them, otherwise the updated computer line.
@@ -39,19 +42,21 @@ import xyz.activityplus.android.ui.theme.Metric
 fun ExtraGrantsCard(access: ProShell.Access, onChanged: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var failed by remember { mutableStateOf(false) }
+    var granting by remember { mutableStateOf(Granting.IDLE) }
     Card {
         CardHeader(stringResource(R.string.grants_title), Metric.Cpu, Icons.Outlined.LockOpen)
         Spacer(Modifier.height(8.dp))
         Note(stringResource(R.string.grants_body))
         if (access == ProShell.Access.SHIZUKU) {
-            Button(onClick = {
+            Button(enabled = granting != Granting.RUNNING, onClick = {
+                granting = Granting.RUNNING
                 scope.launch {
-                    failed = !runCatching { ProShell.grantExtrasWithShizuku(context) }.getOrDefault(false)
+                    val granted = runCatching { ProShell.grantExtrasWithShizuku(context) }.getOrDefault(false)
+                    granting = if (granted) Granting.IDLE else Granting.FAILED
                     onChanged()
                 }
             }, modifier = Modifier.padding(top = 10.dp)) { Text(stringResource(R.string.grants_shizuku)) }
-            if (failed) Note(stringResource(R.string.grants_failed), Modifier.padding(top = 6.dp))
+            if (granting == Granting.FAILED) Note(stringResource(R.string.grants_failed), Modifier.padding(top = 6.dp))
         } else {
             Note(stringResource(R.string.grants_computer), Modifier.padding(top = 6.dp))
             val command = ProShell.computerCommand(context)

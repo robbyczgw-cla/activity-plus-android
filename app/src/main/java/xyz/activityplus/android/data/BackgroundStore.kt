@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.pro.BackgroundDelta
 import java.time.ZoneId
 
@@ -63,8 +64,7 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
     /** Keeps [snapshot] as the new base and books [interval] per day, all in one transaction. */
     fun save(snapshot: BackgroundDelta.Snapshot, interval: BackgroundDelta.Interval?, zone: ZoneId) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             db.insertWithOnConflict("last", null, ContentValues().apply {
                 put("id", 0); put("ts", snapshot.timeMillis); put("on_battery_ms", snapshot.onBatteryMs)
                 put("start_clock", snapshot.startClockMillis); put("hw_mah", snapshot.hardwareMah)
@@ -86,9 +86,6 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
                     for (a in interval.apps) addDay(db, day, a.scaled(share))
                 }
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 
@@ -181,12 +178,15 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         writableDatabase.insertWithOnConflict("meta", null, ContentValues().apply { put("k", key); put("v", value) }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun prune(nowMillis: Long, zone: ZoneId, keepDays: Int = 30) {
-        val cutoff = nowMillis - keepDays * 86_400_000L
+    /** Drops what is past its keeping time, at most once a day. The last time is kept in the file, so a restart does not repeat it. */
+    fun pruneDaily(nowMillis: Long, zone: ZoneId) {
+        if (nowMillis - (meta(META_PRUNED)?.toLongOrNull() ?: 0L) <= 86_400_000L) return
+        val cutoff = nowMillis - 30 * 86_400_000L
         val db = writableDatabase
         db.delete("days", "day < ?", arrayOf(xyz.activityplus.android.pro.BackgroundSchedule.dayKey(cutoff, zone)))
         db.delete("intervals", "to_ts < ?", arrayOf(cutoff.toString()))
         db.delete("interval_apps", "to_ts < ?", arrayOf(cutoff.toString()))
+        setMeta(META_PRUNED, nowMillis.toString())
     }
 
     /**
@@ -212,6 +212,10 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         setMeta(META_UNIT_CANDIDATE, detected.toString())
         setMeta(META_UNIT_VOTES, votes.toString())
         if (votes < 2) return confirmed
+        // The rows are in the unit applied so far. That is written down before the new unit is: without a
+        // record appliedUnit() reads the confirmed unit, would take the new one for theirs, and applyUnit
+        // would find nothing to convert.
+        if (meta(META_UNIT_APPLIED) == null) setMeta(META_UNIT_APPLIED, appliedUnit().toString())
         setMeta(META_UNIT_SCALE, detected.toString())
         return detected
     }
@@ -225,21 +229,32 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
     @Synchronized
     fun applyUnit(unit: Double) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             val applied = appliedUnit()
             if (unit != applied) {
                 val factor = unit / applied
-                db.execSQL("UPDATE days SET mah = mah / ?", arrayOf(factor))
+                // Not the days an import filled while the unit was unknown: those came in mAh (noteImportedDays).
+                db.execSQL("UPDATE days SET mah = mah / ? WHERE day > ?", arrayOf<Any>(factor, meta(META_IMPORTED_UNTIL) ?: ""))
                 db.execSQL("UPDATE interval_apps SET mah = mah / ?", arrayOf(factor))
                 db.execSQL("UPDATE intervals SET hw_mah = hw_mah / ?", arrayOf(factor))
                 db.delete("last", null, null)
                 setMeta(META_UNIT_APPLIED, unit.toString())
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
+    }
+
+    /**
+     * From the import, after it added rows to `days` up to [lastDay]. An export is in mAh, while this phone's
+     * own rows are as reported until its unit is confirmed. So while it is not, the imported days are
+     * remembered and [applyUnit] leaves them alone: dividing them by the phone's unit would empty the history
+     * the user just brought over. Own rows on those same days are left too; where the report is not in mAh
+     * they end as "nothing known" in dropImpossible.
+     */
+    @Synchronized
+    fun noteImportedDays(lastDay: String) {
+        if (confirmedUnit() != null) return
+        val known = meta(META_IMPORTED_UNTIL)
+        if (known == null || lastDay > known) setMeta(META_IMPORTED_UNTIL, lastDay)
     }
 
     /**
@@ -249,7 +264,6 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
     private fun appliedUnit(): Double =
         meta(META_UNIT_APPLIED)?.toDoubleOrNull() ?: confirmedUnit() ?: 1.0
 
-    /** The biggest single charge stored for an app and day: tells whether old rows are in a wrong unit. */
     /** Sets impossible charge (above [limitMah] for one app) to nothing known, keeping CPU and wakelocks. */
     fun dropImpossible(limitMah: Double) {
         val db = writableDatabase
@@ -257,6 +271,7 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         db.execSQL("UPDATE interval_apps SET mah = 0 WHERE mah > ?", arrayOf(limitMah))
     }
 
+    /** The biggest single charge stored for an app and day: tells whether old rows are in a wrong unit. */
     fun maxDayMah(): Double =
         readableDatabase.rawQuery("SELECT MAX(mah) FROM days", null).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getDouble(0) else 0.0 }
 
@@ -273,13 +288,15 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         const val META_MORNING_DAY = "morning_day"
         const val META_MORNING_TS = "morning_ts"
         const val META_UNPLUGGED = "unplugged_ts"
-        const val META_PRUNED = "pruned_ts"
+        private const val META_PRUNED = "pruned_ts"
         /** Apps the last report gave impossible values for (see ProParser.BROKEN_FACTOR). */
         const val META_LEFT_OUT = "left_out"
         /** Units per mAh of this phone's battery report, once confirmed (see ChargeUnit, [noteUnit]). */
         const val META_UNIT_SCALE = "unit_scale"
         /** The unit the stored rows are in (see [applyUnit]). */
         const val META_UNIT_APPLIED = "unit_applied"
+        /** The last day (yyyy-MM-dd) with rows an import wrote before the unit was confirmed. */
+        const val META_IMPORTED_UNTIL = "imported_until"
         const val META_UNIT_CANDIDATE = "unit_candidate"
         const val META_UNIT_VOTES = "unit_votes"
 
@@ -288,7 +305,7 @@ class BackgroundStore private constructor(context: Context) : SQLiteOpenHelper(c
         fun get(context: Context): BackgroundStore =
             instance ?: synchronized(this) { instance ?: BackgroundStore(context.applicationContext).also { instance = it } }
 
-        /** Without opening (and so creating) the file when the feature never ran. */
-        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
+        /** For readers: null when the feature never ran, so that asking does not open (and so create) the file. */
+        fun ifExists(context: Context): BackgroundStore? = if (instance != null || context.getDatabasePath(FILE).exists()) get(context) else null
     }
 }

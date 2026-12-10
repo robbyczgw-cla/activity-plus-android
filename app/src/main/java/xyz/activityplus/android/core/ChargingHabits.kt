@@ -20,7 +20,7 @@ object ChargingHabits {
     const val WINDOW_DAYS = 30
 
     /** Fewer days of minute samples and the per-day figures say more about the gaps than about the habit. */
-    const val MIN_OBSERVED_DAYS = 3.0
+    private const val MIN_OBSERVED_DAYS = 3.0
     const val FULL_LEVEL = 0.95
     const val LOW_LEVEL = 0.10
     const val WARM_C = 35.0
@@ -29,16 +29,16 @@ object ChargingHabits {
     /** Charges shorter than this, or moving less than 5 points, are top-ups or plug blips; they do not describe a habit. */
     private const val MIN_CHARGE_MILLIS = 10 * 60_000L
     private const val MIN_CHARGE_STEP = 0.05
-    const val MIN_CHARGES = 3
+    private const val MIN_CHARGES = 3
 
     /** Above this gap between two stored minutes the phone was off, not plugged in at the same level. */
     private const val MAX_GAP_MILLIS = DAY_MILLIS
 
     /** Thresholds for the advice: well above what a normal day does, so the advice only shows when it matters. */
-    const val FULL_MIN_SECONDS = 2 * 3600.0
-    const val HOT_MIN_SECONDS = 10 * 60.0
-    const val WARM_MIN_SECONDS = 30 * 60.0
-    const val DEEP_MIN_COUNT = 2
+    private const val FULL_MIN_SECONDS = 2 * 3600.0
+    private const val HOT_MIN_SECONDS = 10 * 60.0
+    private const val WARM_MIN_SECONDS = 30 * 60.0
+    private const val DEEP_MIN_COUNT = 2
 
     /** Charging policies that already keep the battery below full; advice to switch them on would repeat them. */
     private val LIMITING = setOf(ChargingPolicy.LIMITED, ChargingPolicy.ADAPTIVE, ChargingPolicy.LONG_LIFE)
@@ -110,13 +110,18 @@ object ChargingHabits {
         var warm = 0.0
         var hot = 0.0
         var deep = 0
+        var deepArmed = s.first().level >= LOW_LEVEL
         for (i in 0 until s.size - 1) {
             val a = s[i]
             val b = s[i + 1]
             val gap = b.ts - a.ts
             if (gap <= 0) continue
-            // Going under 10 % while on battery is one deep discharge; charging back up in between counts again.
-            if (a.level >= LOW_LEVEL && b.level < LOW_LEVEL && spanOf[i + 1] < 0) deep++
+            // Going under 10 % while on battery is one deep discharge; bounce at 9-10 % counts once until recharged past 15 %.
+            if (b.level >= LOW_LEVEL + 0.05 || spanOf[i + 1] >= 0) deepArmed = true
+            else if (deepArmed && b.level < LOW_LEVEL && spanOf[i + 1] < 0) {
+                deep++
+                deepArmed = false
+            }
             if (gap > MAX_GAP_MILLIS || spanOf[i] < 0 || spanOf[i] != spanOf[i + 1]) continue
             val seconds = gap / 1000.0
             if (a.level >= FULL_LEVEL) full += seconds
@@ -163,7 +168,7 @@ object ChargingHabits {
      * range from the slope's standard error says how sure the figure is.
      */
     fun ageing(estimates: List<CapacityEstimate>, designMah: Double?): Ageing {
-        val pts = estimates.sortedBy { it.timeMillis }
+        val pts = estimates.filter { it.mah.isFinite() && it.mah > 0 }.sortedBy { it.timeMillis }
         val spanDays = if (pts.size < 2) 0.0 else (pts.last().timeMillis - pts.first().timeMillis) / DAY_MILLIS.toDouble()
         if (pts.size < MIN_MEASUREMENTS || spanDays < MIN_SPAN_DAYS) return Ageing.NotYet(pts.size, spanDays)
 

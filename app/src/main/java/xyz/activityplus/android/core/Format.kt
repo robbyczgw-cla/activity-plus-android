@@ -2,6 +2,7 @@ package xyz.activityplus.android.core
 
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.pow
 
 /** Number formatting shared by the app, the notification and the tile. Pure, so it is unit-tested. */
 object Format {
@@ -10,10 +11,14 @@ object Format {
 
     private fun loc(): Locale = locale ?: Locale.getDefault()
 
-    fun number(value: Double, decimals: Int): String = String.format(loc(), "%.${decimals}f", value)
+    fun number(value: Double, decimals: Int): String {
+        // A small negative value would print as "-0" or "-0.0"; a zero has no sign.
+        val shown = if (value <= 0 && -value * 10.0.pow(decimals) < 0.5) 0.0 else value
+        return String.format(loc(), "%.${decimals}f", shown)
+    }
 
     /** Three significant digits, like the Mac app: 9.73, 27.7, 494. */
-    fun sig3(value: Double): String {
+    private fun sig3(value: Double): String {
         val a = abs(value)
         return when {
             a >= 100 -> number(value, 0)

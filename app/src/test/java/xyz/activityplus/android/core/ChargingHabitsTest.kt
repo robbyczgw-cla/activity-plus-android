@@ -186,4 +186,17 @@ class ChargingHabitsTest {
         val a = ChargingHabits.ageing(capacity({ 84.0 - 3 * it / 30.44 }), 5000.0)
         assertEquals(77.10, (a as ChargingHabits.Ageing.Reached).percentNow, 0.01)
     }
+
+    @Test fun gaugeBounceAtTenPercentCountsAsOneDeepDischarge() {
+        val levels = MutableList(4321) { 0.5 }
+        levels[1000] = 0.10; levels[1001] = 0.09; levels[1002] = 0.10; levels[1003] = 0.09
+        val s = ChargingHabits.summarize(track(levels), emptyList())!!
+        assertEquals(1, s.deepDischarges)
+    }
+
+    @Test fun nonFiniteEstimatesAreIgnoredInAgeing() {
+        val pts = capacity({ 100.0 - it / 30.44 }) + listOf(CapacityEstimate(999_999L, Double.NaN, 0.2, 0.9))
+        val f = ChargingHabits.ageing(pts, 5000.0) as ChargingHabits.Ageing.Forecast
+        assertTrue(f.months.isFinite())
+    }
 }

@@ -35,7 +35,7 @@ class StatusNotificationSignatureTest {
         memory = MemoryState(8_000_000_000, 3_000_000_000, 500_000_000, false, 0, 0, 0),
         storage = StorageState(100_000_000_000, 40_000_000_000),
         network = NetworkState(rx, 0.0, Transport.WIFI, false, null, null, null, null, null, null, false, emptyList()),
-        cpu = CpuState(emptyList(), 0.0),
+        cpu = CpuState(emptyList()),
         thermal = ThermalState(ThermalStatus.NONE, null, emptyList()),
         screenOn = true, powerSave = false, uptimeSeconds = 100, foregroundPackage = null,
     )

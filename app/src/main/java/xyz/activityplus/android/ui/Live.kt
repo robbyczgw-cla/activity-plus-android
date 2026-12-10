@@ -12,6 +12,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -87,16 +88,21 @@ fun rememberUsageAccess(): Boolean {
     return state.value
 }
 
-private val iconCache = HashMap<String, androidx.compose.ui.graphics.ImageBitmap?>()
+/** Read and written on the main thread only: a plain map, and many rows load their icon at once. */
+private val iconCache = HashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
 
 @Composable
 fun AppIcon(pkg: String, size: Dp = 36.dp) {
-    val bitmap by produceState(initialValue = iconCache[pkg], pkg) {
-        if (value == null && !pkg.startsWith("#")) {
-            value = withContext(Dispatchers.IO) {
-                iconCache.getOrPut(pkg) {
+    // Keyed: produceState keeps its value when only its key changes, and a row of a list without keys
+    // that now shows another app would keep the icon of the one before.
+    val bitmap by key(pkg) {
+        produceState(initialValue = iconCache[pkg]) {
+            if (value == null && !pkg.startsWith("#")) {
+                val loaded = withContext(Dispatchers.IO) {
                     app.usage.icon(pkg)?.let { d: Drawable -> d.toBitmap(96, 96).asImageBitmap() }
                 }
+                if (loaded != null) iconCache[pkg] = loaded
+                value = loaded
             }
         }
     }
@@ -120,17 +126,38 @@ fun AppIcon(pkg: String, size: Dp = 36.dp) {
     }
 }
 
+/**
+ * What a view knows about data it reads off the main thread. Only the first reading can be [Loading]
+ * or [Failed]: once there is a [Value] it stays until a newer one replaces it (see [Loaded.after]).
+ */
 sealed interface Loaded<out T> {
     data object Loading : Loaded<Nothing>
     data class Value<T>(val value: T) : Loaded<T>
     data object Failed : Loaded<Nothing>
+
+    val valueOrNull: T? get() = (this as? Value)?.value
 }
 
+internal fun <T, R> Loaded<T>.map(transform: (T) -> R): Loaded<R> = when (this) {
+    is Loaded.Value -> Loaded.Value(transform(value))
+    Loaded.Loading -> Loaded.Loading
+    Loaded.Failed -> Loaded.Failed
+}
+
+/** What to show once a reading ended as [next]: a failed refresh keeps the value from before. */
+internal fun <T> Loaded<T>.after(next: Loaded<T>): Loaded<T> = if (next is Loaded.Failed && this is Loaded.Value) this else next
+
+/**
+ * Runs [block] on IO and says where the reading stands. [keys] name what is read (an app, a range of
+ * days): when one changes, the old value belongs to something else and is dropped. [refresh] only says
+ * "read again" (a minute passed, the user came back from Android's settings): the value on screen stays
+ * until the new one is there, so a card does not blink out and in, and stays when that reading fails.
+ */
 @Composable
-fun <T> rememberLoadedResult(vararg keys: Any?, block: suspend () -> T): Loaded<T> {
+fun <T> rememberLoadedResult(vararg keys: Any?, refresh: Any? = null, block: suspend () -> T): Loaded<T> {
     val state = remember(*keys) { mutableStateOf<Loaded<T>>(Loaded.Loading) }
-    LaunchedEffect(*keys) {
-        state.value = try {
+    LaunchedEffect(state, refresh) {
+        val next = try {
             Loaded.Value(withContext(Dispatchers.IO) { block() })
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -138,16 +165,19 @@ fun <T> rememberLoadedResult(vararg keys: Any?, block: suspend () -> T): Loaded<
             android.util.Log.w("ActivityPlus", "Could not load data", e)
             Loaded.Failed
         }
+        state.value = state.value.after(next)
     }
     return state.value
 }
 
-/** Runs [block] on IO whenever [keys] change; null while loading or on failure. */
+/**
+ * [rememberLoadedResult] for views that have nothing to say without the data: null while loading and
+ * after a failed first reading. A view that shows a loading note needs the result itself, or the note
+ * would stay for good when the reading failed.
+ */
 @Composable
-fun <T> rememberLoaded(vararg keys: Any?, block: suspend () -> T): T? {
-    val result = rememberLoadedResult(*keys, block = block)
-    return if (result is Loaded.Value) result.value else null
-}
+fun <T> rememberLoaded(vararg keys: Any?, refresh: Any? = null, block: suspend () -> T): T? =
+    rememberLoadedResult(*keys, refresh = refresh, block = block).valueOrNull
 
 /** Counts returns to the screen, as a key for data the user may have just changed in system settings. */
 @Composable
@@ -155,8 +185,12 @@ fun rememberResumes(): Int {
     val owner = LocalLifecycleOwner.current
     val count = remember { mutableStateOf(0) }
     DisposableEffect(owner) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) count.value++ }
+        // addObserver replays ON_RESUME to a new observer of a screen that is already resumed. Counting that
+        // changed the key right after the first composition, so every loader keyed on it started twice.
+        var attached = false
+        val observer = LifecycleEventObserver { _, event -> if (attached && event == Lifecycle.Event.ON_RESUME) count.value++ }
         owner.lifecycle.addObserver(observer)
+        attached = true
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
     return count.value

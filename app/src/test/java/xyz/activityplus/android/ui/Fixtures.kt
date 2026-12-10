@@ -45,7 +45,7 @@ object Fixtures {
         memory = MemoryState(8L shl 30, 4L shl 30, 1L shl 30, false, 0, 0, 0),
         storage = StorageState(128L shl 30, 64L shl 30),
         network = NetworkState(0.0, 0.0, Transport.NONE, false, null, null, null, null, null, null, false, emptyList()),
-        cpu = CpuState(emptyList(), 0.0),
+        cpu = CpuState(emptyList()),
         thermal = ThermalState(ThermalStatus.NONE, null, emptyList()),
         screenOn = true,
         powerSave = false,

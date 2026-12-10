@@ -35,7 +35,7 @@
     <string name="own_job_monitor">Live monitor</string>
     <string name="own_job_monitor_when">Every %1$d s with the screen on, once a minute with it off, and one history row a minute. Stops in deep sleep.</string>
     <string name="own_job_wakeups">Wakeup counters</string>
-    <string name="own_job_wakeups_when">Every 30 minutes on battery: one call to Android, no shell.</string>
+    <string name="own_job_wakeups_when">Every 30 minutes on battery: a few calls to Android, no shell.</string>
     <string name="own_job_sensors">Sensor log</string>
     <string name="own_job_sensors_when">Every 30 minutes: Android\'s app-ops report (700 kB), read as a stream. Waits for the screen when it is off.</string>
     <string name="own_job_rails">Power rails</string>

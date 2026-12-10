@@ -35,6 +35,22 @@ class GlanceTest {
         assertEquals(Quiet.NEEDS_ACCESS, s.getValue(CardId.BACKGROUND).quiet)
     }
 
+    @Test fun aCardWhoseDataCouldNotBeReadSaysSoInsteadOfWaitingForGood() {
+        val loading = fresh.copy(drainApps = null, pastSessions = null, forecast = null)
+        assertFalse(CardId.DRAIN in Glance.statuses(loading))
+        val s = Glance.statuses(loading.copy(unreadable = setOf(CardId.DRAIN, CardId.SESSIONS, CardId.FORECAST)))
+        assertEquals(Glance.Status(Quiet.UNREADABLE, expandable = false), s.getValue(CardId.DRAIN))
+        assertEquals(Quiet.UNREADABLE, s.getValue(CardId.SESSIONS).quiet)
+        assertEquals(Quiet.UNREADABLE, s.getValue(CardId.FORECAST).quiet)
+    }
+
+    @Test fun unreadableOnlySpeaksForACardThatHasNothingElseToSay() {
+        // The forecast still has the current rate, and plugged in there is no forecast card at all.
+        val s = Glance.statuses(fresh.copy(forecast = true, unreadable = setOf(CardId.FORECAST)))
+        assertTrue(s.getValue(CardId.FORECAST).open)
+        assertFalse(CardId.FORECAST in Glance.statuses(fresh.copy(plugged = true, forecast = null, unreadable = setOf(CardId.FORECAST))))
+    }
+
     @Test fun everyCardAppearsInSomeStateSoNothingVanishesWithoutAReason() {
         // Unplugged and loaded: all 16 cards have a status, open or folded with a reason.
         assertEquals(CardId.entries.toSet(), Glance.statuses(fresh).keys)
@@ -73,7 +89,7 @@ class GlanceTest {
         val rich = fresh.copy(
             forecast = true, sessionSinceUnplug = true, nowDrawing = true, powerRails = true, night = NightCheck.Verdict.SLEPT_WELL,
             wakeupAccess = true, drainApps = true, chargerTests = true, pastSessions = true, scheduleAccess = true,
-            backgroundOn = true, backgroundLoaded = true,
+            backgroundOn = true, backgroundLoaded = true, computerGrant = true,
         )
         assertTrue(Glance.statuses(rich).values.all { it.open })
     }
@@ -95,7 +111,7 @@ class GlanceTest {
             fresh.copy(
                 forecast = true, sessionSinceUnplug = true, nowDrawing = true, powerRails = true, night = NightCheck.Verdict.SLEPT_WELL,
                 wakeupAccess = true, drainApps = true, chargerTests = true, pastSessions = true, scheduleAccess = true,
-                backgroundOn = true, backgroundLoaded = true,
+                backgroundOn = true, backgroundLoaded = true, computerGrant = true,
             )
         )
         assertEquals(
@@ -125,7 +141,7 @@ class GlanceTest {
     @Test fun aHiddenCardLeavesItsSlotAndIsListedAtTheBottomOfItsGroup() {
         val s = Glance.statuses(fresh.copy(drainApps = true))
         val apps = Glance.layout(false, s, setOf("drain")).first { it.group == Group.APPS }
-        assertTrue(apps.slots.isEmpty())
+        assertTrue(apps.slots.none { it.card == CardId.DRAIN })
         assertEquals(listOf(CardId.DRAIN), apps.hidden)
     }
 
@@ -146,10 +162,17 @@ class GlanceTest {
         assertTrue(now.hidden.isEmpty())
     }
 
-    @Test fun aGroupWithNothingToShowAndNothingHiddenHasNoTitle() {
-        // While the apps load there is no drain card; the group is not shown as an empty title.
+    @Test fun aCardStillLoadingHasNoSlotYet() {
+        // While the apps load there is no drain card; it does not flash a reason.
         val s = Glance.statuses(fresh.copy(drainApps = null))
-        assertFalse(Group.APPS in groups(false, s))
+        val apps = Glance.layout(false, s, emptySet()).first { it.group == Group.APPS }
+        assertTrue(apps.slots.none { it.card == CardId.DRAIN })
+    }
+
+    @Test fun exitLogAndExemptionsFoldWithoutTheComputerGrant() {
+        assertEquals(Glance.Quiet.NEEDS_ACCESS, Glance.statuses(fresh).getValue(CardId.EXITS).quiet)
+        assertEquals(Glance.Quiet.NEEDS_ACCESS, Glance.statuses(fresh).getValue(CardId.EXEMPT).quiet)
+        assertTrue(Glance.statuses(fresh.copy(computerGrant = true)).getValue(CardId.EXITS).open)
     }
 
     @Test fun everyHiddenCardStaysReachable() {

@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Today
@@ -61,6 +60,8 @@ import xyz.activityplus.android.ui.components.SectionTitle
 import xyz.activityplus.android.ui.rememberLoaded
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
+import xyz.activityplus.android.ui.theme.forGraphic
+import xyz.activityplus.android.ui.theme.forText
 import java.time.LocalTime
 
 /*
@@ -92,6 +93,8 @@ fun CardId.title(): String = stringResource(
         CardId.NIGHT -> R.string.bg_night_title
         CardId.WAKEUP -> R.string.wk_title
         CardId.DRAIN -> R.string.drain_today
+        CardId.EXITS -> R.string.exits_title
+        CardId.EXEMPT -> R.string.idle_title
         CardId.CHARGER_TEST -> R.string.chg_test_title
         CardId.HEALTH -> R.string.health_title
         CardId.PASSPORT -> R.string.passport_title
@@ -122,6 +125,7 @@ private fun Glance.Quiet.text(): String = stringResource(
         Glance.Quiet.NEEDS_ACCESS -> R.string.glance_quiet_access
         Glance.Quiet.PLUG_IN -> R.string.glance_quiet_plug
         Glance.Quiet.UNSUPPORTED -> R.string.glance_quiet_unsupported
+        Glance.Quiet.UNREADABLE -> R.string.fix063_read_failed
     }
 )
 
@@ -149,13 +153,14 @@ fun Glance.Target.tab(): Tab = when (this) {
 @Composable
 fun rememberFindings(s: Snapshot?, data: AppsData?, minute: Int): List<Diagnosis.Finding> {
     val context = LocalContext.current
-    val wakeLimit = rememberLoaded(minute) { loadWakeLimit(context) }.orEmpty()
-    val sinceUpdate = rememberLoaded(minute) { loadSinceUpdate(context) }.orEmpty()
-    val throttlers = rememberLoaded(minute) { loadThrottlers(context, emptyMap()) }.orEmpty()
-    val backgroundLocation = rememberLoaded(minute) { loadBackgroundLocation(context) }.orEmpty()
+    val wakeLimit = rememberLoaded(refresh = minute) { loadWakeLimit(context) }.orEmpty()
+    val sinceUpdate = rememberLoaded(refresh = minute) { loadSinceUpdate(context) }.orEmpty()
+    val throttlers = rememberLoaded(refresh = minute) { loadThrottlers(context, emptyMap()) }.orEmpty()
+    val repeated = rememberLoaded(refresh = minute) { loadRepeatedExits(context, System.currentTimeMillis()) }.orEmpty()
+    val backgroundLocation = rememberLoaded(refresh = minute) { loadBackgroundLocation(context) }.orEmpty()
     if (s == null || data == null) return emptyList()
-    return remember(s.timeMillis / 10_000, data, wakeLimit, sinceUpdate, throttlers, backgroundLocation) {
-        diagnose(context, s, data, wakeLimit, sinceUpdate = sinceUpdate, throttlers = throttlers, backgroundLocation = backgroundLocation)
+    return remember(s.timeMillis / 10_000, data, wakeLimit, sinceUpdate, throttlers, backgroundLocation, repeated) {
+        diagnose(context, s, data, wakeLimit, sinceUpdate = sinceUpdate, throttlers = throttlers, backgroundLocation = backgroundLocation, repeated = repeated)
     }
 }
 
@@ -201,12 +206,12 @@ private fun GlanceRow(line: Glance.Line, fahrenheit: Boolean, onTarget: (Glance.
         is Glance.Line.Level -> {
             label = stringResource(R.string.glance_label_battery)
             main = outlookText(context, line.fact)
-            leading = { Text(Format.percent(line.fact.fraction), style = MaterialTheme.typography.titleMedium, color = Metric.Energy) }
+            leading = { Text(Format.percent(line.fact.fraction), style = MaterialTheme.typography.titleMedium, color = Metric.Energy.forText()) }
         }
         is Glance.Line.Night -> {
             label = stringResource(R.string.bg_night_title)
             main = nightText(context, line.fact)
-            leading = { Icon(Icons.Outlined.Bedtime, null, tint = if (line.good) Metric.Energy else Metric.Warn) }
+            leading = { Icon(Icons.Outlined.Bedtime, null, tint = (if (line.good) Metric.Energy else Metric.Warn).forGraphic()) }
         }
         is Glance.Line.TopApp -> {
             label = stringResource(R.string.glance_label_top)
@@ -216,12 +221,12 @@ private fun GlanceRow(line: Glance.Line, fahrenheit: Boolean, onTarget: (Glance.
         is Glance.Line.Heads -> {
             label = stringResource(R.string.glance_label_heads)
             main = FindingText.of(context, line.finding, fahrenheit).title
-            leading = { Icon(Icons.Outlined.WarningAmber, null, tint = Metric.Warn) }
+            leading = { Icon(Icons.Outlined.WarningAmber, null, tint = Metric.Warn.forGraphic()) }
         }
         is Glance.Line.Unusual -> {
             label = stringResource(R.string.glance_label_heads)
             main = stringResource(R.string.glance_unusual, appName(context, line.pkg, emptyMap()))
-            leading = { Icon(Icons.Outlined.WarningAmber, null, tint = Metric.Warn) }
+            leading = { Icon(Icons.Outlined.WarningAmber, null, tint = Metric.Warn.forGraphic()) }
         }
     }
     Row(
@@ -346,22 +351,6 @@ private fun HiddenRow(card: CardId) {
         )
         TextButton(onClick = { app.prefs.update { it.copy(hiddenCards = it.hiddenCards - card.key) } }) {
             Text(stringResource(R.string.glance_show))
-        }
-    }
-}
-
-/** Behind the folded "Background today" row when the measurement is off: why, and the way to the grant. */
-@Composable
-fun BackgroundHintCard(onPro: () -> Unit) {
-    Card(onClick = onPro) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.History, null, tint = Metric.Energy)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.bg_today_title), style = MaterialTheme.typography.titleMedium)
-                Note(stringResource(R.string.glance_background_hint))
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
         }
     }
 }

@@ -23,7 +23,8 @@ import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.Sparkline
 import xyz.activityplus.android.ui.components.StatLine
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.Loaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.theme.Metric
 import java.time.DayOfWeek
 import java.time.Instant
@@ -55,14 +56,15 @@ private fun clock(context: Context, millis: Long, nowMillis: Long): String {
 @Composable
 fun ForecastCard(b: BatteryState) {
     // Learned once per visit; the level and the clock move on every second, the pattern does not.
-    val profile = rememberLoaded(Unit) { loadForecastProfile() }
+    val profile = rememberLoadedResult(Unit) { loadForecastProfile() }
     ForecastContent(b, profile, System.currentTimeMillis())
 }
 
-/** The card for a learned [profile] (null while it loads), without loading anything itself. */
+/** The card for a learned pattern, without loading anything itself. The current rate needs no pattern. */
 @Composable
-fun ForecastContent(b: BatteryState, profile: Forecast.Profile?, now: Long) {
+fun ForecastContent(b: BatteryState, learned: Loaded<Forecast.Profile>, now: Long) {
     val context = LocalContext.current
+    val profile = learned.valueOrNull
     val empty = Forecast.outcome(profile, now, b.levelFraction, 0.0, b.percentPerHour)
     val low = Forecast.outcome(profile, now, b.levelFraction, Forecast.LOW, b.percentPerHour)
 
@@ -71,7 +73,7 @@ fun ForecastContent(b: BatteryState, profile: Forecast.Profile?, now: Long) {
         Spacer(Modifier.height(8.dp))
         // Neither the pattern nor the current rate gives an answer yet: say so instead of leaving a gap.
         if (!empty.patternReady && empty.current == null) {
-            Note(stringResource(if (profile == null) R.string.loading else R.string.es_forecast_none))
+            if (profile == null) LoadNote(learned) else Note(stringResource(R.string.es_forecast_none))
             return@Card
         }
         // The pattern when it is learned, else the current rate; the other one only if it says something else.
@@ -103,6 +105,8 @@ fun ForecastContent(b: BatteryState, profile: Forecast.Profile?, now: Long) {
             Note(stringResource(if (weekend) R.string.fc_chart_weekend else R.string.fc_chart_weekday))
         } else if (profile != null) {
             Note(stringResource(R.string.fc_not_enough))
+        } else if (learned is Loaded.Failed) {
+            LoadNote(learned)
         }
     }
 }

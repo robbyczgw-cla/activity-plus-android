@@ -77,6 +77,18 @@ class AlarmParserTest {
         assertEquals(5, stats.size)
     }
 
+    @Test fun blankLinesBetweenPackagesDoNotEndStats() {
+        val report = AlarmParser.parse("""
+            Alarm Stats:
+            u0a1:example.one +1ms running, 1 wakeups:
+
+            u0a2:example.two +2ms running, 2 wakeups:
+            Next section:
+            u0a3:wrong.package +3ms running, 3 wakeups:
+        """.trimIndent())
+        assertEquals(setOf("example.one", "example.two"), report.stats.keys)
+    }
+
     @Test fun topAlarmsWhenAlarmStatsAreMissing() {
         val text = """
             |  nowRTC=1000000=2020-01-01 00:16:40.000 nowELAPSED=500000

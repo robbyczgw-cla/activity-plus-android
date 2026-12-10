@@ -14,7 +14,7 @@
     </plurals>
     <string name="habits_typical">Übliches Laden</string>
     <string name="habits_range">%1$s → %2$s</string>
-    <string name="habits_advice_hot">Laden bei %1$s oder mehr altert den Akku am schnellsten. Dein Handy war so heiß, %2$s am Tag. Nimm die Hülle ab oder lade an einem kühleren Ort.</string>
+    <string name="habits_advice_hot">Laden bei %1$s oder mehr altert den Akku am schnellsten. Dein Handy war %2$s am Tag so heiß. Nimm die Hülle ab oder lade an einem kühleren Ort.</string>
     <string name="habits_advice_warm">Laden bei %1$s oder mehr summiert sich: %2$s am Tag. Wärme nutzt den Akku mit der Zeit ab, kühleres Laden hält seine Kapazität länger.</string>
     <string name="habits_advice_full">Dein Handy war %1$s am Tag bei %2$s oder mehr angesteckt. Ein nicht voller Akku altert langsamer: Schalte in den Akku-Einstellungen das %3$s-Limit oder das adaptive Laden ein. Activity+ kann dich außerdem bei %3$s warnen (Einstellungen, Laden).</string>
     <string name="habits_advice_deep">Der Akku fiel %2$d Mal unter %1$s in %3$d Tagen. Tiefe Entladungen belasten die Zellen: Steck früher an, etwa bei %4$s.</string>

@@ -50,7 +50,9 @@ import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.Sparkline
+import xyz.activityplus.android.ui.Loaded
 import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.theme.Metric
 import xyz.activityplus.android.ui.theme.forGraphic
 import xyz.activityplus.android.ui.theme.forText
@@ -66,7 +68,7 @@ fun ChargerTestCard(s: Snapshot, fahrenheit: Boolean) {
     val context = LocalContext.current
     val store = remember { ChargingStore.get(context) }
     var version by remember { mutableIntStateOf(0) }
-    val tests = rememberLoaded(version) { store.tests() }
+    val tests = rememberLoaded(refresh = version) { store.tests() }
     var run by remember { mutableStateOf<ChargerTestRun?>(null) }
     var elapsed by remember { mutableIntStateOf(0) }
     var pending by remember { mutableStateOf<ChargerMeasurement?>(null) }
@@ -187,7 +189,12 @@ fun ChargerTestCard(s: Snapshot, fahrenheit: Boolean) {
 @Composable
 fun ChargingHealthTrend() {
     val context = LocalContext.current
-    val estimates = rememberLoaded { ChargingStore.get(context).capacity() } ?: return
+    val loaded = rememberLoadedResult { ChargingStore.get(context).capacity() }
+    val estimates = loaded.valueOrNull
+    if (estimates == null) {
+        if (loaded is Loaded.Failed) LoadNote(loaded)
+        return
+    }
     ChargingHealthTrendContent(estimates)
 }
 

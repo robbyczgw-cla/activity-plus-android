@@ -1,5 +1,8 @@
 package xyz.activityplus.android.core
 
+import java.time.Instant
+import java.time.ZoneId
+
 /**
  * Splits battery drain across apps. Android does not give apps per-app battery figures, so this
  * measures instead: while the screen is on, the power drawn each tick goes to the app on screen;
@@ -8,7 +11,7 @@ package xyz.activityplus.android.core
  */
 class DrainTracker(private val maxTickSeconds: Double = 30.0) {
     private var lastTick: Long? = null
-    private val pending = HashMap<String, DoubleArray>()
+    private val pending = HashMap<String, HashMap<String, DoubleArray>>()
     private var offBaseline: Baseline? = null
 
     private data class Baseline(val time: Long, val chargeMah: Double?, val level: Double, val voltage: Double)
@@ -22,7 +25,7 @@ class DrainTracker(private val maxTickSeconds: Double = 30.0) {
         // A long gap means the phone slept; that time belongs to the screen-off measurement.
         val seconds = ((now - prev) / 1000.0).coerceAtMost(maxTickSeconds)
         if (seconds <= 0) return
-        add(foreground ?: SCREEN_ON_OTHER, -powerMw * seconds / 3600.0, seconds)
+        add(day(now), foreground ?: SCREEN_ON_OTHER, -powerMw * seconds / 3600.0, seconds)
     }
 
     @Synchronized
@@ -51,20 +54,40 @@ class DrainTracker(private val maxTickSeconds: Double = 30.0) {
         } else return
         if (usedMah <= 0) return
         val volts = (base.voltage + voltage) / 2
-        add(SCREEN_OFF, usedMah * volts, seconds)
+        val zone = ZoneId.systemDefault()
+        var cursor = base.time
+        while (cursor < now) {
+            val date = Instant.ofEpochMilli(cursor).atZone(zone).toLocalDate()
+            val end = minOf(now, date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli())
+            val part = (end - cursor) / 1000.0
+            add(date.toString(), SCREEN_OFF, usedMah * volts * part / seconds, part)
+            cursor = end
+        }
     }
 
-    private fun add(key: String, mwh: Double, seconds: Double) {
-        val v = pending.getOrPut(key) { DoubleArray(2) }
+    private fun day(now: Long) = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+
+    private fun add(day: String, key: String, mwh: Double, seconds: Double) {
+        val v = pending.getOrPut(day) { HashMap() }.getOrPut(key) { DoubleArray(2) }
         v[0] += mwh
         v[1] += seconds
     }
 
-    /** Returns what was measured since the last call: package to (mWh, seconds). */
+    @Synchronized
+    fun drainByDay(): Map<String, Map<String, Pair<Double, Double>>> {
+        val out = pending.mapValues { (_, values) -> values.mapValues { it.value[0] to it.value[1] } }
+        pending.clear()
+        return out
+    }
+
+    /** Combined totals, for callers that do not need the day breakdown. */
     @Synchronized
     fun drain(): Map<String, Pair<Double, Double>> {
-        val out = pending.mapValues { it.value[0] to it.value[1] }
-        pending.clear()
+        val out = HashMap<String, Pair<Double, Double>>()
+        for (values in drainByDay().values) for ((key, value) in values) {
+            val old = out[key] ?: (0.0 to 0.0)
+            out[key] = (old.first + value.first) to (old.second + value.second)
+        }
         return out
     }
 

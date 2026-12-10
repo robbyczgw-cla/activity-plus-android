@@ -15,9 +15,11 @@ object Diagnosis {
         THROTTLING_APP,
         BACKGROUND_LOCATION,
         DOZE_ALARM,
+        REPEATED_EXITS,
+        NOISY_NOTIFICATIONS,
     }
 
-    enum class Fix { STORAGE_SETTINGS, APP_INFO, BATTERY_SAVER, BATTERY_USAGE, DEVELOPER_OPTIONS, NONE }
+    enum class Fix { STORAGE_SETTINGS, APP_INFO, BATTERY_SAVER, BATTERY_USAGE, DEVELOPER_OPTIONS, NOTIFICATION_SETTINGS, NONE }
 
     data class Finding(
         val kind: Kind,
@@ -66,6 +68,8 @@ object Diagnosis {
         val backgroundLocation: List<Pair<SensorLog.BackgroundUse, String>> = emptyList(),
         /** Apps with a short repeating exact alarm allowed in Doze ([Schedule.costly]) with the name to show. */
         val dozeAlarms: List<Pair<Schedule.Costly, String>> = emptyList(),
+        /** Apps whose notifications interrupted very often today ([Interrupters.noisy]) with the name to show. */
+        val noisyApps: List<Pair<Interrupters.Count, String>> = emptyList(),
     )
 
     private const val GB = 1_000_000_000L
@@ -189,6 +193,14 @@ object Diagnosis {
             out += Finding(
                 Kind.DOZE_ALARM, Severity.WARN, Fix.APP_INFO, c.pkg, label,
                 values = mapOf("interval" to c.intervalMs / 1000.0, "tonight" to c.tonight.toDouble()),
+            )
+        }
+
+        // Not a fault, so only info: but each one costs attention, and the screen-ons cost battery.
+        i.noisyApps.filter { it.first.pkg != i.ownPackage }.take(2).forEach { (c, label) ->
+            out += Finding(
+                Kind.NOISY_NOTIFICATIONS, Severity.INFO, Fix.NOTIFICATION_SETTINGS, c.pkg, label,
+                values = mapOf("times" to c.times.toDouble(), "screenOn" to c.screenOn.toDouble()),
             )
         }
 

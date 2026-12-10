@@ -50,7 +50,9 @@ import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.SegmentBar
 import xyz.activityplus.android.ui.components.StatLine
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.Loaded
+import xyz.activityplus.android.ui.map
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -124,39 +126,39 @@ fun PowerRailCard(battery: BatteryState, onPro: () -> Unit) {
         }
     }
     // Reloaded after each stored sample; Now does not read the store.
-    val stored = rememberLoaded(window, if (window == PowerWindow.NOW) 0 else recorded) {
+    val stored = rememberLoadedResult(window, refresh = if (window == PowerWindow.NOW) 0 else recorded) {
         if (window == PowerWindow.NOW) null else loadWindow(context, window, System.currentTimeMillis())
     }
 
-    val rates: Map<String, Double>?
+    val rates: Loaded<Map<String, Double>>
     val coveredMs: Long
     val drawMw: Double?
     val enough: Boolean
     if (window == PowerWindow.NOW) {
-        rates = liveRates
+        rates = Loaded.Value(liveRates)
         coveredMs = liveMs
         drawMw = battery.avgPowerMw?.takeIf { !battery.plugged && it < 0 }?.let { -it }
         enough = liveMs >= NOW_MIN_MS
     } else {
-        rates = stored?.rates
-        coveredMs = stored?.coveredMs ?: 0L
-        drawMw = stored?.batteryMw
+        val w = stored.valueOrNull
+        rates = stored.map { it?.rates.orEmpty() }
+        coveredMs = w?.coveredMs ?: 0L
+        drawMw = w?.batteryMw
         enough = PowerRails.enoughData(coveredMs, fine)
     }
 
-    PowerRailContent(
-        options, window, { chosen = it }, rates, coveredMs, enough, drawMw, fine,
-        canGetExact = !fine && ProShell.finePowerMonitorsExist(context), onPro = onPro,
-    )
+    // Remembered: the card recomposes with every battery sample, and the question is a call to the system.
+    val canGetExact = remember(fine) { !fine && ProShell.finePowerMonitorsExist(context) }
+    PowerRailContent(options, window, { chosen = it }, rates, coveredMs, enough, drawMw, fine, canGetExact = canGetExact, onPro = onPro)
 }
 
-/** The card for readings already taken; [rates] is null while the stored ones load. */
+/** The card for readings already taken; [loaded] says whether the stored ones are there yet. */
 @Composable
 internal fun PowerRailContent(
     options: List<PowerWindow>,
     window: PowerWindow,
     onChoose: (PowerWindow) -> Unit,
-    rates: Map<String, Double>?,
+    loaded: Loaded<Map<String, Double>>,
     coveredMs: Long,
     enough: Boolean,
     drawMw: Double?,
@@ -172,8 +174,9 @@ internal fun PowerRailContent(
         Spacer(Modifier.height(8.dp))
         Chips(options, window, { windowLabel(it) }, onChoose)
         Spacer(Modifier.height(10.dp))
+        val rates = loaded.valueOrNull
         if (rates == null) {
-            Note(stringResource(R.string.loading))
+            LoadNote(loaded)
         } else if (!enough) {
             Note(
                 if (window == PowerWindow.NOW) stringResource(R.string.power_wait_now)

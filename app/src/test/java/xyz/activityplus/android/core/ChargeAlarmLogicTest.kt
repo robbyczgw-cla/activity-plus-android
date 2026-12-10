@@ -68,6 +68,11 @@ class ChargeAlarmLogicTest {
 
         val topped = ChargeAlarmLogic()
         assertTrue(topped.at(0, 100, status = ChargeStatus.FULL, limit = 0).isEmpty())
+
+        // Plugged in full, and the phone reports "charging" at first (also after the service restarts at 100 %).
+        val full = ChargeAlarmLogic()
+        assertTrue(full.at(0, 100, limit = 0).isEmpty())
+        assertTrue(full.at(1, 100, status = ChargeStatus.FULL, limit = 0).isEmpty())
     }
 
     @Test fun warmNeedsTwoMinutes() {

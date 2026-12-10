@@ -60,8 +60,11 @@ data class BatteryState(
 
     /** Seconds until full (charging) or empty (discharging) at the current average rate. */
     val timeLeftSeconds: Long?
-        get() = if (charging) chargeTimeRemainingSeconds ?: BatteryMath.secondsToFull(levelFraction, percentPerHour)
-        else BatteryMath.secondsToEmpty(levelFraction, percentPerHour)
+        get() = when {
+            charging -> chargeTimeRemainingSeconds ?: BatteryMath.secondsToFull(levelFraction, percentPerHour)
+            plugged -> null
+            else -> BatteryMath.secondsToEmpty(levelFraction, percentPerHour)
+        }
 
     val healthFraction: Double?
         get() {
@@ -130,11 +133,7 @@ data class NetworkState(
 
 data class CoreClock(val index: Int, val curMhz: Double?, val maxMhz: Double?, val online: Boolean)
 
-data class CpuState(
-    val cores: List<CoreClock>,
-    /** Busy time of Activity+ itself, as a fraction of one core. */
-    val ownCpuFraction: Double,
-) {
+data class CpuState(val cores: List<CoreClock>) {
     /** Clock speed against the maximum over all online cores; Android hides real CPU usage from apps. */
     val clockFraction: Double?
         get() {

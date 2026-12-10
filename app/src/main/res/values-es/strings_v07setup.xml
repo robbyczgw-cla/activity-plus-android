@@ -1,0 +1,30 @@
+<resources>
+    <string name="setup_open">Configurar el acceso pro permanente</string>
+    <string name="setup_intro">Desbloquea los informes pro sin ordenador, usando Shizuku una vez.</string>
+    <string name="setup_install_title">1. Instalar Shizuku</string>
+    <string name="setup_not_installed">Shizuku todavía no está instalado.</string>
+    <string name="setup_installed">Shizuku está instalado.</string>
+    <string name="setup_start_title">2. Iniciar Shizuku</string>
+    <string name="setup_start_body">En los ajustes de Android, abre Acerca del teléfono y toca siete veces el número de compilación para activar las Opciones para desarrolladores. Activa la Depuración inalámbrica (Android 11 o posterior). Abre Shizuku, sigue sus instrucciones de emparejamiento e inicio y vuelve aquí. En versiones antiguas de Android, usa la vía del ordenador de abajo.</string>
+    <string name="setup_install_first">Instala primero Shizuku.</string>
+    <string name="setup_not_running">Shizuku no está en marcha. Ábrelo e inícialo con la depuración inalámbrica.</string>
+    <string name="setup_old">Esta versión de Shizuku es demasiado antigua. Actualízala, ponla en marcha y vuelve aquí.</string>
+    <string name="setup_running">Shizuku está en marcha.</string>
+    <string name="setup_developer_button">Abrir Opciones para desarrolladores</string>
+    <string name="setup_allow_title">3. Permitir Activity+ en Shizuku</string>
+    <string name="setup_allowed">Activity+ tiene permiso.</string>
+    <string name="setup_allow_body">Permite a Activity+ en el cuadro de diálogo de Shizuku.</string>
+    <string name="setup_denied">Se denegó el permiso. Abre Shizuku, permite a Activity+ en sus apps autorizadas y vuelve aquí.</string>
+    <string name="setup_start_first">Inicia primero una versión actual de Shizuku.</string>
+    <string name="setup_grant_title">4. Conceder de forma permanente</string>
+    <string name="setup_grant_body">Concede los permisos que admite este teléfono. Android comprueba cada resultado.</string>
+    <string name="setup_grant_button">Conceder de forma permanente</string>
+    <string name="setup_allow_first">Inicia Shizuku y permite a Activity+ antes de conceder.</string>
+    <string name="setup_granted">%1$s: concedido</string>
+    <string name="setup_missing">%1$s: no concedido</string>
+    <string name="setup_failed">Una concesión no surtió efecto. Comprueba que Shizuku esté en marcha y que Activity+ tenga permiso, y vuelve a intentarlo. Algunos teléfonos necesitan otra opción de desarrollador durante la configuración: Xiaomi: Depuración USB (ajustes de seguridad); OnePlus/Oppo: Disable permission monitoring (en teléfonos nuevos, Disable system optimization). También puedes usar la vía del ordenador de abajo.</string>
+    <string name="setup_wait">Espera unos 10 segundos antes de reiniciar para que Android pueda guardar las concesiones.</string>
+    <string name="setup_done_title">5. Listo</string>
+    <string name="setup_done">El acceso permanente está listo: batería en segundo plano por app, despertares, datos de batería y lecturas de potencia admitidas, además de los informes del sistema. Ya puedes desactivar Shizuku y las Opciones para desarrolladores; las apps bancarias seguirán funcionando como siempre. Repítelo tras reinstalar Activity+. La memoria y la CPU por app siguen necesitando Shizuku en marcha durante la medición.</string>
+    <string name="setup_not_done">Termina las concesiones de arriba para desbloquear el acceso permanente.</string>
+</resources>

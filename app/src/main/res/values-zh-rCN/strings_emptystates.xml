@@ -29,4 +29,6 @@
     <string name="es_lang_needs_android13">Activity+ 跟随手机的语言。为此应用单独选择语言需要 Android 13。</string>
     <string name="es_bg_setting_grant">自动后台测量需要在专业页面授予电脑权限。</string>
     <string name="es_widget_nothing_today">今天还没有测量数据</string>
+    <string name="es_notifications_off">Android 中 Activity+ 的通知已关闭，因此实时数值和提醒都不会出现。测量仍在继续。</string>
+    <string name="es_notifications_open">打开通知设置</string>
 </resources>

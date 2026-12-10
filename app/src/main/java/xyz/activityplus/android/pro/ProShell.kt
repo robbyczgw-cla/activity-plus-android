@@ -16,8 +16,10 @@ import kotlin.coroutines.resume
 /**
  * How the pro mode reaches the system reports: a DUMP grant from a computer, or Shizuku. Both can
  * add [EXTRA_GRANTS] for the per-app counters, the battery data and exact power readings.
- * Nothing here runs unless the user taps "Measure now", or, with the computer grant, the
- * automatic background measurement reads the battery report (BackgroundSampler).
+ * Nothing here runs unless the user taps "Measure now", or, with the computer grant, one of the app's
+ * own readers asks for its report: the battery report (BackgroundSampler), app ops (SensorLogSampler),
+ * thermalservice when throttling starts (ThermalRecorder), and alarm, jobscheduler and deviceidle when
+ * the Battery screen shows their cards.
  */
 object ProShell {
     const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
@@ -30,7 +32,7 @@ object ProShell {
     /**
      * What a normal app may read with grants from a computer, tested on Android 15: batterystats
      * needs all three; meminfo and cpuinfo stay closed to apps (SELinux), so that route gives
-     * battery per app only.
+     * no memory and CPU per app (the reports it does give: ShellService.OPEN_WITH_DUMP).
      */
     val COMPUTER_GRANTS = listOf(
         "android.permission.DUMP",
@@ -48,6 +50,9 @@ object ProShell {
     val EXTRA_GRANTS = listOf("android.permission.BATTERY_STATS", FINE_POWER_MONITORS)
     private const val FINE_POWER_MONITORS = "android.permission.ACCESS_FINE_POWER_MONITORS"
 
+    /** Only permissions defined by this phone can be granted. */
+    fun availableGrants(context: Context): List<String> = (COMPUTER_GRANTS + EXTRA_GRANTS).filter { isDefined(context, it) }
+
     /** The [EXTRA_GRANTS] this phone knows. */
     fun extraGrants(context: Context): List<String> = EXTRA_GRANTS.filter { isDefined(context, it) }
 
@@ -58,7 +63,7 @@ object ProShell {
         runCatching { context.packageManager.getPermissionInfo(permission, 0) }.isSuccess
 
     fun computerCommand(context: Context) = (COMPUTER_GRANTS + extraGrants(context))
-        .joinToString(" && ") { "pm grant ${context.packageName} $it" }.let { "adb shell \"$it\"" }
+        .joinToString(" && ") { "pm grant ${BuildConfig.APPLICATION_ID} $it" }.let { "adb shell \"$it\"" }
 
     /** Per-app counters and battery data (SystemHealthManager, BatteryManager); see [EXTRA_GRANTS]. */
     fun hasBatteryStats(context: Context): Boolean =
@@ -83,16 +88,39 @@ object ProShell {
         return missingExtraGrants(context).isEmpty()
     }
 
+    /** Results always come from Android's permission check, including after a command fails. */
+    suspend fun grantPermanently(context: Context): Map<String, Boolean> {
+        val permissions = availableGrants(context)
+        if (shizukuState(context) == Access.SHIZUKU) {
+            for (permission in permissions) {
+                if (context.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                    try { runShizuku(context, ShellService.grantCommand(permission)) }
+                    // Shizuku's service did not bind in time: a failed command like any other, not a cancelled caller.
+                    catch (_: kotlinx.coroutines.TimeoutCancellationException) { }
+                    catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (_: Exception) { /* Re-check below, then offer a retry. */ }
+                }
+            }
+        }
+        return grantResults(permissions) { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+    }
+
+    internal fun grantResults(permissions: List<String>, isGranted: (String) -> Boolean): Map<String, Boolean> =
+        permissions.associateWith(isGranted)
+
     /** State of the Shizuku route alone, whatever the computer grant says. */
     fun shizukuState(context: Context): Access {
         val installed = runCatching { context.packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0) }.isSuccess
         val running = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
-        return when {
-            !running -> if (installed) Access.SHIZUKU_NOT_RUNNING else Access.SHIZUKU_NOT_INSTALLED
-            Shizuku.isPreV11() -> Access.SHIZUKU_TOO_OLD
-            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED -> Access.SHIZUKU
-            else -> Access.SHIZUKU_PERMISSION
-        }
+        if (!running) return if (installed) Access.SHIZUKU_NOT_RUNNING else Access.SHIZUKU_NOT_INSTALLED
+        // Both calls throw when Shizuku stops between the ping and them; screens ask this while composing.
+        return runCatching {
+            when {
+                Shizuku.isPreV11() -> Access.SHIZUKU_TOO_OLD
+                Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED -> Access.SHIZUKU
+                else -> Access.SHIZUKU_PERMISSION
+            }
+        }.getOrDefault(Access.SHIZUKU_NOT_RUNNING)
     }
 
     /** Shizuku first: it reads all three reports; the computer grant only the battery one. */
@@ -141,7 +169,7 @@ object ProShell {
         }
     }
 
-    /** Shows Shizuku's own dialog; [onResult] gets true when the user allows Activity+. */
+    /** Shows Shizuku's own dialog; [onResult] gets true when the user allows Activity+, false also when Shizuku is gone. */
     fun requestPermission(onResult: (Boolean) -> Unit) {
         val listener = object : Shizuku.OnRequestPermissionResultListener {
             override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
@@ -151,7 +179,13 @@ object ProShell {
             }
         }
         Shizuku.addRequestPermissionResultListener(listener)
-        Shizuku.requestPermission(REQUEST_CODE)
+        try {
+            Shizuku.requestPermission(REQUEST_CODE)
+        } catch (e: Exception) {
+            // Shizuku throws without its binder: it stopped after the screen last looked.
+            Shizuku.removeRequestPermissionResultListener(listener)
+            onResult(false)
+        }
     }
 
     /** Runs one of [ShellService.ALLOWED] and returns its output. */

@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import xyz.activityplus.android.core.Diagnosis
+import xyz.activityplus.android.pro.ProShell
 
 /** Deep links into the system screens that actually fix things. */
 object Actions {
@@ -17,12 +18,19 @@ object Actions {
             Diagnosis.Fix.BATTERY_SAVER -> launch(context, Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
             Diagnosis.Fix.BATTERY_USAGE -> launch(context, Intent(Intent.ACTION_POWER_USAGE_SUMMARY))
             Diagnosis.Fix.DEVELOPER_OPTIONS -> launch(context, Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+            Diagnosis.Fix.NOTIFICATION_SETTINGS -> if (pkg != null) notificationSettings(context, pkg)
             Diagnosis.Fix.NONE -> Unit
         }
     }
 
     fun appInfo(context: Context, pkg: String) =
         launch(context, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg")))
+
+    /** The app's notification page, where sound and pop-ups can be turned off per kind; App info where it is missing. */
+    fun notificationSettings(context: Context, pkg: String) {
+        val direct = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
+        if (!launch(context, direct)) appInfo(context, pkg)
+    }
 
     /**
      * The app's own "Alarms & reminders" page (Android 12+), where its exact alarms can be taken away;
@@ -52,6 +60,10 @@ object Actions {
         launch(context, extra(Settings.ACTION_APP_NOTIFICATION_SETTINGS))
     }
 
+    /** Android's page for this app's notifications, where they are switched on again. */
+    fun appNotifications(context: Context) =
+        launch(context, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+
     /** Android's update screen. Its action is not public API, so the phone info page where it is missing. */
     fun systemUpdates(context: Context) {
         if (!launch(context, Intent("android.settings.SYSTEM_UPDATE_SETTINGS"))) launch(context, Intent(Settings.ACTION_DEVICE_INFO_SETTINGS))
@@ -65,6 +77,26 @@ object Actions {
 
     fun website(context: Context) = launch(context, Intent(Intent.ACTION_VIEW, Uri.parse("https://activityplus.xyz")))
 
+    /** Android asks before it removes the app, every time; App info where that dialog is missing. */
+    fun uninstall(context: Context, pkg: String) {
+        if (!launch(context, Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg")))) appInfo(context, pkg)
+    }
+
+    /** The Shizuku app itself; nothing happens when it is not installed. */
+    fun openShizuku(context: Context) {
+        context.packageManager.getLaunchIntentForPackage(ProShell.SHIZUKU_PACKAGE)?.let { launch(context, it) }
+    }
+
+    /** Where to get Shizuku: its store page, or its website on a phone without a store. */
+    fun getShizuku(context: Context) {
+        val store = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${ProShell.SHIZUKU_PACKAGE}"))
+        if (!launch(context, store)) launch(context, Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/")))
+    }
+
+    /**
+     * The one place that starts another app's screen. A phone may lack any of them (vendors remove settings
+     * pages, some have no store or browser) or refuse it, so the callers get false and take their fallback.
+     */
     private fun launch(context: Context, intent: Intent): Boolean = try {
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true

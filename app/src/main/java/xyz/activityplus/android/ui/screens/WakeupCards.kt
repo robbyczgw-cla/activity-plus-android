@@ -49,6 +49,7 @@ import xyz.activityplus.android.ui.components.Sparkline
 import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.components.tapRow
 import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -60,10 +61,6 @@ import java.time.ZoneId
  * Needs BATTERY_STATS; without it the Battery screen shows one hint card that opens the pro page,
  * and the other places stay as they were.
  */
-
-/** The store only when it already exists, so looking never creates the file. */
-private fun storeIfThere(context: Context): WakeupStore? =
-    if (WakeupStore.exists(context)) WakeupStore.get(context) else null
 
 data class WakeupOverview(
     /** Ranked, worst first. */
@@ -81,7 +78,7 @@ data class WakeupOverview(
 fun loadWakeups(context: Context): WakeupOverview? {
     if (!ProShell.hasBatteryStats(context)) return null
     WakeupSampler.recordIfDue(context, WakeupSchedule.Trigger.SCREEN)
-    val store = storeIfThere(context) ?: return WakeupOverview(emptyList(), null, null, emptySet(), measured = false)
+    val store = WakeupStore.ifExists(context) ?: return WakeupOverview(emptyList(), null, null, emptySet(), measured = false)
     val zone = ZoneId.systemDefault()
     val now = System.currentTimeMillis()
     val days = BackgroundSchedule.lastDays(LocalDate.now(zone), 8)
@@ -110,8 +107,9 @@ fun WakeupCard(onPro: () -> Unit) {
         WakeupHintCard(onPro)
         return
     }
-    val data = rememberLoaded(resumes) { loadWakeups(context) } ?: return
-    val overLimit = rememberLoaded(resumes) { loadWakeLimit(context) }.orEmpty()
+    val loaded = rememberLoadedResult(refresh = resumes) { loadWakeups(context) }
+    val data = loaded.valueOrNull ?: return UnreadCard(loaded, stringResource(R.string.wk_title), Metric.Energy, Icons.Outlined.Alarm)
+    val overLimit = rememberLoaded(refresh = resumes) { loadWakeLimit(context) }.orEmpty()
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     WakeupContent(data, overLimit.keys) { selected = it }
     selected?.let { pkg ->
@@ -247,7 +245,7 @@ data class AppWakeups(
 
 /** One app's last 7 days, compared with the 7 days before today. */
 fun loadAppWakeups(context: Context, pkg: String): AppWakeups? {
-    val store = storeIfThere(context) ?: return null
+    val store = WakeupStore.ifExists(context) ?: return null
     val zone = ZoneId.systemDefault()
     val days = BackgroundSchedule.lastDays(LocalDate.now(zone), 8)
     val series = store.series(pkg, days.first(), days.last())

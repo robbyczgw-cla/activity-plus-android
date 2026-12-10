@@ -23,7 +23,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.AppCost
 import xyz.activityplus.android.core.BatteryPassport
@@ -44,9 +43,10 @@ import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.theme.Metric
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
@@ -65,7 +65,8 @@ data class HabitsData(
 fun ChargingHabitsCard(b: BatteryState, fahrenheit: Boolean) {
     val context = LocalContext.current
     // Reloads when the user comes back from system settings, where the charging limit is changed.
-    val data = rememberLoaded(rememberResumes(), b.designMah) { loadHabits(context, b.designMah) } ?: return
+    val loaded = rememberLoadedResult(b.designMah, refresh = rememberResumes()) { loadHabits(context, b.designMah) }
+    val data = loaded.valueOrNull ?: return UnreadCard(loaded, stringResource(R.string.habits_title), Metric.Energy, Icons.Outlined.Insights)
     ChargingHabitsContent(data, fahrenheit)
 }
 
@@ -221,7 +222,8 @@ private fun loadHabits(context: Context, designMah: Double?): HabitsData {
 @Composable
 fun CostPerHourCard() {
     val context = LocalContext.current
-    val measured = rememberLoaded(rememberResumes()) { loadMeasuredApps() } ?: return
+    val loaded = rememberLoadedResult(refresh = rememberResumes()) { loadMeasuredApps() }
+    val measured = loaded.valueOrNull ?: return UnreadCard(loaded, stringResource(R.string.cost_title), Metric.Energy, Icons.Outlined.Timer)
     val battery = app.monitor.latest.collectAsState().value?.battery
     val batteryMwh = battery?.let { b -> b.capacityMah?.let { it * b.voltageV } }
     CostPerHourContent(UsageCost.rank(measured, batteryMwh))
@@ -265,7 +267,8 @@ private fun CostRow(c: AppCost) {
 
 /** Runs on IO: the energy per app for the seven days ending today. */
 private fun loadMeasuredApps(): List<MeasuredApp> {
-    val now = System.currentTimeMillis()
-    return app.history.energy(ActivityPlusApp.dayKey(now - 6 * DAY), ActivityPlusApp.dayKey(now))
+    // Six calendar days back, not 144 hours: after the spring clock change that could be a day more.
+    val today = LocalDate.now()
+    return app.history.energy(today.minusDays(6).toString(), today.toString())
         .map { MeasuredApp(it.pkg, it.mwh, it.seconds) }
 }

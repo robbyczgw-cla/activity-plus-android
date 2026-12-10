@@ -14,11 +14,31 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
 import android.os.PowerManager
-import android.os.Process
 import android.os.StatFs
 import android.os.SystemClock
 import android.os.storage.StorageManager
 import java.io.File
+
+/**
+ * Size and free space of the internal storage, as Android's own storage screen counts them. A phone that
+ * refuses that (StorageStatsManager is a system service call) still has the data partition's numbers.
+ */
+fun readStorage(context: Context): StorageState = try {
+    val stats = context.getSystemService(StorageStatsManager::class.java)
+    StorageState(stats.getTotalBytes(StorageManager.UUID_DEFAULT), stats.getFreeBytes(StorageManager.UUID_DEFAULT))
+} catch (_: Exception) {
+    val fs = StatFs(Environment.getDataDirectory().path)
+    StorageState(fs.totalBytes, fs.availableBytes)
+}
+
+/**
+ * How many cores the phone has, with those the kernel has switched off right now. The kernel's list says so;
+ * a phone that hides the file (sysfs is vendor territory) still has the count the runtime sees.
+ */
+fun possibleCpus(): Int = maxOf(
+    Runtime.getRuntime().availableProcessors(),
+    runCatching { File("/sys/devices/system/cpu/possible").readText().trim().split(",").last().split("-").last().toInt() + 1 }.getOrDefault(0),
+)
 
 /**
  * Builds one [Snapshot] per call. Keeps the previous counters for rates, so call it from one
@@ -29,21 +49,18 @@ class SystemSampler(private val context: Context) {
     private val activityManager = context.getSystemService(ActivityManager::class.java)
     private val powerManager = context.getSystemService(PowerManager::class.java)
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
-    private val storageStats = context.getSystemService(StorageStatsManager::class.java)
     val foreground = ForegroundTracker(context)
 
     private var lastRx = -1L
     private var lastTx = -1L
     private var lastNetTime = 0L
-    private var lastOwnCpuMs = Process.getElapsedCpuTime()
-    private var lastOwnWall = SystemClock.elapsedRealtime()
     private val designMah: Double? by lazy { readDesignCapacity() }
     private val unitPrefs by lazy { context.getSharedPreferences("gauge_units", Context.MODE_PRIVATE) }
     private val units: GaugeUnits by lazy {
         fun read(key: String) = if (unitPrefs.contains(key)) unitPrefs.getBoolean(key, true) else null
         GaugeUnits(read(KEY_CURRENT_MICRO), read(KEY_COUNTER_MICRO))
     }
-    private val cpuCount: Int by lazy { readPossibleCpus() }
+    private val cpuCount: Int by lazy { possibleCpus() }
     private val maxFreq = HashMap<Int, Double?>()
 
     private var sensorCache: List<Sensor> = emptyList()
@@ -110,7 +127,7 @@ class SystemSampler(private val context: Context) {
         val rawCurrent = batteryManager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
         val rawCounter = batteryManager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
         // The phone's units, learned once (see GaugeUnits); saved the moment one is decided.
-        if (units.observe(rawCurrent, rawCounter, powerManager.isInteractive, levelFraction, designMah)) {
+        if (units.observe(rawCurrent, rawCounter, powerManager.isInteractive && plug == PlugType.NONE, levelFraction, designMah)) {
             unitPrefs.edit().apply {
                 units.currentMicro?.let { putBoolean(KEY_CURRENT_MICRO, it) }
                 units.counterMicro?.let { putBoolean(KEY_COUNTER_MICRO, it) }
@@ -203,15 +220,7 @@ class SystemSampler(private val context: Context) {
 
     private fun storage(now: Long): StorageState {
         storageCache?.let { if (now - storageTime < 30_000) return it }
-        val state = try {
-            StorageState(
-                totalBytes = storageStats.getTotalBytes(StorageManager.UUID_DEFAULT),
-                freeBytes = storageStats.getFreeBytes(StorageManager.UUID_DEFAULT),
-            )
-        } catch (_: Exception) {
-            val fs = StatFs(Environment.getDataDirectory().path)
-            StorageState(fs.totalBytes, fs.availableBytes)
-        }
+        val state = readStorage(context)
         storageCache = state
         storageTime = now
         return state
@@ -276,23 +285,13 @@ class SystemSampler(private val context: Context) {
         val cores = (0 until cpuCount).map { i ->
             val base = "/sys/devices/system/cpu/cpu$i"
             val online = if (i == 0) true else readLong("$base/online")?.let { it == 1L } ?: true
-            val max = maxFreq.getOrPut(i) { readLong("$base/cpufreq/cpuinfo_max_freq")?.takeIf { it >= MIN_KHZ }?.div(1000.0) }
+            // containsKey, not getOrPut: that reads the file again on every sample where it gave nothing.
+            if (i !in maxFreq) maxFreq[i] = readLong("$base/cpufreq/cpuinfo_max_freq")?.takeIf { it >= MIN_KHZ }?.div(1000.0)
+            val max = maxFreq[i]
             val cur = if (online) readLong("$base/cpufreq/scaling_cur_freq")?.takeIf { it >= MIN_KHZ }?.div(1000.0) else null
             CoreClock(i, cur, max, online)
         }
-        val cpuMs = Process.getElapsedCpuTime()
-        val wall = SystemClock.elapsedRealtime()
-        val own = if (wall > lastOwnWall) (cpuMs - lastOwnCpuMs).toDouble() / (wall - lastOwnWall) else 0.0
-        lastOwnCpuMs = cpuMs; lastOwnWall = wall
-        return CpuState(cores, own.coerceAtLeast(0.0))
-    }
-
-    private fun readPossibleCpus(): Int = try {
-        val text = File("/sys/devices/system/cpu/possible").readText().trim()
-        val last = text.split(",").last().split("-").last().toInt()
-        last + 1
-    } catch (_: Exception) {
-        Runtime.getRuntime().availableProcessors()
+        return CpuState(cores)
     }
 
     // Thermal

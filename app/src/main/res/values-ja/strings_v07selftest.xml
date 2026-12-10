@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selftest_title">セルフテスト</string>
+    <string name="selftest_intro">テストを実行して、この端末のデータソースを確認します。</string>
+    <string name="selftest_run">実行</string>
+    <string name="selftest_running">確認中…</string>
+    <string name="selftest_share">生データを共有</string>
+    <string name="selftest_preview">共有前にプレビュー</string>
+    <string name="selftest_names">アプリ名を含める</string>
+    <string name="selftest_works">動作する</string>
+    <string name="selftest_empty">空</string>
+    <string name="selftest_denied">許可されていません</string>
+    <string name="selftest_grant">許可が必要</string>
+    <string name="selftest_absent">この端末にはありません</string>
+    <string name="selftest_implausible">ありえない値</string>
+    <string name="selftest_unreadable">読み取れませんでした</string>
+    <string name="selftest_error">操作を完了できませんでした。もう一度お試しください。</string>
+    <string name="st_usage">使用状況へのアクセス</string>
+    <string name="st_network">ネットワーク統計</string>
+    <string name="st_battery_props">バッテリーのプロパティ</string>
+    <string name="st_capacity">定格容量</string>
+    <string name="st_passport">バッテリーパスポート</string>
+    <string name="st_health_own">Android のカウンター: Activity+</string>
+    <string name="st_health_apps">Android のカウンター: すべてのアプリ</string>
+    <string name="st_monitors">電力モニター</string>
+    <string name="st_exits">アプリのクラッシュと停止</string>
+    <string name="st_report">バッテリーレポート</string>
+    <string name="st_appops">センサーの使用（app ops）</string>
+    <string name="st_alarms">アラーム</string>
+    <string name="st_jobs">バックグラウンドのジョブ</string>
+    <string name="st_thermal">温度レポート</string>
+    <string name="st_crash">Activity+ の最後のクラッシュ</string>
+    <string name="st_idle">バッテリー節約の例外</string>
+</resources>

@@ -7,9 +7,8 @@ import xyz.activityplus.android.core.AppUsageReader
 import xyz.activityplus.android.data.HistoryStore
 import xyz.activityplus.android.data.Monitor
 import xyz.activityplus.android.data.Prefs
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.time.Instant
+import java.time.ZoneId
 
 /** Holds the few app-wide objects: live monitor, history, settings, per-app reader. */
 class ActivityPlusApp : Application() {
@@ -20,6 +19,7 @@ class ActivityPlusApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        xyz.activityplus.android.core.CrashLog.install(this)
         instance = this
         monitor = Monitor(this)
         history = HistoryStore(this)
@@ -28,7 +28,6 @@ class ActivityPlusApp : Application() {
         val nm = getSystemService(NotificationManager::class.java)
         // DEFAULT, not LOW: since Android 12 the status bar hides icons of silent notifications,
         // and the icon is the whole point. No sound or vibration, and every update is silent.
-        nm.deleteNotificationChannel("live")
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_LIVE, getString(R.string.channel_live), NotificationManager.IMPORTANCE_DEFAULT).apply {
                 setShowBadge(false)
@@ -49,9 +48,7 @@ class ActivityPlusApp : Application() {
         lateinit var instance: ActivityPlusApp
             private set
 
-        private val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-
-        fun dayKey(millis: Long): String = synchronized(dayFormat) { dayFormat.format(Date(millis)) }
+        fun dayKey(millis: Long): String = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate().toString()
 
         fun startOfDay(millis: Long): Long {
             val c = java.util.Calendar.getInstance()

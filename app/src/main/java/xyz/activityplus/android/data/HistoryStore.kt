@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.BatterySession
 import xyz.activityplus.android.core.Snapshot
 import xyz.activityplus.android.pro.ProReport
@@ -123,8 +124,7 @@ class HistoryStore(context: Context) : SQLiteOpenHelper(context, "history.db", n
     /** Adds energy to an app's total for the day. No UPSERT: Android 10 ships SQLite 3.22. */
     fun addEnergy(day: String, entries: Map<String, Pair<Double, Double>>) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             for ((pkg, value) in entries) {
                 val (mwh, seconds) = value
                 db.execSQL(
@@ -138,9 +138,6 @@ class HistoryStore(context: Context) : SQLiteOpenHelper(context, "history.db", n
                     })
                 }
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 
@@ -211,10 +208,10 @@ class HistoryStore(context: Context) : SQLiteOpenHelper(context, "history.db", n
         return out
     }
 
-    fun prune(nowMillis: Long, keepDays: Int = 30) {
-        val cutoff = nowMillis - keepDays * 86_400_000L
+    fun prune(nowMillis: Long) {
+        val cutoff = nowMillis - 30 * 86_400_000L
         writableDatabase.delete("samples", "ts < ?", arrayOf(cutoff.toString()))
-        val cutoffDay = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date(cutoff))
+        val cutoffDay = xyz.activityplus.android.ActivityPlusApp.dayKey(cutoff)
         writableDatabase.delete("app_energy", "day < ?", arrayOf(cutoffDay))
         writableDatabase.delete("sessions", "end_ts < ?", arrayOf(cutoff.toString()))
         writableDatabase.delete("pro", "ts < ?", arrayOf(cutoff.toString()))

@@ -3,9 +3,11 @@ package xyz.activityplus.android.service
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import xyz.activityplus.android.core.EnergySlice
 import xyz.activityplus.android.core.PowerRails
 import xyz.activityplus.android.core.RailBaseline
@@ -34,17 +36,23 @@ object PowerRailSampler {
         if (!PowerMonitors.possible() || nowMillis - lastTick < PERIOD_MS) return
         lastTick = nowMillis
         val appContext = context.applicationContext
-        scope.launch(Dispatchers.IO) { runCatching { sample(appContext, PERIOD_MS / 2) } }
+        scope.launch(Dispatchers.IO) { sample(appContext, PERIOD_MS / 2) }
     }
 
     /**
      * Reads the monitors and stores the energy since the last stored reading, unless that was less than
      * [minGapMs] ago. Returns the readings (also when nothing was stored), or null when the phone has no monitors.
+     * Never throws: the reading is guarded in [PowerMonitors], the storing here.
      */
     suspend fun sample(context: Context, minGapMs: Long): Map<String, RailReading>? {
         val readings = PowerMonitors.read(context) ?: return null
         try {
-            record(context, readings, System.currentTimeMillis(), SystemClock.elapsedRealtime(), minGapMs)
+            // The card calls this from the main thread, and storing waits for the lock and writes to SQLite.
+            withContext(Dispatchers.IO) {
+                record(context, readings, System.currentTimeMillis(), SystemClock.elapsedRealtime(), minGapMs)
+            }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "power sample failed", e)
         }

@@ -44,16 +44,16 @@ Erscheint der Wert nicht in der Statusleiste: prüfen, ob das Handy dort Benachr
 Android lässt Apps den Hintergrundverbrauch, den Arbeitsspeicher und die CPU anderer Apps nicht sehen. Der
 Profi-Modus liest die Berichte von Android einmal, wenn du *Jetzt messen* tippst (Apps oder Akku → *Genau
 messen*). Er führt nur die lesenden Berichte von Android aus (`dumpsys batterystats`, `meminfo`, `cpuinfo`, `appops`,
-`alarm`, `jobscheduler`, `thermalservice`, `deviceidle`) und lehnt alles andere ab. Activity+ hat keine Internet-Berechtigung, nichts davon kann das Handy verlassen.
+`alarm`, `jobscheduler`, `thermalservice`, `deviceidle`) und gibt auf Wunsch nur seine eigenen festgelegten Leseberechtigungen frei; alles andere lehnt er ab. Activity+ hat keine Internet-Berechtigung, nichts davon kann das Handy verlassen.
 
-Es gibt zwei Wege. Beide lassen sich kombinieren.
+Ohne Computer empfehlen wir den geführten Shizuku-Weg unten. Ein Computer ist die Alternative. Für Arbeitsspeicher und CPU kannst du Shizuku auch zeitweise nutzen.
 
 | | Freigabe per PC | Shizuku |
 |---|---|---|
 | Akku pro App seit der letzten Ladung, mit Hintergrund | ja | ja |
 | Arbeitsspeicher und CPU pro App | nein (Android hält diese Berichte für Apps verschlossen) | ja |
-| Entwickleroptionen danach | dauerhaft aus | beim Messen nötig |
-| Nach einem Neustart | bleibt | Shizuku neu starten |
+| Entwickleroptionen danach | aus | nach dauerhafter Einrichtung aus; für Arbeitsspeicher und CPU beim Messen an |
+| Nach einem Neustart | bleibt | dauerhafte Freigabe bleibt; Shizuku für Arbeitsspeicher und CPU neu starten |
 
 ### Freigabe per PC (Akku pro App, dauerhaft)
 
@@ -73,7 +73,7 @@ Es gibt zwei Wege. Beide lassen sich kombinieren.
 5. USB-Debugging und Entwickleroptionen wieder ausschalten.
 6. In Activity+ steht unter *Genau messen* jetzt **Bereit (PC-Freigabe, nur Akku)**.
 
-Mit dieser Freigabe liest Activity+ den Akkubericht auch selbst: beim Einstecken, jeden Morgen und alle drei Stunden im Akkubetrieb. Daraus entstehen die Karte „Letzte Nacht“, „Hintergrund heute“ und 30 Tage Hintergrund-Verlauf pro App. Ausschalten unter Einstellungen → *Automatische Hintergrundmessung*.
+Mit dieser Freigabe liest Activity+ den Akkubericht auch selbst: beim Einstecken, jeden Morgen und alle drei Stunden im Akkubetrieb. Daraus entstehen die Karte „Letzte Nacht“, „Gesamter Akkuverbrauch heute“ und 30 Tage Akku pro App. Ausschalten unter Einstellungen → *Automatische Akku-Messung*.
 
 Ohne Kabel? *Debugging über WLAN* (ab Android 11) geht genauso: einmal mit `adb pair <ip>:<port> <code>` koppeln,
 dann `adb connect <ip>:<port>` und die Zeile oben ausführen.
@@ -88,17 +88,14 @@ Manche Hersteller blockieren `pm grant`, bis ein Zusatzschalter an ist, nur wäh
 Xiaomi: *USB-Debugging (Sicherheitseinstellungen)*; OnePlus/Oppo: *Berechtigungsüberwachung deaktivieren*
 (neuer: *Systemoptimierung deaktivieren*).
 
-### Shizuku (Akku, Arbeitsspeicher und CPU pro App)
+### Shizuku: dauerhafter Zugriff ohne Computer (empfohlen)
 
-1. [Shizuku](https://shizuku.rikka.app/) installieren und wie in der App beschrieben über *Debugging über WLAN* starten.
-2. In Activity+ *Genau messen* → *In Shizuku erlauben* → erlauben.
-3. *Jetzt messen* tippen. Danach kannst du die Entwickleroptionen ausschalten; das Ergebnis bleibt in Activity+.
+1. Öffne *Genau messen* → *Dauerhaften Profi-Zugriff einrichten* (auch in den Einstellungen). Installiere Shizuku.
+2. Schalte die Entwickleroptionen und Debugging über WLAN ein (ab Android 11). Folge in Shizuku den Anweisungen zum Koppeln und Starten und kehre zu Activity+ zurück.
+3. Erlaube Activity+ in Shizuku und tippe *Dauerhaft freigeben*. Prüfe, dass jede unterstützte Berechtigung freigegeben ist. Falls es nicht klappt, folge den Herstellerhinweisen in der App oder nutze den Computer-Weg oben.
+4. Warte vor einem Neustart etwa zehn Sekunden, damit Android die Freigaben speichert. Danach kannst du Shizuku und die Entwickleroptionen ausschalten; die Freigaben überstehen Neustarts. Sie öffnen den Akkuverbrauch im Hintergrund pro App, Weckvorgänge, Akkudaten und weitere unterstützte Systemberichte. Nach einer Neuinstallation von Activity+ wiederholen.
 
-Shizuku stoppt beim Neustart des Handys. Nur neu starten, wenn du messen willst.
-
-Tippe einmal auf *Mit Shizuku freigeben*, wenn Activity+ es anbietet: Das gibt Activity+ die Leseberechtigungen
-für Weckvorgänge pro App, die Daten des Akkus selbst und den genauen Verbrauch pro Bauteil. Sie bleiben nach
-Neustarts erhalten, auch ohne Shizuku.
+Für Arbeitsspeicher und CPU pro App muss Shizuku beim Messen weiterhin laufen. Unter Android 10 nutze den Computer-Weg.
 
 ## 5. Speicher und Medien
 
@@ -109,14 +106,13 @@ Den Zugriff kannst du jederzeit unter App-Info → Berechtigungen zurücknehmen.
 
 ## 6. Banking-Apps und Sicherheit
 
-- Banking- und Ausweis-Apps verweigern oft den Dienst, solange die Entwickleroptionen an sind. Mit der
-  PC-Freigabe schaltest du sie direkt nach Schritt 5 aus und behältst die Profi-Akkuwerte. Mit Shizuku nur zum
-  Messen einschalten.
+- Banking- und Ausweis-Apps verweigern oft den Dienst, solange die Entwickleroptionen an sind. Nach der dauerhaften Einrichtung auf einem der beiden Wege kannst du sie ausschalten und die Profi-Akkuwerte behalten. Für Arbeitsspeicher- und CPU-Messungen mit Shizuku wieder einschalten.
 - Activity+ nutzt keine Bedienungshilfen, kein Overlay und kein Root, die üblichen Auslöser solcher Prüfungen.
 - Nach dem Koppeln eines Computers für Debugging über WLAN: ihn unter *Debugging über WLAN → Gekoppelte Geräte*
   entfernen und in den Entwickleroptionen *USB-Debugging-Autorisierungen aufheben* antippen.
 - Die Freigabe erlaubt Activity+, Systemberichte zu lesen, die grundsätzlich mehr als Akkuwerte enthalten.
-  Activity+ liest nur den Akkubericht, hat keine Internet-Berechtigung, und der Quellcode liegt in diesem Repo.
+  Activity+ führt nur die lesenden Berichte aus Abschnitt 4 aus, hat keine Internet-Berechtigung, und der
+  Quellcode liegt in diesem Repo.
   Mit der Deinstallation von Activity+ ist die Freigabe weg.
 
 ## 7. Wenn die Freigabe fehlt

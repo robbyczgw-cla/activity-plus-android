@@ -6,6 +6,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DrainTrackerTest {
+    @Test fun screenOffEnergyIsSplitAtLocalMidnight() {
+        val previous = java.util.TimeZone.getDefault()
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Europe/Vienna"))
+            val start = java.time.ZonedDateTime.parse("2026-03-28T23:00:00+01:00[Europe/Vienna]").toInstant().toEpochMilli()
+            val end = java.time.ZonedDateTime.parse("2026-03-29T03:00:00+02:00[Europe/Vienna]").toInstant().toEpochMilli()
+            val tracker = DrainTracker()
+            tracker.onScreenOff(start, 3000.0, .8, 4.0, true)
+            tracker.onScreenOn(end, 2940.0, .78, 4.0, true, 4000.0)
+            val days = tracker.drainByDay()
+            assertEquals(80.0, days.getValue("2026-03-28").getValue(DrainTracker.SCREEN_OFF).first, 1e-9)
+            assertEquals(160.0, days.getValue("2026-03-29").getValue(DrainTracker.SCREEN_OFF).first, 1e-9)
+        } finally {
+            java.util.TimeZone.setDefault(previous)
+        }
+    }
+
     @Test fun screenOnPowerGoesToTheAppOnScreen() {
         val t = DrainTracker()
         t.onTick(0, screenOn = true, discharging = true, powerMw = -3600.0, foreground = "com.chrome")

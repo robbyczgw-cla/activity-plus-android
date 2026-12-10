@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import xyz.activityplus.android.core.Wakeups
 import xyz.activityplus.android.core.Wakeups.AppCounters
 import xyz.activityplus.android.core.Wakeups.Counters
@@ -39,8 +40,7 @@ class WakeupStore private constructor(context: Context) : SQLiteOpenHelper(conte
     /** Keeps [snapshot] as the new base and books [interval] per interval and per day, in one transaction. */
     fun save(snapshot: Wakeups.Snapshot, interval: Wakeups.Interval?, zone: ZoneId) {
         val db = writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             db.insertWithOnConflict("last", null, ContentValues().apply {
                 put("id", 0); put("ts", snapshot.timeMillis); put("battery_ms", snapshot.batteryMs)
                 put("uids", Wakeups.encode(snapshot.byUid))
@@ -57,9 +57,6 @@ class WakeupStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 }
                 for ((day, apps) in Wakeups.byDay(interval, zone)) for (a in apps) addDay(db, day, a)
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 
@@ -138,13 +135,16 @@ class WakeupStore private constructor(context: Context) : SQLiteOpenHelper(conte
         writableDatabase.insertWithOnConflict("meta", null, ContentValues().apply { put("k", key); put("v", value) }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun prune(nowMillis: Long, zone: ZoneId, keepDays: Int = 30, keepIntervalDays: Int = 8) {
+    /** Drops what is past its keeping time, at most once a day. The last time is kept in the file, so a restart does not repeat it. */
+    fun pruneDaily(nowMillis: Long, zone: ZoneId) {
+        if (nowMillis - (meta(META_PRUNED)?.toLongOrNull() ?: 0L) <= 86_400_000L) return
         val db = writableDatabase
-        db.delete("days", "day < ?", arrayOf(BackgroundSchedule.dayKey(nowMillis - keepDays * 86_400_000L, zone)))
+        db.delete("days", "day < ?", arrayOf(BackgroundSchedule.dayKey(nowMillis - 30 * 86_400_000L, zone)))
         // Intervals only serve the night and the measured days of the last week.
-        val cutoff = (nowMillis - keepIntervalDays * 86_400_000L).toString()
+        val cutoff = (nowMillis - 8 * 86_400_000L).toString()
         db.delete("intervals", "to_ts < ?", arrayOf(cutoff))
         db.delete("interval_apps", "to_ts < ?", arrayOf(cutoff))
+        setMeta(META_PRUNED, nowMillis.toString())
     }
 
     fun clear() {
@@ -163,7 +163,7 @@ class WakeupStore private constructor(context: Context) : SQLiteOpenHelper(conte
         const val FILE = "wakeups.db"
         const val META_MORNING_DAY = "morning_day"
         const val META_MORNING_TS = "morning_ts"
-        const val META_PRUNED = "pruned_ts"
+        private const val META_PRUNED = "pruned_ts"
 
         /** In the order of Counters' fields, so [counters] can read them by position. */
         private val COLUMNS = listOf("cpu_ms", "wl_ms", "wl_count", "wakeups", "jobs", "job_ms", "syncs", "gps_ms")
@@ -175,7 +175,7 @@ class WakeupStore private constructor(context: Context) : SQLiteOpenHelper(conte
         fun get(context: Context): WakeupStore =
             instance ?: synchronized(this) { instance ?: WakeupStore(context.applicationContext).also { instance = it } }
 
-        /** Without opening (and so creating) the file when the counters were never read. */
-        fun exists(context: Context) = instance != null || context.getDatabasePath(FILE).exists()
+        /** For readers: null when the counters were never read, so that asking does not open (and so create) the file. */
+        fun ifExists(context: Context): WakeupStore? = if (instance != null || context.getDatabasePath(FILE).exists()) get(context) else null
     }
 }

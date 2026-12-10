@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selftest_title">Autotest</string>
+    <string name="selftest_intro">Avvia il test per controllare le fonti di dati su questo telefono.</string>
+    <string name="selftest_run">Avvia</string>
+    <string name="selftest_running">Controllo in corso…</string>
+    <string name="selftest_share">Condividi dati grezzi</string>
+    <string name="selftest_preview">Anteprima prima della condivisione</string>
+    <string name="selftest_names">Includi nomi delle app</string>
+    <string name="selftest_works">Funziona</string>
+    <string name="selftest_empty">Vuoto</string>
+    <string name="selftest_denied">Non consentito</string>
+    <string name="selftest_grant">Serve l\'autorizzazione</string>
+    <string name="selftest_absent">Non presente su questo telefono</string>
+    <string name="selftest_implausible">Non plausibile</string>
+    <string name="selftest_unreadable">Impossibile leggerlo</string>
+    <string name="selftest_error">Impossibile completare l\'azione. Riprova.</string>
+    <string name="st_usage">Accesso all\'utilizzo</string>
+    <string name="st_network">Statistiche di rete</string>
+    <string name="st_battery_props">Proprietà della batteria</string>
+    <string name="st_capacity">Capacità nominale</string>
+    <string name="st_passport">Passaporto della batteria</string>
+    <string name="st_health_own">Contatori di Android: Activity+</string>
+    <string name="st_health_apps">Contatori di Android: tutte le app</string>
+    <string name="st_monitors">Misuratori di energia</string>
+    <string name="st_exits">Crash e chiusure delle app</string>
+    <string name="st_report">Report della batteria</string>
+    <string name="st_appops">Uso dei sensori (app ops)</string>
+    <string name="st_alarms">Sveglie</string>
+    <string name="st_jobs">Job in background</string>
+    <string name="st_thermal">Report della temperatura</string>
+    <string name="st_crash">Ultimo crash di Activity+</string>
+    <string name="st_idle">Esenzioni dal risparmio energetico</string>
+</resources>

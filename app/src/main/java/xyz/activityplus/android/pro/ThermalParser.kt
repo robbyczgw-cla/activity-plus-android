@@ -24,8 +24,9 @@ object ThermalParser {
                 .maxWithOrNull(compareBy<Sensor> { it.status }.thenBy { it.celsius })
     }
 
-    // android.os.Temperature types that hold something other than degrees (BCL voltage, current, percentage).
-    private val NOT_DEGREES = setOf(7, 8, 9)
+    // android.os.Temperature types that hold something other than degrees: TYPE_BCL_VOLTAGE (6, millivolts),
+    // TYPE_BCL_CURRENT (7, milliamps) and TYPE_BCL_PERCENTAGE (8). TYPE_NPU (9) is a temperature again.
+    private val NOT_DEGREES = setOf(6, 7, 8)
 
     private val STATUS = Regex("""^Thermal Status:\s*(-?\d+)""")
     private val TEMPERATURE = Regex("""Temperature\{mValue=([^,]+), mType=(-?\d+), mName=(.*), mStatus=(-?\d+)\}""")

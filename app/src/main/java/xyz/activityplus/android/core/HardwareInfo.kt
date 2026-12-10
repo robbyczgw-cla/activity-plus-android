@@ -134,7 +134,7 @@ data class HardwareInfo(
             }.getOrNull()
             val name = SocNames.lookup(model) ?: SocNames.lookup(board) ?: SocNames.lookup(hardware)
                 ?: SocNames.lookup(cpuinfoHardware) ?: cpuinfoHardware
-            val cores = (0 until Runtime.getRuntime().availableProcessors().coerceAtLeast(possibleCpus())).map { i ->
+            val cores = (0 until possibleCpus()).map { i ->
                 val base = "/sys/devices/system/cpu/cpu$i/cpufreq"
                 readKhz("$base/cpuinfo_min_freq") to readKhz("$base/cpuinfo_max_freq")
             }
@@ -145,10 +145,6 @@ data class HardwareInfo(
             }.getOrNull()
             return Soc(name, vendor, model, hardware, Build.SUPPORTED_ABIS.toList(), clusters, governor)
         }
-
-        private fun possibleCpus(): Int = runCatching {
-            File("/sys/devices/system/cpu/possible").readText().trim().split(",").last().split("-").last().toInt() + 1
-        }.getOrDefault(0)
 
         private fun readKhz(path: String): Double? = runCatching {
             File(path).readText().trim().toLong().takeIf { it >= 100_000 }?.div(1000.0)
@@ -161,26 +157,31 @@ data class HardwareInfo(
             runCatching {
                 val display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
                 val version = IntArray(2)
-                EGL14.eglInitialize(display, version, 0, version, 1)
+                if (display == EGL14.EGL_NO_DISPLAY || !EGL14.eglInitialize(display, version, 0, version, 1)) return@runCatching
                 val attribs = intArrayOf(
                     EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
                     EGL14.EGL_SURFACE_TYPE, EGL14.EGL_PBUFFER_BIT, EGL14.EGL_NONE,
                 )
                 val configs = arrayOfNulls<android.opengl.EGLConfig>(1)
                 val count = IntArray(1)
-                EGL14.eglChooseConfig(display, attribs, 0, configs, 0, 1, count, 0)
+                if (!EGL14.eglChooseConfig(display, attribs, 0, configs, 0, 1, count, 0) || count[0] <= 0) return@runCatching
+                val config = configs[0] ?: return@runCatching
                 val ctx = EGL14.eglCreateContext(
-                    display, configs[0], EGL14.EGL_NO_CONTEXT,
+                    display, config, EGL14.EGL_NO_CONTEXT,
                     intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE), 0,
                 )
-                val surface = EGL14.eglCreatePbufferSurface(display, configs[0], intArrayOf(EGL14.EGL_WIDTH, 1, EGL14.EGL_HEIGHT, 1, EGL14.EGL_NONE), 0)
-                EGL14.eglMakeCurrent(display, surface, surface, ctx)
-                renderer = GLES20.glGetString(GLES20.GL_RENDERER)
-                vendor = GLES20.glGetString(GLES20.GL_VENDOR)
-                EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
-                EGL14.eglDestroySurface(display, surface)
-                EGL14.eglDestroyContext(display, ctx)
-                EGL14.eglTerminate(display)
+                val surface = EGL14.eglCreatePbufferSurface(display, config, intArrayOf(EGL14.EGL_WIDTH, 1, EGL14.EGL_HEIGHT, 1, EGL14.EGL_NONE), 0)
+                try {
+                    if (ctx != EGL14.EGL_NO_CONTEXT && surface != EGL14.EGL_NO_SURFACE && EGL14.eglMakeCurrent(display, surface, surface, ctx)) {
+                        renderer = GLES20.glGetString(GLES20.GL_RENDERER)
+                        vendor = GLES20.glGetString(GLES20.GL_VENDOR)
+                    }
+                } finally {
+                    // Never eglTerminate(EGL_DEFAULT_DISPLAY): HWUI / Compose shares it across the process.
+                    EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
+                    if (surface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, surface)
+                    if (ctx != EGL14.EGL_NO_CONTEXT) EGL14.eglDestroyContext(display, ctx)
+                }
             }
             val am = context.getSystemService(ActivityManager::class.java)
             val gles = am.deviceConfigurationInfo.reqGlEsVersion.let { "${it shr 16}.${it and 0xffff}" }
@@ -268,7 +269,7 @@ data class HardwareInfo(
             fun hw(mime: String): Boolean? {
                 val candidates = list.filter { info -> info.supportedTypes.any { it.equals(mime, ignoreCase = true) } }
                 if (candidates.isEmpty()) return null
-                return candidates.any { if (Build.VERSION.SDK_INT >= 29) it.isHardwareAccelerated else !it.name.startsWith("OMX.google") && !it.name.startsWith("c2.android") }
+                return candidates.any { it.isHardwareAccelerated }
             }
             return listOf(
                 "AV1" to "video/av01", "HEVC (H.265)" to "video/hevc", "VP9" to "video/x-vnd.on2.vp9",

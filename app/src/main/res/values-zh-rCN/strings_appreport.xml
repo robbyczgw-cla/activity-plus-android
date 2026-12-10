@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ar_title">成绩单</string>
+    <string name="ar_caption">与你的其他应用相比，最近 7 天</string>
+    <string name="ar_failed">这次无法读取成绩单。请关闭此页面后重新打开。</string>
+    <string name="ar_not_app">这里没有成绩单：此行不是单个应用。</string>
+    <string name="ar_no_access">需要使用情况访问：没有它，Activity+ 就看不到其他应用来做比较。</string>
+
+    <string name="ar_overall">总评 %1$s</string>
+    <string name="ar_overall_a11y">总评等级 %1$s</string>
+    <string name="ar_overall_weakest">由其最弱的类别决定：%1$s</string>
+    <string name="ar_overall_even">没有哪个类别特别突出。</string>
+    <string name="ar_overall_from">基于 %2$d 个类别中的 %1$d 个；其他类别尚无等级。</string>
+    <string name="ar_overall_none">暂无总评：没有任何类别有足够的数据可供比较。</string>
+    <string name="ar_mark_a11y">等级 %1$s</string>
+
+    <string name="ar_cat_screen">屏幕上耗电</string>
+    <string name="ar_cat_background">后台耗电</string>
+    <string name="ar_cat_wakeups">唤醒与 wakelock</string>
+    <string name="ar_cat_data">后台流量</string>
+    <string name="ar_cat_storage">存储</string>
+    <string name="ar_cat_crashes">崩溃与卡死</string>
+    <string name="ar_cat_sensors">后台的位置、相机、麦克风</string>
+    <string name="ar_cat_interruptions">打扰性通知</string>
+
+    <string name="ar_v_screen">屏幕上每小时 %1$s</string>
+    <string name="ar_v_background">后台每天 %1$s</string>
+    <plurals name="ar_v_wakeups">
+        <item quantity="other">每天唤醒 %1$d 次</item>
+    </plurals>
+    <string name="ar_v_wakelock">每天让手机保持唤醒 %1$s</string>
+    <string name="ar_v_data">屏幕关闭时每天 %1$s</string>
+    <string name="ar_v_size">不含缓存 %1$s</string>
+    <plurals name="ar_v_growth">
+        <item quantity="other">%2$d 天内增长了 %1$s</item>
+    </plurals>
+    <string name="ar_v_crashes_none">%1$d 天内没有崩溃或卡死</string>
+    <plurals name="ar_v_crashes">
+        <item quantity="other">%2$d 天内 %1$d 次崩溃或卡死</item>
+    </plurals>
+    <string name="ar_v_sensors_none">%1$d 天内后台没有使用</string>
+    <plurals name="ar_v_sensors">
+        <item quantity="other">%3$d 天内后台使用 %1$d 次（%2$s）</item>
+    </plurals>
+    <plurals name="ar_v_interruptions">
+        <item quantity="other">每天 %1$d 条打扰性通知</item>
+    </plurals>
+
+    <string name="ar_more_than" formatted="false">超过你 %1$d %% 的应用</string>
+    <string name="ar_more_than_all">超过你其他所有应用</string>
+    <string name="ar_not_more">不超过你的其他应用</string>
+    <string name="ar_low">无论如何都很低</string>
+
+    <string name="ar_m_access">无等级：需要使用情况访问</string>
+    <string name="ar_m_grant">无等级：需要在专业页面授予权限</string>
+    <string name="ar_m_off">无等级：自动后台测量已关闭（设置）</string>
+    <string name="ar_m_unsupported">无等级：需要 Android 11 或更高版本</string>
+    <string name="ar_m_not_yet">无等级：尚未记录任何数据。Activity+ 运行时会收集这些数据。</string>
+    <string name="ar_m_days">无等级：到目前为止天数不足（已记录 %1$d 天，需要 %2$d 天）</string>
+    <string name="ar_m_little_use">无等级：测量期间屏幕使用不足 %1$d 分钟，不足以给出公平的数值</string>
+    <string name="ar_m_new">无等级：本周内安装，没有更早的大小可供比较</string>
+    <string name="ar_m_apps">无等级：可比较的应用太少（另有 %1$d 个有数据，需要 %2$d 个）</string>
+    <string name="ar_m_not_connected">无等级：此版本未测量</string>
+
+    <string name="ar_scale" formatted="false">A：低于你一半应用的水平。B：至 75%。C：至 90%。D：至 97%。F：前 3%。少量用量总是 A。</string>
+    <string name="ar_fair">等级是比较，不是评判：导航应用需要位置，游戏占用空间。</string>
+
+    <string name="ar_share_title">%1$s：成绩单</string>
+    <string name="ar_share_marks">等级</string>
+    <string name="ar_share_unnamed">此应用</string>
+    <string name="ar_share_footer">Activity+ for Android</string>
+</resources>

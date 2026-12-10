@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.Tab
+import xyz.activityplus.android.core.ActionEffect
 import xyz.activityplus.android.core.Diagnosis
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.FindingText
@@ -42,7 +43,7 @@ import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.rememberLive
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.rememberUsageAccess
 import xyz.activityplus.android.ui.theme.Metric
@@ -55,15 +56,17 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
     var run by remember { mutableIntStateOf(0) }
     // The check waits for the first live sample, then uses today's per-app data.
     val ready = rememberLive().first != null
-    val result = rememberLoaded(access, run, ready) {
+    val loaded = rememberLoadedResult(access, run, ready) {
         val data = loadApps(1, withStorage = true)
-        val snapshot = app.monitor.latest.value ?: return@rememberLoaded null
+        val snapshot = app.monitor.latest.value ?: return@rememberLoadedResult null
         loadSchedule(context) // fresh alarms for the Doze alarm finding; the grant only, never Shizuku
         diagnose(
             context, snapshot, data, loadWakeLimit(context), sinceUpdate = loadSinceUpdate(context),
             throttlers = loadThrottlers(context, data.labels), backgroundLocation = loadBackgroundLocation(context),
+            repeated = loadRepeatedExits(context, snapshot.timeMillis),
         )
     }
+    val result = loaded.valueOrNull
 
     Screen(
         title = stringResource(R.string.diag_title),
@@ -74,7 +77,7 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
     ) {
         if (!access) item { UsageAccessCard() }
         when {
-            result == null -> item { Note(stringResource(R.string.diag_checking)) }
+            result == null -> item { LoadNote(loaded, loading = R.string.diag_checking) }
             result.isEmpty() -> item {
                 Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -117,6 +120,9 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
                                     Text(t.action)
                                 }
                             }
+                            if (t.action != null && offersTracking(f, hasProMeasurements(context))) {
+                                TrackActionButton(f.pkg!!, f.kind.name)
+                            }
                             // The sensor log shows when and how often, which the app info page cannot.
                             if (f.kind == Diagnosis.Kind.BACKGROUND_LOCATION) {
                                 TextButton(onClick = { onOpen(Tab.SENSORS) }) { Text(stringResource(R.string.sl_open_log) + " ›") }
@@ -126,6 +132,11 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
                 }
             }
         }
+        // Only when a finding really has the button this line talks about.
+        if (result.orEmpty().any { offersTracking(it, hasProMeasurements(context)) }) item { Note(stringResource(R.string.effect_diagnosis)) }
         item { Note(stringResource(R.string.diag_note), Modifier.padding(horizontal = 4.dp)) }
     }
 }
+
+private fun offersTracking(f: Diagnosis.Finding, pro: Boolean): Boolean =
+    f.pkg != null && (f.fix == Diagnosis.Fix.APP_INFO || f.fix == Diagnosis.Fix.BATTERY_USAGE) && ActionEffect.metrics(f.kind.name, pro).isNotEmpty()

@@ -8,19 +8,19 @@ import kotlin.random.Random
  */
 object SpeedTest {
     /** One megabyte is 2^20 bytes here; the file is 256 of them. */
-    const val MEGABYTE = 1L shl 20
+    private const val MEGABYTE = 1L shl 20
     const val FILE_BYTES = 256 * MEGABYTE
     const val CHUNK_BYTES = 4 shl 20
     const val BLOCK_BYTES = 4096
     const val RANDOM_READS = 2000
     /** Below this the test refuses to run: the file and the phone's own writes need room. */
-    const val MIN_FREE_BYTES = 1L shl 30
-    const val KEEP_RUNS = 5
+    private const val MIN_FREE_BYTES = 1L shl 30
+    private const val KEEP_RUNS = 5
 
     /** Write speed below this is "slow storage". */
-    const val SLOW_BELOW_MBPS = 100.0
+    private const val SLOW_BELOW_MBPS = 100.0
     /** Write speed above this is "fast". */
-    const val FAST_ABOVE_MBPS = 500.0
+    private const val FAST_ABOVE_MBPS = 500.0
 
     enum class Verdict { SLOW, TYPICAL, FAST }
 

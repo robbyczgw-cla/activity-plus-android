@@ -19,8 +19,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Reads Android's per-app counters (HealthReader) every 30 minutes on battery, at plug-in and
- * unplug, and at the first screen-on of the morning, which closes the night. One binder call per
- * reading, no shell; only with BATTERY_STATS. The Battery screen also reads when it opens, so the
+ * unplug, and at the first screen-on of the morning, which closes the night. A few binder calls per
+ * reading (one per 50 apps), no shell; only with BATTERY_STATS. The Battery screen also reads when it opens, so the
  * card is fresh while the service is off. Failures are logged and otherwise ignored.
  */
 object WakeupSampler {
@@ -86,7 +86,7 @@ object WakeupSampler {
             lastRun = store.lastSnapshot()?.timeMillis
             loaded = true
         }
-        val plugged = pluggedHint ?: runCatching { ActivityPlusApp.instance.monitor.batteryNow().plugged }.getOrDefault(false)
+        val plugged = pluggedHint ?: ActivityPlusApp.instance.monitor.batteryNow()?.plugged ?: false
         if (trigger == Trigger.MORNING) {
             val stored = store.meta(WakeupStore.META_MORNING_DAY)
             if (!BackgroundSchedule.isMorning(nowMillis, stored, zone)) {
@@ -110,11 +110,7 @@ object WakeupSampler {
         store.save(next, interval, zone)
         lastRun = next.timeMillis
         if (trigger == Trigger.MORNING) store.setMeta(WakeupStore.META_MORNING_TS, next.timeMillis.toString())
-        val pruned = store.meta(WakeupStore.META_PRUNED)?.toLongOrNull() ?: 0L
-        if (next.timeMillis - pruned > 86_400_000L) {
-            store.prune(next.timeMillis, zone)
-            store.setMeta(WakeupStore.META_PRUNED, next.timeMillis.toString())
-        }
+        store.pruneDaily(next.timeMillis, zone)
         return true
     }
 }

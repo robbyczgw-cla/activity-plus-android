@@ -24,8 +24,4 @@
     <string name="wk_detail_gps">今日の位置情報</string>
     <string name="wk_detail_usual">いつもの日</string>
     <string name="wk_detail_chart">1 日ごとのウェイクアップ回数</string>
-    <plurals name="wk_night_line">
-        <item quantity="other">%1$s が昨夜端末を %2$d 回起こしました</item>
-    </plurals>
-    <string name="wk_night_awake">%1$s の昨夜の wakelock 時間は %2$s でした（上限付き合計）</string>
 </resources>

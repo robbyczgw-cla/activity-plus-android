@@ -72,11 +72,7 @@ object SensorLogSampler {
             store.save(report, now)
             lastRun = now
             if (store.meta(SensorLogStore.META_SINCE) == null) store.setMeta(SensorLogStore.META_SINCE, now.toString())
-            val pruned = store.meta(SensorLogStore.META_PRUNED)?.toLongOrNull() ?: 0L
-            if (now - pruned > 86_400_000L) {
-                store.prune(now)
-                store.setMeta(SensorLogStore.META_PRUNED, now.toString())
-            }
+            store.pruneDaily(now)
             report
         }
     }

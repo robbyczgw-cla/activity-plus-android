@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="effect_title">Ajudou?</string>
+    <string name="effect_did_it">Fiz isso</string>
+    <string name="effect_diagnosis">Depois de tentar uma correção no app, toque em “Fiz isso” para comparar os dias antes e depois na tela Bateria.</string>
+    <string name="effect_tracking">Registrado. A comparação aparece na tela Bateria após três dias.</string>
+    <string name="effect_explain">Suas ações registradas e as comparações de antes e depois.</string>
+    <string name="effect_cause">Esses períodos não provam o que causou a mudança; o seu uso do celular também pode ter mudado.</string>
+    <string name="effect_phone">Celular</string>
+    <string name="effect_stop">Desfazer / parar de registrar</string>
+    <string name="effect_updated">Este app foi atualizado durante a comparação.</string>
+    <string name="effect_wait_days">Aguardando três dias completos após a ação.</string>
+    <string name="effect_wait_before">Aguardando medições de antes da ação.</string>
+    <string name="effect_wait_after">Aguardando três dias medidos após a ação.</string>
+    <string name="effect_better">Claramente melhor, de %1$s para %2$s</string>
+    <string name="effect_same">Sem mudança clara, de %1$s para %2$s</string>
+    <string name="effect_worse">Pior, de %1$s para %2$s</string>
+    <string name="effect_background">Bateria em segundo plano</string>
+    <string name="effect_wakeups">Despertares</string>
+    <string name="effect_wakelock">Tempo de wakelock</string>
+    <string name="effect_mobile">Dados móveis</string>
+    <string name="effect_wifi">Dados Wi-Fi</string>
+    <string name="effect_drain">Consumo com a tela desligada</string>
+    <string name="effect_sleep">Sono profundo</string>
+    <string name="effect_per_day">%1$s/dia</string>
+</resources>

@@ -10,8 +10,6 @@
     <string name="not_reported">未报告</string>
     <string name="delete">删除</string>
     <string name="cancel">取消</string>
-    <string name="move_up">上移</string>
-    <string name="move_down">下移</string>
 
     <string name="channel_live">实时状态</string>
     <string name="channel_live_desc">状态栏中显示的数值。可在 Activity+ 设置中关闭。</string>
@@ -33,7 +31,6 @@
     <string name="card_memory">内存</string>
     <string name="card_network">网络</string>
     <string name="card_storage">存储</string>
-    <string name="card_cpu">CPU</string>
     <string name="card_temperature">温度</string>
     <string name="battery_no_current">此手机不报告电流</string>
     <string name="battery_charging">正在充入电池</string>
@@ -59,9 +56,6 @@
     <string name="storage_of">共 %1$s</string>
     <string name="storage_free">可用</string>
     <string name="storage_used">已用</string>
-    <string name="cpu_cores">%1$d 核</string>
-    <string name="cpu_clock_note">平均频率</string>
-    <string name="cpu_own">Activity+ 自身</string>
     <string name="temp_battery">电池温度</string>
     <string name="temp_headroom">距离降频</string>
     <string name="thermal_none">正常</string>
@@ -69,8 +63,6 @@
     <string name="thermal_moderate">降频中</string>
     <string name="thermal_severe">过热</string>
     <string name="thermal_critical">严重</string>
-    <string name="busiest_title">今日耗电最多</string>
-    <string name="busiest_caption">占电池用量</string>
     <string name="method_foreground">测量值：应用位于屏幕上时消耗的电量计入该应用。Android 不允许应用查看其他应用在后台的耗电情况。</string>
 
     <string name="apps_subtitle">所有应用，包含电池、屏幕时间、流量和存储</string>
@@ -118,7 +110,6 @@
     <string name="plug_usb">USB</string>
     <string name="plug_wireless">无线</string>
     <string name="plug_dock">底座</string>
-    <string name="charging_into_battery">流入电池</string>
     <string name="charging_adapter_offers">充电器提供</string>
     <string name="charging_time_to_full">充满还需</string>
     <string name="not_charging_badge">未充电</string>
@@ -283,7 +274,6 @@
     <string name="hw_governor">调速器</string>
     <string name="hw_abi">架构</string>
     <string name="hw_gpu">图形处理器</string>
-    <string name="hw_memory_storage">内存和存储</string>
     <string name="hw_ram">RAM</string>
     <string name="hw_zram">已压缩（zram）</string>
     <string name="hw_internal">内部存储</string>

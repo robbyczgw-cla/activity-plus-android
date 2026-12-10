@@ -1,0 +1,25 @@
+<resources>
+    <string name="exits_title">Crashes and stops</string>
+    <string name="exits_unsupported">Process exit history needs Android 11 or later.</string>
+    <string name="exits_grant">A computer grant is needed to read Android’s records.</string>
+    <string name="exits_pro">Set up access</string>
+    <string name="exits_empty">No records yet. Activity+ reads Android’s limited history while monitoring runs.</string>
+    <string name="exits_explain">What Android recorded in the last 7 days. Tap an app for details.</string>
+    <string name="exits_none">No problems or visible system stops recorded in the last 7 days.</string>
+    <string name="exits_row">%1$s · problems: %2$d · ended by the system: %3$d</string>
+    <string name="exits_problem">Problem</string>
+    <string name="exits_system">Ended by the system</string>
+    <string name="exits_finding_title">Repeated crashes or ANRs: %1$s</string>
+    <string name="exits_finding_body">Android recorded %1$d crashes or unresponsive exits in the last 7 days. Three or more are shown here.</string>
+    <string name="idle_title">May skip battery saving</string>
+    <string name="idle_legitimate">Exemptions are often useful, for example for messages and alarms.</string>
+    <string name="idle_failed">Android’s battery saving list could not be read.</string>
+    <string name="idle_none">Android reports no user exemptions.</string>
+    <plurals name="idle_woke">
+        <item quantity="one">%1$s is exempt and woke the phone %2$d time last night.</item>
+        <item quantity="other">%1$s is exempt and woke the phone %2$d times last night.</item>
+    </plurals>
+    <string name="idle_own_yes">Activity+ is exempt from battery saving.</string>
+    <string name="idle_own_no">Activity+ is not exempt from battery saving.</string>
+    <string name="idle_open">Open Android’s battery optimisation list</string>
+</resources>

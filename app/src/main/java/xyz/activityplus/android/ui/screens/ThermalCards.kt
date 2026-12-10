@@ -36,6 +36,7 @@ import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.rememberUsageAccess
@@ -71,7 +72,7 @@ fun loadHeat(context: Context, nowMillis: Long = System.currentTimeMillis()): He
     heatCache?.takeIf { nowMillis - it.first < HEAT_CACHE_MS && it.first <= nowMillis }?.let { return it.second }
     val from = nowMillis - HEAT_DAYS * 86_400_000L
     // All the events kept, not only the week: an episode that began before it still has to be cut at its start.
-    val events = if (ThermalStore.exists(context)) ThermalStore.get(context).events(0) else emptyList()
+    val events = ThermalStore.ifExists(context)?.events(0).orEmpty()
     val episodes = Thermal.since(Thermal.episodes(events, nowMillis), from)
     val minutes = app.history.samples(from, nowMillis).map {
         Thermal.Minute(it.ts, it.fgPkg, it.screenOn, it.tempC, it.powerMw, it.charging)
@@ -105,7 +106,8 @@ fun HeatCard(onPro: () -> Unit) {
     val context = LocalContext.current
     val settings = rememberSettings()
     val access = rememberUsageAccess()
-    val heat = rememberLoaded(rememberResumes(), access) { loadHeat(context) } ?: return
+    val loaded = rememberLoadedResult(access, refresh = rememberResumes()) { loadHeat(context) }
+    val heat = loaded.valueOrNull ?: return UnreadCard(loaded, stringResource(R.string.th_title), Metric.Heat, Icons.Outlined.DeviceThermostat)
     HeatContent(heat, access, ProShell.hasComputerGrant(context), settings.fahrenheit, onPro)
 }
 

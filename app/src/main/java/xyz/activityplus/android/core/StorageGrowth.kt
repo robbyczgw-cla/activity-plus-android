@@ -12,7 +12,7 @@ data class DeviceStorageDay(val day: LocalDate, val timeMillis: Long, val totalB
 /** One app's size as Android's StorageStats reports it. */
 data class AppStorageSize(val appBytes: Long, val dataBytes: Long, val cacheBytes: Long) {
     /** App and data only: the cache comes and goes and is reported on its own. */
-    val sizeBytes get() = appBytes + dataBytes
+    val sizeBytes get() = appBytes + (dataBytes - cacheBytes).coerceAtLeast(0)
 }
 
 /** All apps on one day; only on days with usage access. */
@@ -44,21 +44,21 @@ object StorageGrowth {
     const val DAY_MS = 86_400_000L
     const val MB = 1_000_000L
     /** Snapshots taken before this hour wait for the next day, unless the last one is older than yesterday. */
-    const val SNAPSHOT_HOUR = 3
+    private const val SNAPSHOT_HOUR = 3
     const val RETENTION_DAYS = 90L
 
     /** Grows this much in a day or a week: unusual regardless of the app's history. */
-    const val BIG_BYTES = 500 * MB
+    private const val BIG_BYTES = 500 * MB
     const val FACTOR = 3.0
     /** The relative rule only counts growth that is worth looking at. */
-    const val MIN_RELATIVE_BYTES = 100 * MB
+    private const val MIN_RELATIVE_BYTES = 100 * MB
     /** Days of history before the window that make a "usual" growth. */
-    const val MIN_BASELINE_DAYS = 7.0
+    private const val MIN_BASELINE_DAYS = 7.0
 
-    const val MIN_POINTS = 7
-    const val FORECAST_DAYS = 30
-    const val MIN_R2 = 0.6
-    const val MAX_DAYS_LEFT = 365
+    private const val MIN_POINTS = 7
+    private const val FORECAST_DAYS = 30
+    private const val MIN_R2 = 0.6
+    private const val MAX_DAYS_LEFT = 365
 
     /**
      * Whether a snapshot is due: one per day, the first chance after 03:00; at once on the very
@@ -118,16 +118,18 @@ object StorageGrowth {
             val start = baseFor(sorted, latest, window) ?: continue
             val windowDays = (latest.timeMillis - start.timeMillis).toDouble() / DAY_MS
             if (windowDays <= 0) continue
-            val first = sorted.first()
-            val baselineDays = (start.timeMillis - first.timeMillis).toDouble() / DAY_MS
+            val earlier = sorted.filter { it.timeMillis < start.timeMillis }
             for ((pkg, now) in latest.apps) {
                 val then = start.apps[pkg] ?: continue
                 val grown = now.sizeBytes - then.sizeBytes
                 if (grown >= BIG_BYTES) {
                     out += pkg; continue
                 }
-                if (grown < MIN_RELATIVE_BYTES || baselineDays < MIN_BASELINE_DAYS) continue
-                val old = first.apps[pkg] ?: continue
+                if (grown < MIN_RELATIVE_BYTES) continue
+                val firstForPkg = earlier.firstOrNull { pkg in it.apps } ?: continue
+                val baselineDays = (start.timeMillis - firstForPkg.timeMillis).toDouble() / DAY_MS
+                if (baselineDays < MIN_BASELINE_DAYS) continue
+                val old = firstForPkg.apps[pkg] ?: continue
                 val usualPerDay = ((then.sizeBytes - old.sizeBytes) / baselineDays).coerceAtLeast(0.0)
                 if (grown >= FACTOR * usualPerDay * windowDays) out += pkg
             }

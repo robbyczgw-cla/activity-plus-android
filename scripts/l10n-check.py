@@ -75,7 +75,10 @@ def main():
             if not needed <= set(got):
                 issues.append(f"plurals {key}: needs {sorted(needed)}, has {sorted(got)}")
             for q, text in got.items():
-                if placeholders(text) != placeholders(forms["other"]):
+                allowed = {tuple(placeholders(forms["other"]))}
+                if q in forms:
+                    allowed.add(tuple(placeholders(forms[q])))
+                if tuple(placeholders(text)) not in allowed:
                     issues.append(f"plurals {key}/{q}: placeholders differ")
         for path in sorted(folder.glob("strings*.xml")):
             lines = raw_apostrophes(path)

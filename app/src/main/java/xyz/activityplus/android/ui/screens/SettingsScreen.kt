@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,18 +34,32 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import xyz.activityplus.android.BuildConfig
 import xyz.activityplus.android.R
+import xyz.activityplus.android.core.Db
 import xyz.activityplus.android.core.Format
+import xyz.activityplus.android.data.ActionLog
+import xyz.activityplus.android.data.AppReportLoader
 import xyz.activityplus.android.data.BackgroundStore
-import xyz.activityplus.android.data.WakeupStore
-import xyz.activityplus.android.data.SelfCostStore
-import xyz.activityplus.android.data.NightStore
-import xyz.activityplus.android.data.UpdateLog
-import xyz.activityplus.android.data.ThermalStore
+import xyz.activityplus.android.data.ChargingStore
 import xyz.activityplus.android.data.ColorMode
+import xyz.activityplus.android.data.ExitStore
 import xyz.activityplus.android.data.MAX_STATUS_ITEMS
+import xyz.activityplus.android.data.NightStore
+import xyz.activityplus.android.data.PowerRailStore
+import xyz.activityplus.android.data.SelfCostStore
+import xyz.activityplus.android.data.SensorLogStore
+import xyz.activityplus.android.data.SpeedTestStore
 import xyz.activityplus.android.data.StatusItem
+import xyz.activityplus.android.data.StorageGrowthStore
+import xyz.activityplus.android.data.ThermalStore
+import xyz.activityplus.android.data.UpdateLoader
+import xyz.activityplus.android.data.UpdateLog
+import xyz.activityplus.android.data.WakeupStore
+import xyz.activityplus.android.data.WeeklyLoader
 import xyz.activityplus.android.pro.ProShell
 import xyz.activityplus.android.service.MonitorService
 import xyz.activityplus.android.ui.Actions
@@ -60,13 +75,14 @@ import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.theme.forText
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () -> Unit, onSelfTest: () -> Unit = {}) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val settings = rememberSettings()
     val (s, _) = rememberLive()
     var confirmClear by remember { mutableStateOf(false) }
     var cleared by remember { mutableStateOf(0) }
-    val historySize = rememberLoaded(cleared) { app.history.sizeBytes(context) }
+    val historySize = rememberLoaded(cleared) { allHistoryBytes(context) }
 
     Screen(
         title = stringResource(R.string.settings),
@@ -79,6 +95,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit) {
                     app.prefs.update { it.copy(live = on) }
                     if (on) MonitorService.start(context) else MonitorService.stop(context)
                 }
+                if (settings.live) NotificationsOffNote()
                 Spacer(Modifier.height(10.dp))
                 Text(stringResource(R.string.set_icon_item), style = MaterialTheme.typography.titleSmall)
                 Note(stringResource(R.string.set_icon_item_hint))
@@ -87,6 +104,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit) {
                 }
             }
         }
+        item { androidx.compose.material3.OutlinedButton(onClick = onSelfTest) { Text(stringResource(R.string.selftest_title)) } }
         item { SelfCostCard() }
         item {
             Card {
@@ -98,7 +116,8 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit) {
                 ordered.forEach { item ->
                     val index = settings.items.indexOf(item)
                     val on = index >= 0
-                    val enabled = on || settings.items.size < MAX_STATUS_ITEMS
+                    // The last value stays: a notification without any would be an empty box.
+                    val enabled = if (on) settings.items.size > 1 else settings.items.size < MAX_STATUS_ITEMS
                     val label = StatusText.label(context, item)
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         // Box, label and current value are one checkbox; the move buttons stay outside it.
@@ -145,6 +164,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit) {
             }
         }
 
+        item { Card(onClick = onGrantSetup) { Text(stringResource(R.string.setup_open), style = MaterialTheme.typography.titleMedium); Note(stringResource(R.string.setup_intro)) } }
         item { SectionTitle(stringResource(R.string.set_general)) }
         item {
             Card {
@@ -228,14 +248,11 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit) {
             text = { Text(stringResource(R.string.set_clear_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
-                    app.history.clear()
-                    if (BackgroundStore.exists(context)) BackgroundStore.get(context).clear()
-                    if (WakeupStore.exists(context)) WakeupStore.get(context).clear()
-                    if (NightStore.exists(context)) NightStore.get(context).clear()
-                    if (UpdateLog.exists(context)) UpdateLog.get(context).clear()
-                    if (ThermalStore.exists(context)) ThermalStore.get(context).clear()
-                    if (SelfCostStore.exists(context)) SelfCostStore.get(context).clear()
-                    cleared++; confirmClear = false
+                    confirmClear = false
+                    scope.launch {
+                        withContext(Dispatchers.IO) { clearAllHistory(context) }
+                        cleared++
+                    }
                 }) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
@@ -259,6 +276,38 @@ internal fun Toggle(title: String, hint: String?, value: Boolean, onChange: (Boo
         Spacer(Modifier.width(12.dp))
         Switch(checked = value, onCheckedChange = null)
     }
+}
+
+private fun allHistoryBytes(context: android.content.Context): Long {
+    val files = Db.entries.map { it.file } + listOf("exits.db", "actions.db", "selfcost.db")
+    return files.sumOf { name ->
+        val base = context.getDatabasePath(name)
+        listOf(base, java.io.File(base.path + "-wal"), java.io.File(base.path + "-shm"))
+            .sumOf { if (it.exists()) it.length() else 0L }
+    }
+}
+
+private fun clearAllHistory(context: android.content.Context) {
+    val stores: List<() -> Unit> = listOf(
+        { if (ActionLog.exists(context)) ActionLog.get(context).clear() },
+        { app.history.clear() },
+        { if (ChargingStore.exists(context)) ChargingStore.get(context).clear() },
+        { BackgroundStore.ifExists(context)?.clear() },
+        { WakeupStore.ifExists(context)?.clear() },
+        { if (ExitStore.exists(context)) ExitStore.get(context).clear() },
+        { NightStore.ifExists(context)?.clear() },
+        { UpdateLog.ifExists(context)?.clear() },
+        { ThermalStore.ifExists(context)?.clear() },
+        { if (SelfCostStore.exists(context)) SelfCostStore.get(context).clear() },
+        { if (SensorLogStore.exists(context)) SensorLogStore.get(context).clear() },
+        { if (StorageGrowthStore.exists(context)) StorageGrowthStore.get(context).clear() },
+        { if (PowerRailStore.exists(context)) PowerRailStore.get(context).clear() },
+        { SpeedTestStore.clear(context) },
+    )
+    stores.forEach { runCatching { it() } }
+    WeeklyLoader.forget()
+    UpdateLoader.forget()
+    AppReportLoader.forget()
 }
 
 private fun <T> List<T>.swap(a: Int, b: Int): List<T> {

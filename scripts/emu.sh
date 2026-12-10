@@ -2,7 +2,8 @@
 # Emulator helpers for screenshots and smoke tests.
 #   scripts/emu.sh start            boot the AVD (EMU_AVD, default DroidplusQA) on port EMU_PORT (default 5560)
 #   scripts/emu.sh install [apk]    install (default: release build) and grant usage access + notifications
-#   scripts/emu.sh shot NAME [TAB]  open a tab (OVERVIEW, APPS, BATTERY, HISTORY, HARDWARE, DIAGNOSIS, PRO, SETTINGS) and save shots/NAME.png
+#   scripts/emu.sh shot NAME [TAB]  open a tab (a name of the Tab enum in MainActivity.kt such as OVERVIEW, APPS, BATTERY,
+#                                   or SETTINGS) and save shots/NAME.png
 #   scripts/emu.sh smoke            open every tab and settings; fail if the app crashed
 #   scripts/emu.sh widgets          debug build: show all widgets and save shots/widgets.png
 #   scripts/emu.sh tap TEXT         tap the first on-screen element whose text is TEXT
@@ -57,7 +58,7 @@ install)
   fi
   echo installed ;;
 shot)
-  name="$2"; tab="${3:-OVERVIEW}"; mkdir -p shots
+  name="${2:?usage: scripts/emu.sh shot NAME [TAB]}"; tab="${3:-OVERVIEW}"; mkdir -p shots
   if [ "$tab" = SETTINGS ]; then extra=(--ez settings true); else extra=(-e tab "$tab"); fi
   $ADB shell am force-stop $PKG
   $ADB shell am start -n $PKG/.MainActivity "${extra[@]}" >/dev/null
@@ -66,7 +67,7 @@ shot)
   echo "shots/$name.png" ;;
 smoke)
   $ADB logcat -c -b crash
-  for tab in OVERVIEW APPS BATTERY HISTORY HARDWARE DIAGNOSIS PRO STORAGE MEDIA WEEKLY SENSORS SETTINGS; do
+  for tab in OVERVIEW APPS BATTERY HISTORY HARDWARE DIAGNOSIS PRO GRANT_SETUP SELFTEST STORAGE MEDIA WEEKLY SENSORS SETTINGS; do
     WAIT=5 "$0" shot "smoke-$tab" "$tab" >/dev/null
     # Lazy lists build cards only when they scroll into view, so scroll to the end.
     for _ in 1 2 3 4 5 6; do $ADB shell input swipe 540 1900 540 500 250; sleep 1; done
@@ -95,6 +96,7 @@ widgets)
   mkdir -p shots; $ADB exec-out screencap -p > shots/widgets.png
   echo shots/widgets.png ;;
 tap)
+  : "${2:?usage: scripts/emu.sh tap TEXT}"
   $ADB shell uiautomator dump /sdcard/ui.xml >/dev/null
   bounds=$($ADB shell cat /sdcard/ui.xml | grep -o "text=\"$2\"[^>]*bounds=\"[^\"]*\"" | head -1 | grep -o 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ')
   [ -n "$bounds" ] || { echo "not found: $2" >&2; exit 1; }
@@ -104,5 +106,5 @@ tap)
 stop)
   if [ -n "${EMU_DOCKER_IMAGE:-}" ]; then docker rm -f "$CONTAINER" >/dev/null; else $ADB emu kill; fi ;;
 *)
-  sed -n '2,13p' "$0"; exit 1 ;;
+  sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

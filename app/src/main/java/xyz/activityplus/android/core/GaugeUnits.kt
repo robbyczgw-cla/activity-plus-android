@@ -22,19 +22,20 @@ class GaugeUnits(currentMicro: Boolean? = null, counterMicro: Boolean? = null) {
     private var milliCounterSeen = 0
 
     /**
-     * Feeds one reading; true when a unit was decided by it (time to save). [screenOn] marks
-     * readings where the phone certainly draws tens of mA or more.
+     * Feeds one reading; true when a unit was decided by it (time to save). [onBatteryScreenOn] marks
+     * readings where the battery certainly gives tens of mA or more: screen on and not plugged in. On the
+     * charger a full battery passes a few mA with the screen on too, which in µA looks just like mA.
      */
-    fun observe(rawCurrent: Long?, rawCounter: Long?, screenOn: Boolean, levelFraction: Double, designMah: Double?): Boolean {
+    fun observe(rawCurrent: Long?, rawCounter: Long?, onBatteryScreenOn: Boolean, levelFraction: Double, designMah: Double?): Boolean {
         var decided = false
         if (currentMicro == null && rawCurrent != null && valid(rawCurrent)) {
             val m = abs(rawCurrent)
             when {
                 // No phone draws 20 A: this many can only be µA.
                 m > MICRO_PROOF_CURRENT -> { currentMicro = true; decided = true }
-                // With the screen on a phone draws at least ~50 mA: in µA that reads 50,000 or more. A
-                // screen-on reading between 100 and 15,000, again and again, can only be mA.
-                screenOn && m in 100..MAX_MILLI_CURRENT -> if (++milliCurrentSeen >= MILLI_EVIDENCE) { currentMicro = false; decided = true }
+                // With the screen on a phone draws at least ~50 mA from its battery: in µA that reads 50,000
+                // or more. Such a reading between 100 and 15,000, again and again, can only be mA.
+                onBatteryScreenOn && m in 100..MAX_MILLI_CURRENT -> if (++milliCurrentSeen >= MILLI_EVIDENCE) { currentMicro = false; decided = true }
             }
         }
         if (counterMicro == null && rawCounter != null && rawCounter > 0 && rawCounter != Int.MIN_VALUE.toLong()) {
@@ -52,9 +53,9 @@ class GaugeUnits(currentMicro: Boolean? = null, counterMicro: Boolean? = null) {
     private fun valid(raw: Long) = raw != 0L && raw != Long.MIN_VALUE && raw != Int.MIN_VALUE.toLong()
 
     companion object {
-        const val MICRO_PROOF_CURRENT = 20_000L
-        const val MAX_MILLI_CURRENT = 15_000L
-        const val MICRO_PROOF_COUNTER = 50_000L
+        private const val MICRO_PROOF_CURRENT = 20_000L
+        private const val MAX_MILLI_CURRENT = 15_000L
+        private const val MICRO_PROOF_COUNTER = 50_000L
 
         /** Readings that must agree before mA/mAh is believed (µA/µAh needs only one). */
         const val MILLI_EVIDENCE = 30

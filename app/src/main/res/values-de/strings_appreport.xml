@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Zeugnis der App: Noten A–F pro Bereich, verglichen mit den anderen Apps über 7 Tage (App-Detail) -->
+    <string name="ar_title">Zeugnis</string>
+    <string name="ar_caption">Verglichen mit deinen anderen Apps, letzte 7 Tage</string>
+    <string name="ar_failed">Das Zeugnis ließ sich diesmal nicht lesen. Schließ dieses Blatt und öffne es noch einmal.</string>
+    <string name="ar_not_app">Hier gibt es kein Zeugnis: Diese Zeile ist keine einzelne App.</string>
+    <string name="ar_no_access">Braucht den Nutzungszugriff: Ohne ihn sieht Activity+ keine anderen Apps zum Vergleichen.</string>
+
+    <string name="ar_overall">Gesamt %1$s</string>
+    <string name="ar_overall_a11y">Gesamtnote %1$s</string>
+    <string name="ar_overall_weakest">Bestimmt vom schwächsten Bereich: %1$s</string>
+    <string name="ar_overall_even">Kein Bereich fällt auf.</string>
+    <string name="ar_overall_from">Aus %1$d von %2$d Bereichen; die anderen haben noch keine Note.</string>
+    <string name="ar_overall_none">Noch keine Gesamtnote: Kein Bereich hat genug Daten zum Vergleichen.</string>
+    <string name="ar_mark_a11y">Note %1$s</string>
+
+    <string name="ar_cat_screen">Akku am Bildschirm</string>
+    <string name="ar_cat_background">Akku im Hintergrund</string>
+    <string name="ar_cat_wakeups">Wecken und Wakelocks</string>
+    <string name="ar_cat_data">Daten im Hintergrund</string>
+    <string name="ar_cat_storage">Speicher</string>
+    <string name="ar_cat_crashes">Abstürze und Hänger</string>
+    <string name="ar_cat_sensors">Standort, Kamera, Mikrofon im Hintergrund</string>
+    <string name="ar_cat_interruptions">Störende Benachrichtigungen</string>
+
+    <string name="ar_v_screen">%1$s pro Stunde am Bildschirm</string>
+    <string name="ar_v_background">%1$s am Tag im Hintergrund</string>
+    <plurals name="ar_v_wakeups">
+        <item quantity="one">%1$d Weckung am Tag</item>
+        <item quantity="other">%1$d Weckungen am Tag</item>
+    </plurals>
+    <string name="ar_v_wakelock">Hielt das Handy %1$s am Tag wach</string>
+    <string name="ar_v_data">%1$s am Tag, während sie nicht am Bildschirm war</string>
+    <string name="ar_v_size">%1$s ohne Cache</string>
+    <plurals name="ar_v_growth">
+        <item quantity="one">Um %1$s gewachsen in %2$d Tag</item>
+        <item quantity="other">Um %1$s gewachsen in %2$d Tagen</item>
+    </plurals>
+    <string name="ar_v_crashes_none">Keine Abstürze oder Hänger in %1$d Tagen</string>
+    <plurals name="ar_v_crashes">
+        <item quantity="one">%1$d Absturz oder Hänger in %2$d Tagen</item>
+        <item quantity="other">%1$d Abstürze oder Hänger in %2$d Tagen</item>
+    </plurals>
+    <string name="ar_v_sensors_none">Keine Nutzung im Hintergrund in %1$d Tagen</string>
+    <plurals name="ar_v_sensors">
+        <item quantity="one">%1$d Nutzung im Hintergrund (%2$s) in %3$d Tagen</item>
+        <item quantity="other">%1$d Nutzungen im Hintergrund (%2$s) in %3$d Tagen</item>
+    </plurals>
+    <plurals name="ar_v_interruptions">
+        <item quantity="one">%1$d störende Benachrichtigung am Tag</item>
+        <item quantity="other">%1$d störende Benachrichtigungen am Tag</item>
+    </plurals>
+
+    <string name="ar_more_than" formatted="false">mehr als %1$d %% deiner Apps</string>
+    <string name="ar_more_than_all">mehr als alle deine anderen Apps</string>
+    <string name="ar_not_more">nicht mehr als deine anderen Apps</string>
+    <string name="ar_low">so oder so wenig</string>
+
+    <string name="ar_m_access">Keine Note: braucht den Nutzungszugriff</string>
+    <string name="ar_m_grant">Keine Note: braucht eine Freigabe auf der Pro-Seite</string>
+    <string name="ar_m_off">Keine Note: Die automatische Hintergrundmessung ist aus (Einstellungen)</string>
+    <string name="ar_m_unsupported">Keine Note: braucht Android 11 oder neuer</string>
+    <string name="ar_m_not_yet">Keine Note: noch nichts aufgezeichnet. Activity+ sammelt das, während es läuft.</string>
+    <string name="ar_m_days">Keine Note: noch zu wenige Tage (%1$d aufgezeichnet, %2$d nötig)</string>
+    <string name="ar_m_little_use">Keine Note: beim Messen unter %1$d min am Bildschirm, zu wenig für einen fairen Wert</string>
+    <string name="ar_m_new">Keine Note: diese Woche installiert, keine frühere Größe zum Vergleichen</string>
+    <string name="ar_m_apps">Keine Note: zu wenige Apps zum Vergleichen (%1$d andere mit Daten, %2$d nötig)</string>
+    <string name="ar_m_not_connected">Keine Note: in dieser Version nicht gemessen</string>
+
+    <string name="ar_scale" formatted="false">A: weniger als die Hälfte deiner Apps. B: bis 75 %. C: bis 90 %. D: bis 97 %. F: die obersten 3 %. Kleine Mengen sind immer A.</string>
+    <string name="ar_fair">Eine Note vergleicht, sie urteilt nicht: Eine Navi-App braucht den Standort, ein Spiel braucht Platz.</string>
+
+    <string name="ar_share_title">%1$s: Zeugnis</string>
+    <string name="ar_share_marks">Noten</string>
+    <string name="ar_share_unnamed">Diese App</string>
+    <string name="ar_share_footer">Activity+ für Android</string>
+</resources>
