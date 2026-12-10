@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Suivi de 72 heures des nouvelles apps sur la page Apps -->
+    <string name="prob_title">Suivi des nouvelles apps</string>
+    <string name="prob_caption">Observe les apps nouvellement installées pendant 72 heures. Le jour 1 (configuration) est mis à part afin que le bilan reflète le comportement stabilisé à partir du jour 2.</string>
+
+    <string name="prob_badge_checkin">Bilan</string>
+    <string name="prob_badge_quiet">Calme</string>
+    <string name="prob_badge_day">Jour %1$d sur 3</string>
+
+    <string name="prob_watching_summary">Observation de la configuration le jour 1 puis du comportement stabilisé ; le bilan s\'ouvre à 72 heures.</string>
+    <string name="prob_quiet_summary">Rien n\'est ressorti dans les signaux mesurés après le jour 1.</string>
+
+    <string name="prob_done">Terminé</string>
+    <string name="prob_done_a11y">Marquer le bilan de %1$s comme terminé</string>
+
+    <plurals name="prob_more">
+        <item quantity="one">et %1$d autre nouvelle app</item>
+        <item quantity="other">et %1$d autres nouvelles apps</item>
+    </plurals>
+
+    <string name="prob_pro_note">Les réveils en arrière-plan, wakelocks, batterie en arrière-plan et accès aux capteurs nécessitent la configuration Pro. Sans elle, seules les notifications et les données en arrière-plan sont vérifiées.</string>
+    <string name="prob_pro_action">Configurer Pro</string>
+
+    <plurals name="prob_flag_wakeups">
+        <item quantity="one">%1$d réveil/jour</item>
+        <item quantity="other">%1$d réveils/jour</item>
+    </plurals>
+    <string name="prob_flag_wakelock">a gardé le téléphone éveillé %1$s/jour</string>
+    <string name="prob_flag_battery">%1$s mAh/jour en arrière-plan</string>
+    <plurals name="prob_flag_sensor">
+        <item quantity="one">%1$d accès capteur en arrière-plan</item>
+        <item quantity="other">%1$d accès capteurs en arrière-plan</item>
+    </plurals>
+    <plurals name="prob_flag_crashes">
+        <item quantity="one">%1$d plantage ou blocage</item>
+        <item quantity="other">%1$d plantages ou blocages</item>
+    </plurals>
+    <plurals name="prob_flag_notifications">
+        <item quantity="one">%1$d notification qui interrompt/jour</item>
+        <item quantity="other">%1$d notifications qui interrompent/jour</item>
+    </plurals>
+    <string name="prob_flag_data">%1$s/jour en arrière-plan</string>
+</resources>

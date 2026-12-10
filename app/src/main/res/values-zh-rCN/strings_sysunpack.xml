@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Google Play 服务与 Android 系统 wakelock 拆解 (dumpsys batterystats -c) -->
+    <string name="sysunpack_title">系统与 Play 服务内部</string>
+    <string name="sysunpack_caption">自上次充电以来</string>
+    <string name="sysunpack_needs_grant">拆解自上次充电以来 Android 系统与 Google Play 服务内部是什么让 CPU 保持唤醒。需要在专业页面授予电脑权限。</string>
+    <string name="sysunpack_failed">当前无法读取 Android 的电池统计报告。</string>
+    <string name="sysunpack_quiet">自上次充电以来，Android 系统和 Google Play 服务几乎没有让手机保持唤醒（总计不到一分钟）。</string>
+    <string name="sysunpack_total">自上次充电以来保持唤醒</string>
+    <string name="sysunpack_split">Google Play 服务 %1$s · Android 系统 %2$s</string>
+    <string name="sysunpack_gms_only">Google Play 服务 %1$s</string>
+    <string name="sysunpack_system_only">Android 系统 %1$s</string>
+    <string name="sysunpack_duration_share">%1$s · %2$s</string>
+    <plurals name="sysunpack_more">
+        <item quantity="other">+ 另有 %d 个较小类别</item>
+    </plurals>
+    <string name="sysunpack_note">来自 Android 电池统计中自上次充电以来的部分 wakelock，按标签名称分组。未知标签按 Android 原名显示。Activity+ 绝不会自行更改设置。</string>
+
+    <!-- 类别标题 -->
+    <string name="sysunpack_area_location">位置与情境感知</string>
+    <string name="sysunpack_area_sync">账号与云端同步</string>
+    <string name="sysunpack_area_nearby">附近设备、蓝牙与投屏</string>
+    <string name="sysunpack_area_messaging">推送消息</string>
+    <string name="sysunpack_area_backup">备份、更新与优化</string>
+    <string name="sysunpack_area_telephony">移动网络与通话</string>
+    <string name="sysunpack_area_audio">音频与媒体</string>
+    <string name="sysunpack_area_other">其他系统标签</string>
+
+    <!-- 类别提示 -->
+    <string name="sysunpack_hint_location">位置请求、Wi-Fi/蓝牙扫描或活动识别。请检查位置服务以及始终允许定位的应用。</string>
+    <string name="sysunpack_hint_sync">账号、通讯录、日历、相册或云端硬盘的后台同步。请检查是否有卡住并反复重试的账号。</string>
+    <string name="sysunpack_hint_nearby">附近设备扫描、快速分享、快速配对、投屏或穿戴设备。如不使用，请检查蓝牙和附近扫描。</string>
+    <string name="sysunpack_hint_messaging">聊天和邮件应用的推送唤醒。数值偏高通常意味着通知频繁或信号较弱。</string>
+    <string name="sysunpack_hint_backup">云端备份、应用优化或系统更新。通常会自行完成，尤其是在充电时。</string>
+    <string name="sysunpack_hint_telephony">蜂窝无线电、基带与通话服务。在信号较弱的区域往往会上升。</string>
+    <string name="sysunpack_hint_audio">音频播放、媒体扫描或语音唤醒词监听。</string>
+    <string name="sysunpack_hint_other">不匹配任何已知类别的标签。</string>
+    <string name="sysunpack_hint_other_tag">未匹配到已知类别。耗时最长标签：%1$s</string>
+
+    <!-- 设置跳转按钮 -->
+    <string name="sysunpack_open_location">位置设置</string>
+    <string name="sysunpack_open_sync">账号同步设置</string>
+    <string name="sysunpack_open_nearby">蓝牙与附近设置</string>
+</resources>

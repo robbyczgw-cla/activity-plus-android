@@ -202,6 +202,8 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
                 Glance.CardId.PRO -> ProEntryCard(onPro)
             }
         }
+        item { SystemUnpackCard(onPro) }
+        item { OsUpdateCard() }
     }
 }
 

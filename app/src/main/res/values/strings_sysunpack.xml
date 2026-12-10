@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Google Play Services & Android System wakelock unpacker (dumpsys batterystats -c) -->
+    <string name="sysunpack_title">Inside System &amp; Play Services</string>
+    <string name="sysunpack_caption">Since last charge</string>
+    <string name="sysunpack_needs_grant">Breaks down what kept the CPU awake inside Android System and Google Play Services since the last charge. Needs the computer grant on the pro page.</string>
+    <string name="sysunpack_failed">Could not read Android\'s battery stats report right now.</string>
+    <string name="sysunpack_quiet">Android System and Google Play Services have barely kept the phone awake since the last charge (under a minute in total).</string>
+    <string name="sysunpack_total">Kept awake since last charge</string>
+    <string name="sysunpack_split">Google Play Services %1$s · Android System %2$s</string>
+    <string name="sysunpack_gms_only">Google Play Services %1$s</string>
+    <string name="sysunpack_system_only">Android System %1$s</string>
+    <string name="sysunpack_duration_share">%1$s · %2$s</string>
+    <plurals name="sysunpack_more">
+        <item quantity="one">+ %d smaller area</item>
+        <item quantity="other">+ %d smaller areas</item>
+    </plurals>
+    <string name="sysunpack_note">Partial wakelocks since the last charge from Android\'s battery stats, grouped by tag name. Unknown tags are shown as Android named them. Activity+ never changes settings itself.</string>
+
+    <!-- Area titles -->
+    <string name="sysunpack_area_location">Location &amp; context</string>
+    <string name="sysunpack_area_sync">Account &amp; cloud sync</string>
+    <string name="sysunpack_area_nearby">Nearby, Bluetooth &amp; Cast</string>
+    <string name="sysunpack_area_messaging">Push messaging</string>
+    <string name="sysunpack_area_backup">Backup, updates &amp; optimization</string>
+    <string name="sysunpack_area_telephony">Mobile network &amp; calls</string>
+    <string name="sysunpack_area_audio">Audio &amp; media</string>
+    <string name="sysunpack_area_other">Other system tags</string>
+
+    <!-- Area hints -->
+    <string name="sysunpack_hint_location">Location requests, Wi-Fi/Bluetooth scanning, or activity recognition. Check location services and apps allowed all the time.</string>
+    <string name="sysunpack_hint_sync">Background sync for accounts, contacts, calendar, Photos or Drive. Check accounts that are stuck retrying.</string>
+    <string name="sysunpack_hint_nearby">Nearby device scanning, Quick Share, Fast Pair, Cast or wearables. Check Bluetooth and nearby scanning if unused.</string>
+    <string name="sysunpack_hint_messaging">Push delivery wakes from messaging and mail apps. High totals usually reflect busy notifications or weak connectivity.</string>
+    <string name="sysunpack_hint_backup">Cloud backup, app optimization or system updates. Usually finishes on its own, especially while charging.</string>
+    <string name="sysunpack_hint_telephony">Cellular radio, modem and call services. Tends to climb in areas with weak signal.</string>
+    <string name="sysunpack_hint_audio">Audio playback, media scanning or voice wake-word listening.</string>
+    <string name="sysunpack_hint_other">Tags that do not match a known category.</string>
+    <string name="sysunpack_hint_other_tag">Not matched to a known category. Longest tag: %1$s</string>
+
+    <!-- Deep-link buttons -->
+    <string name="sysunpack_open_location">Location settings</string>
+    <string name="sysunpack_open_sync">Account sync settings</string>
+    <string name="sysunpack_open_nearby">Bluetooth &amp; nearby settings</string>
+</resources>

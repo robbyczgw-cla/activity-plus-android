@@ -49,12 +49,16 @@ import xyz.activityplus.android.data.ColorMode
 import xyz.activityplus.android.data.ExitStore
 import xyz.activityplus.android.data.MAX_STATUS_ITEMS
 import xyz.activityplus.android.data.NightStore
+import xyz.activityplus.android.data.OsUpdateLoader
+import xyz.activityplus.android.data.OsUpdateStore
 import xyz.activityplus.android.data.PowerRailStore
+import xyz.activityplus.android.data.ProbationLoader
 import xyz.activityplus.android.data.SelfCostStore
 import xyz.activityplus.android.data.SensorLogStore
 import xyz.activityplus.android.data.SpeedTestStore
 import xyz.activityplus.android.data.StatusItem
 import xyz.activityplus.android.data.StorageGrowthStore
+import xyz.activityplus.android.data.SystemUnpackLoader
 import xyz.activityplus.android.data.ThermalStore
 import xyz.activityplus.android.data.UpdateLoader
 import xyz.activityplus.android.data.UpdateLog
@@ -279,7 +283,7 @@ internal fun Toggle(title: String, hint: String?, value: Boolean, onChange: (Boo
 }
 
 private fun allHistoryBytes(context: android.content.Context): Long {
-    val files = Db.entries.map { it.file } + listOf("exits.db", "actions.db", "selfcost.db")
+    val files = Db.entries.map { it.file } + listOf("exits.db", "actions.db", "selfcost.db", OsUpdateStore.FILE)
     return files.sumOf { name ->
         val base = context.getDatabasePath(name)
         listOf(base, java.io.File(base.path + "-wal"), java.io.File(base.path + "-shm"))
@@ -297,17 +301,21 @@ private fun clearAllHistory(context: android.content.Context) {
         { if (ExitStore.exists(context)) ExitStore.get(context).clear() },
         { NightStore.ifExists(context)?.clear() },
         { UpdateLog.ifExists(context)?.clear() },
+        { OsUpdateStore.ifExists(context)?.clear() },
         { ThermalStore.ifExists(context)?.clear() },
         { if (SelfCostStore.exists(context)) SelfCostStore.get(context).clear() },
         { if (SensorLogStore.exists(context)) SensorLogStore.get(context).clear() },
         { if (StorageGrowthStore.exists(context)) StorageGrowthStore.get(context).clear() },
         { if (PowerRailStore.exists(context)) PowerRailStore.get(context).clear() },
         { SpeedTestStore.clear(context) },
+        { ProbationLoader.clear(context) },
     )
     stores.forEach { runCatching { it() } }
     WeeklyLoader.forget()
     UpdateLoader.forget()
     AppReportLoader.forget()
+    OsUpdateLoader.forget()
+    SystemUnpackLoader.forget()
 }
 
 private fun <T> List<T>.swap(a: Int, b: Int): List<T> {

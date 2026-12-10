@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- アプリ画面での新しいアプリの 72 時間観察 -->
+    <string name="prob_title">新しいアプリのチェック</string>
+    <string name="prob_caption">新しくインストールしたアプリを 72 時間見守ります。1 日目の初期設定は分けて扱い、2 日目以降の落ち着いた動作をチェックに反映します。</string>
+
+    <string name="prob_badge_checkin">チェック</string>
+    <string name="prob_badge_quiet">問題なし</string>
+    <string name="prob_badge_day">3 日中 %1$d 日目</string>
+
+    <string name="prob_watching_summary">1 日目は初期設定、それ以降は落ち着いた動作を観察し、72 時間後にチェックできるようになります。</string>
+    <string name="prob_quiet_summary">2 日目以降の計測シグナルで目立つ点はありませんでした。</string>
+
+    <string name="prob_done">完了</string>
+    <string name="prob_done_a11y">%1$s のチェックを完了にする</string>
+
+    <plurals name="prob_more">
+        <item quantity="other">ほか %1$d 件の新しいアプリ</item>
+    </plurals>
+
+    <string name="prob_pro_note">バックグラウンドのウェイクアップ、wakelock、バックグラウンドのバッテリー、センサーアクセスにはプロ設定が必要です。未設定の場合、通知とバックグラウンド通信のみ確認します。</string>
+    <string name="prob_pro_action">プロを設定</string>
+
+    <plurals name="prob_flag_wakeups">
+        <item quantity="other">ウェイクアップ %1$d 回/日</item>
+    </plurals>
+    <string name="prob_flag_wakelock">端末を起こし続けた時間 %1$s/日</string>
+    <string name="prob_flag_battery">バックグラウンドで %1$s mAh/日</string>
+    <plurals name="prob_flag_sensor">
+        <item quantity="other">バックグラウンドのセンサーアクセス %1$d 回</item>
+    </plurals>
+    <plurals name="prob_flag_crashes">
+        <item quantity="other">クラッシュまたはフリーズ %1$d 件</item>
+    </plurals>
+    <plurals name="prob_flag_notifications">
+        <item quantity="other">割り込み通知 %1$d 件/日</item>
+    </plurals>
+    <string name="prob_flag_data">バックグラウンドで %1$s/日</string>
+</resources>

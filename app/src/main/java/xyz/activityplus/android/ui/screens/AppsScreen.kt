@@ -103,6 +103,7 @@ fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
             return@Screen
         }
         item { ProEntryCard(onPro) }
+        item { NewAppProbationCard(onOpenApp = { selected = it }, onPro = onPro) }
         updates?.takeIf { it.changed.isNotEmpty() }?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }
         items(rows.take(80), key = { it.usage.pkg }) { row -> AppRowView(row, sort) { selected = row.usage.pkg } }
         updates?.takeIf { it.changed.isEmpty() }?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }

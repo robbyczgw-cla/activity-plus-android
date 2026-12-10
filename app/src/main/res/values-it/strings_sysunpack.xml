@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dettaglio wakelock di Google Play Services e Sistema Android (dumpsys batterystats -c) -->
+    <string name="sysunpack_title">In Sistema e Servizi Play</string>
+    <string name="sysunpack_caption">Dall\'ultima ricarica</string>
+    <string name="sysunpack_needs_grant">Analizza cosa ha tenuto sveglia la CPU in Sistema Android e Google Play Services dall\'ultima ricarica. Richiede l\'autorizzazione dal computer nella pagina pro.</string>
+    <string name="sysunpack_failed">Impossibile leggere il report delle statistiche batteria di Android in questo momento.</string>
+    <string name="sysunpack_quiet">Sistema Android e Google Play Services hanno tenuto sveglio il telefono a malapena dall\'ultima ricarica (meno di un minuto in totale).</string>
+    <string name="sysunpack_total">Tenuto sveglio dall\'ultima ricarica</string>
+    <string name="sysunpack_split">Google Play Services %1$s · Sistema Android %2$s</string>
+    <string name="sysunpack_gms_only">Google Play Services %1$s</string>
+    <string name="sysunpack_system_only">Sistema Android %1$s</string>
+    <string name="sysunpack_duration_share">%1$s · %2$s</string>
+    <plurals name="sysunpack_more">
+        <item quantity="one">+ %d area minore</item>
+        <item quantity="other">+ %d aree minori</item>
+    </plurals>
+    <string name="sysunpack_note">Wakelock parziali dall\'ultima ricarica provenienti dalle statistiche batteria di Android, raggruppati per nome tag. I tag sconosciuti sono mostrati come li chiama Android. Activity+ non modifica mai le impostazioni da solo.</string>
+
+    <!-- Titoli delle aree -->
+    <string name="sysunpack_area_location">Posizione e contesto</string>
+    <string name="sysunpack_area_sync">Sincronizzazione account e cloud</string>
+    <string name="sysunpack_area_nearby">Nelle vicinanze, Bluetooth e Cast</string>
+    <string name="sysunpack_area_messaging">Messaggistica push</string>
+    <string name="sysunpack_area_backup">Backup, aggiornamenti e ottimizzazione</string>
+    <string name="sysunpack_area_telephony">Rete mobile e chiamate</string>
+    <string name="sysunpack_area_audio">Audio e contenuti multimediali</string>
+    <string name="sysunpack_area_other">Altri tag di sistema</string>
+
+    <!-- Suggerimenti -->
+    <string name="sysunpack_hint_location">Richieste di posizione, scansione Wi-Fi/Bluetooth o riconoscimento dell\'attività. Controlla i servizi di localizzazione e le app consentite sempre.</string>
+    <string name="sysunpack_hint_sync">Sincronizzazione in background per account, contatti, calendario, Foto o Drive. Controlla gli account bloccati che continuano a riprovare.</string>
+    <string name="sysunpack_hint_nearby">Ricerca di dispositivi vicini, Quick Share, Fast Pair, Cast o dispositivi indossabili. Controlla Bluetooth e ricerca nelle vicinanze se non li usi.</string>
+    <string name="sysunpack_hint_messaging">Risvegli per consegna push da app di messaggistica ed e-mail. Valori alti riflettono spesso molte notifiche o segnale debole.</string>
+    <string name="sysunpack_hint_backup">Backup nel cloud, ottimizzazione delle app o aggiornamenti di sistema. Di solito si completa da solo, soprattutto durante la ricarica.</string>
+    <string name="sysunpack_hint_telephony">Radio cellulare, modem e servizi di chiamata. Tende a salire nelle zone con segnale debole.</string>
+    <string name="sysunpack_hint_audio">Riproduzione audio, scansione multimediale o ascolto della parola di attivazione vocale.</string>
+    <string name="sysunpack_hint_other">Tag che non corrispondono a una categoria nota.</string>
+    <string name="sysunpack_hint_other_tag">Nessuna categoria nota corrispondente. Tag più lungo: %1$s</string>
+
+    <!-- Collegamenti alle impostazioni -->
+    <string name="sysunpack_open_location">Impostazioni posizione</string>
+    <string name="sysunpack_open_sync">Impostazioni sincronizzazione account</string>
+    <string name="sysunpack_open_nearby">Impostazioni Bluetooth e vicinanze</string>
+</resources>

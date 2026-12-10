@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.core.ForegroundTracker
 import xyz.activityplus.android.core.UpdateDetect
+import xyz.activityplus.android.data.OsUpdateStore
 import xyz.activityplus.android.data.UpdateLog
 import java.time.Instant
 import java.time.LocalDate
@@ -106,6 +107,7 @@ class UpdateRecorder(private val context: Context, private val scope: CoroutineS
                 log.save(UpdateDetect.detect(log.known(), now, nowMillis), now)
                 val today = Instant.ofEpochMilli(nowMillis).atZone(ZoneId.systemDefault()).toLocalDate()
                 log.prune(nowMillis, today.minusDays(30).toString())
+                runCatching { OsUpdateStore.get(context).recordIfChanged(OsUpdateStore.currentBuild(context), nowMillis) }
                 lastScan = nowMillis
             } finally {
                 scanning.set(false)

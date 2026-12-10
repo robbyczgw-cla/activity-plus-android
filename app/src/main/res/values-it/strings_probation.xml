@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Periodo di osservazione di 72 ore per le nuove app nella schermata App -->
+    <string name="prob_title">Controllo nuove app</string>
+    <string name="prob_caption">Osserva le app appena installate per 72 ore. Il giorno 1 (configurazione) viene tenuto separato così che il controllo rifletta il comportamento stabile dal giorno 2 in poi.</string>
+
+    <string name="prob_badge_checkin">Controllo</string>
+    <string name="prob_badge_quiet">Tranquilla</string>
+    <string name="prob_badge_day">Giorno %1$d di 3</string>
+
+    <string name="prob_watching_summary">Osservazione della configurazione il giorno 1 e del comportamento stabile dopo; il controllo si apre dopo 72 ore.</string>
+    <string name="prob_quiet_summary">Nulla di rilevante nei segnali misurati dopo il giorno 1.</string>
+
+    <string name="prob_done">Fatto</string>
+    <string name="prob_done_a11y">Segna come completato il controllo per %1$s</string>
+
+    <plurals name="prob_more">
+        <item quantity="one">e %1$d altra nuova app</item>
+        <item quantity="other">e %1$d altre nuove app</item>
+    </plurals>
+
+    <string name="prob_pro_note">Risvegli in background, wakelock, batteria in background e accessi ai sensori richiedono la configurazione Pro. Senza di essa vengono controllati solo notifiche e dati in background.</string>
+    <string name="prob_pro_action">Configura Pro</string>
+
+    <plurals name="prob_flag_wakeups">
+        <item quantity="one">%1$d risveglio/giorno</item>
+        <item quantity="other">%1$d risvegli/giorno</item>
+    </plurals>
+    <string name="prob_flag_wakelock">ha tenuto sveglio il telefono %1$s/giorno</string>
+    <string name="prob_flag_battery">%1$s mAh/giorno in background</string>
+    <plurals name="prob_flag_sensor">
+        <item quantity="one">%1$d accesso ai sensori in background</item>
+        <item quantity="other">%1$d accessi ai sensori in background</item>
+    </plurals>
+    <plurals name="prob_flag_crashes">
+        <item quantity="one">%1$d crash o blocco</item>
+        <item quantity="other">%1$d crash o blocchi</item>
+    </plurals>
+    <plurals name="prob_flag_notifications">
+        <item quantity="one">%1$d notifica che disturba/giorno</item>
+        <item quantity="other">%1$d notifiche che disturbano/giorno</item>
+    </plurals>
+    <string name="prob_flag_data">%1$s/giorno in background</string>
+</resources>

@@ -38,8 +38,10 @@ import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.core.HistoryEvents
 import xyz.activityplus.android.core.HistoryEvents.Event
 import xyz.activityplus.android.core.HistoryEvents.Kind
+import xyz.activityplus.android.core.OsUpdate
 import xyz.activityplus.android.data.ActionLog
 import xyz.activityplus.android.data.ExitStore
+import xyz.activityplus.android.data.OsUpdateStore
 import xyz.activityplus.android.data.ThermalStore
 import xyz.activityplus.android.data.UpdateLog
 import xyz.activityplus.android.service.ExitLogSampler
@@ -69,11 +71,12 @@ fun loadHistoryEvents(context: Context, from: Long, to: Long): HistoryEventData 
         else -> CrashAccess.OK
     }
     val updates = UpdateLog.ifExists(context)?.events(from).orEmpty()
+    val osUpdates = OsUpdateStore.ifExists(context)?.between(from, to).orEmpty()
     val thermal = ThermalStore.ifExists(context)?.events(from).orEmpty()
     // Rows written before the grant was taken back are still true, so they are shown when present.
     val exits = if (crashes != CrashAccess.UNSUPPORTED && ExitStore.exists(context)) ExitStore.get(context).between(from, to) else emptyList()
     val actions = if (ActionLog.exists(context)) ActionLog.get(context).between(from, to).map { HistoryEvents.Action(it.time, it.pkg, it.kind) } else emptyList()
-    return HistoryEventData(HistoryEvents.collect(from, to, updates, thermal, exits, actions), crashes)
+    return HistoryEventData(HistoryEvents.collect(from, to, updates, thermal, exits, actions, osUpdates), crashes)
 }
 
 /** How many rows the list shows before "and N more"; the chart's markers hold the rest. */
@@ -221,6 +224,16 @@ fun eventSentence(context: Context, e: Event): String {
     return when (e) {
         is HistoryEvents.Update -> UpdateText.version(e.versionName)
             ?.let { context.getString(R.string.hev_update, app, it) } ?: context.getString(R.string.hev_update_nov, app)
+        is HistoryEvents.SystemUpdate -> when (e.update.kind) {
+            OsUpdate.Kind.ANDROID_VERSION -> if (e.update.oldValue != null) {
+                context.getString(R.string.osu_kind_android_from, e.update.oldValue, e.update.newValue)
+            } else {
+                context.getString(R.string.osu_kind_android, e.update.newValue)
+            }
+            OsUpdate.Kind.SECURITY_PATCH -> context.getString(R.string.osu_kind_patch, e.update.newValue)
+            OsUpdate.Kind.SYSTEM_BUILD -> context.getString(R.string.osu_kind_build, e.update.newValue)
+            OsUpdate.Kind.PLAY_SYSTEM -> context.getString(R.string.osu_kind_play)
+        }
         is HistoryEvents.Heat -> {
             val duration = Format.duration(e.durationMillis / 1000)
             when {

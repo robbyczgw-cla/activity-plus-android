@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Desglose de wakelocks de Servicios de Google Play y Sistema Android (dumpsys batterystats -c) -->
+    <string name="sysunpack_title">En Sistema y Servicios de Play</string>
+    <string name="sysunpack_caption">Desde la última carga</string>
+    <string name="sysunpack_needs_grant">Desglosa qué mantuvo despierta la CPU dentro de Sistema Android y Servicios de Google Play desde la última carga. Necesita el permiso desde el ordenador en la página pro.</string>
+    <string name="sysunpack_failed">No se pudo leer el informe de estadísticas de batería de Android ahora mismo.</string>
+    <string name="sysunpack_quiet">Sistema Android y Servicios de Google Play apenas han mantenido despierto el teléfono desde la última carga (menos de un minuto en total).</string>
+    <string name="sysunpack_total">Mantenido despierto desde la última carga</string>
+    <string name="sysunpack_split">Servicios de Google Play %1$s · Sistema Android %2$s</string>
+    <string name="sysunpack_gms_only">Servicios de Google Play %1$s</string>
+    <string name="sysunpack_system_only">Sistema Android %1$s</string>
+    <string name="sysunpack_duration_share">%1$s · %2$s</string>
+    <plurals name="sysunpack_more">
+        <item quantity="one">+ %d área menor</item>
+        <item quantity="other">+ %d áreas menores</item>
+    </plurals>
+    <string name="sysunpack_note">Wakelocks parciales desde la última carga procedentes de las estadísticas de batería de Android, agrupados por nombre de etiqueta. Las etiquetas desconocidas se muestran tal como las nombra Android. Activity+ nunca cambia ajustes por sí mismo.</string>
+
+    <!-- Títulos de áreas -->
+    <string name="sysunpack_area_location">Ubicación y contexto</string>
+    <string name="sysunpack_area_sync">Sincronización de cuentas y nube</string>
+    <string name="sysunpack_area_nearby">Dispositivos cercanos, Bluetooth y Cast</string>
+    <string name="sysunpack_area_messaging">Mensajería push</string>
+    <string name="sysunpack_area_backup">Copia de seguridad, actualizaciones y optimización</string>
+    <string name="sysunpack_area_telephony">Red móvil y llamadas</string>
+    <string name="sysunpack_area_audio">Audio y multimedia</string>
+    <string name="sysunpack_area_other">Otras etiquetas del sistema</string>
+
+    <!-- Indicaciones -->
+    <string name="sysunpack_hint_location">Solicitudes de ubicación, búsqueda de Wi-Fi/Bluetooth o reconocimiento de actividad. Revisa los servicios de ubicación y las apps con permiso todo el tiempo.</string>
+    <string name="sysunpack_hint_sync">Sincronización en segundo plano de cuentas, contactos, calendario, Fotos o Drive. Revisa las cuentas que se hayan quedado atascadas reintentando.</string>
+    <string name="sysunpack_hint_nearby">Búsqueda de dispositivos cercanos, Quick Share, Fast Pair, Cast o wearables. Revisa el Bluetooth y la búsqueda cercana si no los usas.</string>
+    <string name="sysunpack_hint_messaging">Despertares por entrega push de apps de mensajería y correo. Los totales altos suelen reflejar muchas notificaciones o señal débil.</string>
+    <string name="sysunpack_hint_backup">Copia de seguridad en la nube, optimización de apps o actualizaciones del sistema. Suele terminar por sí solo, sobre todo al cargar.</string>
+    <string name="sysunpack_hint_telephony">Radio móvil, módem y servicios de llamadas. Suele subir en zonas con señal débil.</string>
+    <string name="sysunpack_hint_audio">Reproducción de audio, escaneo multimedia o escucha de palabra de activación por voz.</string>
+    <string name="sysunpack_hint_other">Etiquetas que no coinciden con ninguna categoría conocida.</string>
+    <string name="sysunpack_hint_other_tag">No coincide con ninguna categoría conocida. Etiqueta más larga: %1$s</string>
+
+    <!-- Enlaces a ajustes -->
+    <string name="sysunpack_open_location">Ajustes de ubicación</string>
+    <string name="sysunpack_open_sync">Ajustes de sincronización</string>
+    <string name="sysunpack_open_nearby">Ajustes de Bluetooth y cercanía</string>
+</resources>
