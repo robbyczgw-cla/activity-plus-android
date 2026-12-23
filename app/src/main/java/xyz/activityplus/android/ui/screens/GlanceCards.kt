@@ -1,5 +1,10 @@
 package xyz.activityplus.android.ui.screens
 
+import androidx.compose.foundation.layout.widthIn
+import xyz.activityplus.android.ui.components.cardEdge
+import xyz.activityplus.android.ui.components.RowShape
+import xyz.activityplus.android.ui.components.IconTile
+import xyz.activityplus.android.ui.components.LinkCard
 import android.content.Context
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
@@ -11,9 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -54,13 +57,13 @@ import xyz.activityplus.android.ui.AppIcon
 import xyz.activityplus.android.ui.FindingText
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
+import xyz.activityplus.android.ui.components.Chevron
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.SectionTitle
 import xyz.activityplus.android.ui.rememberLoaded
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
-import xyz.activityplus.android.ui.theme.forGraphic
 import xyz.activityplus.android.ui.theme.forText
 import java.time.LocalTime
 
@@ -213,34 +216,34 @@ private fun GlanceRow(line: Glance.Line, fahrenheit: Boolean, onTarget: (Glance.
         is Glance.Line.Night -> {
             label = stringResource(R.string.bg_night_title)
             main = nightText(context, line.fact)
-            leading = { Icon(Icons.Outlined.Bedtime, null, tint = (if (line.good) Metric.Energy else Metric.Warn).forGraphic()) }
+            leading = { IconTile(Icons.Outlined.Bedtime, if (line.good) Metric.Energy else Metric.Warn) }
         }
         is Glance.Line.TopApp -> {
             label = stringResource(R.string.glance_label_top)
             main = appName(context, line.fact.pkg, emptyMap()) + " · " + Format.energy(line.fact.mwh)
-            leading = { AppIcon(line.fact.pkg, 28.dp) }
+            leading = { AppIcon(line.fact.pkg, 36.dp) }
         }
         is Glance.Line.Heads -> {
             label = stringResource(R.string.glance_label_heads)
             main = FindingText.of(context, line.finding, fahrenheit).title
-            leading = { Icon(Icons.Outlined.WarningAmber, null, tint = Metric.Warn.forGraphic()) }
+            leading = { IconTile(Icons.Outlined.WarningAmber, Metric.Warn) }
         }
         is Glance.Line.Unusual -> {
             label = stringResource(R.string.glance_label_heads)
             main = stringResource(R.string.glance_unusual, appName(context, line.pkg, emptyMap()))
-            leading = { Icon(Icons.Outlined.WarningAmber, null, tint = Metric.Warn.forGraphic()) }
+            leading = { IconTile(Icons.Outlined.WarningAmber, Metric.Warn) }
         }
     }
     Row(
         Modifier.fillMaxWidth().clickable { onTarget(line.target) }.padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(Modifier.width(52.dp), verticalAlignment = Alignment.CenterVertically) { leading() }
+        Row(Modifier.widthIn(min = 48.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) { leading() }
         Column(Modifier.weight(1f)) {
             Note(label)
             Text(main, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
+        Chevron()
     }
 }
 
@@ -316,8 +319,9 @@ private fun QuietRow(card: CardId, quiet: Glance.Quiet, expandable: Boolean, ope
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RowShape)
             .background(LocalSurfaces.current.card)
+            .cardEdge(RowShape)
             .let { if (expandable) it.clickable(onClick = onClick) else it }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -387,16 +391,4 @@ fun CardVisibilityCard(settings: Settings) {
 
 /** A hidden page on the Overview: title, one line of what is there, and a chevron. */
 @Composable
-fun EntryCard(icon: ImageVector, tint: Color, title: String, caption: String, onClick: () -> Unit) {
-    Card(onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = tint)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                Note(caption)
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
-        }
-    }
-}
+fun EntryCard(icon: ImageVector, tint: Color, title: String, caption: String, onClick: () -> Unit) = LinkCard(icon, tint, title, caption, onClick)

@@ -1,16 +1,17 @@
 package xyz.activityplus.android.ui.screens
 
-import androidx.compose.foundation.background
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.ErrorOutline
+import xyz.activityplus.android.ui.components.IconTile
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Refresh
@@ -27,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -81,8 +81,8 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
             result.isEmpty() -> item {
                 Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Outlined.CheckCircle, null, tint = Metric.Energy)
-                        Spacer(Modifier.width(10.dp))
+                        IconTile(Icons.Outlined.CheckCircle, Metric.Energy)
+                        Spacer(Modifier.width(12.dp))
                         Text(stringResource(R.string.diag_fine_title), style = MaterialTheme.typography.titleMedium)
                     }
                     Spacer(Modifier.height(6.dp))
@@ -93,7 +93,7 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
                 val t = FindingText.of(context, f, settings.fahrenheit)
                 Card {
                     Row(verticalAlignment = Alignment.Top) {
-                        // The colour alone says how serious it is, so the dot carries the word for a screen reader.
+                        // Icon and colour say how serious it is; a screen reader gets the word.
                         val severity = stringResource(
                             when (f.severity) {
                                 Diagnosis.Severity.BAD -> R.string.a11y_severity_bad
@@ -101,16 +101,14 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
                                 Diagnosis.Severity.INFO -> R.string.a11y_severity_info
                             }
                         )
-                        Box(
-                            Modifier.padding(top = 7.dp).size(10.dp).semantics { contentDescription = severity }.clip(CircleShape).background(
-                                when (f.severity) {
-                                    Diagnosis.Severity.BAD -> Metric.Heat
-                                    Diagnosis.Severity.WARN -> Metric.Warn
-                                    Diagnosis.Severity.INFO -> Metric.Cpu
-                                }
-                            )
-                        )
-                        Spacer(Modifier.width(10.dp))
+                        Box(Modifier.semantics { contentDescription = severity }) {
+                            when (f.severity) {
+                                Diagnosis.Severity.BAD -> IconTile(Icons.Outlined.ErrorOutline, Metric.Heat)
+                                Diagnosis.Severity.WARN -> IconTile(Icons.Outlined.WarningAmber, Metric.Warn)
+                                Diagnosis.Severity.INFO -> IconTile(Icons.Outlined.Info, Metric.Cpu)
+                            }
+                        }
+                        Spacer(Modifier.width(12.dp))
                         Column {
                             Text(t.title, style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.height(4.dp))

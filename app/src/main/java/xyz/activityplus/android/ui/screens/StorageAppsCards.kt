@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.os.Process
 import android.os.storage.StorageManager
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,6 +40,7 @@ import xyz.activityplus.android.core.readStorage
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.AppIcon
 import xyz.activityplus.android.ui.components.Card
+import xyz.activityplus.android.ui.components.Chips
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.SegmentBar

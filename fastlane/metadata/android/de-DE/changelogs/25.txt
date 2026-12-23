@@ -1,0 +1,6 @@
+0.8.0 Test
+• Frischerer Look: Akku-Ring, klarere Karten, Listen und Diagramme
+• Einblick in System & Play-Dienste: was das Handy wirklich wach hielt
+• Systemupdate: Akku, Schlaf und Hitze vorher und nachher
+• Neue Apps nach 72 Stunden im Check, mit Hinweis, wenn etwas auffällt
+• Ungewöhnlicher Datenverbrauch und Bildschirmzeit pro App

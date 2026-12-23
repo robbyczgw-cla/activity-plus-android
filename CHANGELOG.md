@@ -2,6 +2,7 @@
 
 ## 0.8.0 (in testing)
 
+- **A fresher look:** the charge level as a ring on the Battery page, a clearer verdict on the overview, icons on coloured tiles, app lists as one card with a bar that compares the apps, filters on a single line, and a time range switch where the choice is easy to see. The history chart now has a readable scale. Light and dark theme, contrast checked
 - **Inside System & Play Services:** breaks down what kept the phone awake inside "Android System" and "Google Play Services" since the last charge: sleep upkeep (Doze), push messages, location, sync, security checks, diagnostics, and jobs of other apps that hide inside the system, with the app's name. Shown as a share of the time on battery; tap an area for the longest wakelocks and the matching settings page. Account names in sync tags are cut off (computer grant)
 - **System update:** notices Android versions, security patches and Google Play system updates and compares battery, sleep and heat before and after. The first 3 days, when Android re-optimizes apps, are left out; metrics without enough days are not called unchanged. System updates are also marked on the history chart
 - **New apps check-in:** watches a newly installed app for 72 hours, keeps the setup day apart, then says what stands out, or which signals were checked and quiet. An app nothing could be measured for is not called quiet

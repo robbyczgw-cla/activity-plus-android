@@ -1,12 +1,17 @@
 package xyz.activityplus.android.ui.screens
 
+import xyz.activityplus.android.ui.components.LARGE_TEXT
+import xyz.activityplus.android.ui.components.TileHeader
+import androidx.compose.ui.platform.LocalDensity
+import xyz.activityplus.android.ui.components.HeroBanner
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.WarningAmber
 import android.content.Context
 import android.content.Intent
 import android.net.VpnService
 import android.os.Build
 import android.provider.Settings
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,9 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -28,8 +31,6 @@ import androidx.compose.material.icons.outlined.SdStorage
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,13 +39,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.LaunchedEffect
@@ -72,7 +70,6 @@ import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Badge
 import xyz.activityplus.android.ui.components.BigValue
 import xyz.activityplus.android.ui.components.Card
-import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Meter
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.Sparkline
@@ -84,8 +81,6 @@ import xyz.activityplus.android.ui.rememberLoaded
 import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.rememberUsageAccess
-import xyz.activityplus.android.ui.theme.BannerBrush
-import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
 import kotlin.math.abs
 
@@ -230,51 +225,37 @@ private fun verdictFinding(findings: List<Diagnosis.Finding>): Diagnosis.Finding
 private fun Verdict(findings: List<Diagnosis.Finding>, data: AppsData?, fahrenheit: Boolean, onOpen: (Tab) -> Unit) {
     val context = LocalContext.current
     val top = verdictFinding(findings)
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(BannerBrush)
-            .clickable(onClickLabel = stringResource(R.string.a11y_open_diagnosis), role = Role.Button) { onOpen(Tab.DIAGNOSIS) }
-            .padding(18.dp)
-    ) {
-        Column {
-            Text(
-                stringResource(R.string.verdict_question),
-                color = Color.White,
-                style = MaterialTheme.typography.labelLarge,
-            )
-            Spacer(Modifier.height(6.dp))
-            if (top != null) {
-                val t = FindingText.of(context, top, fahrenheit)
-                Text(t.title, color = Color.White, style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(4.dp))
-                Text(t.body, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
-                if (findings.size > 1) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        context.resources.getQuantityString(R.plurals.verdict_more, findings.size - 1, findings.size - 1),
-                        color = Color.White, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            } else {
-                Text(stringResource(R.string.verdict_fine), color = Color.White, style = MaterialTheme.typography.titleLarge)
-                val busiest = data?.energy?.filterKeys { !it.startsWith("#") && it != context.packageName }?.maxByOrNull { it.value.first }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    if (busiest != null) stringResource(
-                        R.string.verdict_fine_busiest, appName(context, busiest.key, data.labels),
-                        Format.energy(busiest.value.first).toString(),
-                    ) else stringResource(R.string.verdict_fine_body),
-                    color = Color.White, style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
+    val label = stringResource(R.string.verdict_question)
+    val open = { onOpen(Tab.DIAGNOSIS) }
+    if (top != null) {
+        val t = FindingText.of(context, top, fahrenheit)
+        val icon = if (top.severity >= Diagnosis.Severity.WARN) Icons.Outlined.WarningAmber else Icons.Outlined.Insights
+        val more = findings.size - 1
+        HeroBanner(
+            label, t.title, icon, body = t.body,
+            footer = if (more > 0) context.resources.getQuantityString(R.plurals.verdict_more, more, more) else null,
+            onClickLabel = stringResource(R.string.a11y_open_diagnosis), onClick = open,
+        )
+    } else {
+        val busiest = data?.energy?.filterKeys { !it.startsWith("#") && it != context.packageName }?.maxByOrNull { it.value.first }
+        HeroBanner(
+            label, stringResource(R.string.verdict_fine), Icons.Outlined.CheckCircle,
+            body = if (busiest != null) stringResource(
+                R.string.verdict_fine_busiest, appName(context, busiest.key, data.labels),
+                Format.energy(busiest.value.first).toString(),
+            ) else stringResource(R.string.verdict_fine_body),
+            onClickLabel = stringResource(R.string.a11y_open_diagnosis), onClick = open,
+        )
     }
 }
 
 @Composable
 private fun CardRow(left: @Composable () -> Unit, right: @Composable () -> Unit) {
+    // Large text needs the whole width: in half of it titles and values were cut.
+    if (LocalDensity.current.fontScale >= LARGE_TEXT) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { left(); right() }
+        return
+    }
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.weight(1f).fillMaxHeight()) { left() }
         Box(Modifier.weight(1f).fillMaxHeight()) { right() }
@@ -287,8 +268,8 @@ private fun MetricCard(
     content: @Composable () -> Unit,
 ) {
     Card(Modifier.fillMaxWidth().fillMaxHeight(), onClick = onClick) {
-        CardHeader(title, color, icon, caption)
-        Spacer(Modifier.height(8.dp))
+        TileHeader(title, color, icon, caption)
+        Spacer(Modifier.height(12.dp))
         content()
     }
 }
@@ -310,9 +291,9 @@ private fun BatteryCard(s: Snapshot, series: Monitor.Series, fahrenheit: Boolean
                 else -> stringResource(R.string.battery_on_adapter)
             }
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Sparkline(
-            series.power.map { it?.let { p -> abs(p) } }, Metric.Energy, height = 36.dp,
+            series.power.map { it?.let { p -> abs(p) } }, Metric.Energy, height = 44.dp,
             label = stringResource(R.string.a11y_series_power), format = { Format.watts(it).toString() },
         )
         Spacer(Modifier.height(6.dp))
@@ -335,9 +316,9 @@ private fun MemoryCard(s: Snapshot, series: Monitor.Series, onClick: () -> Unit)
             }
         }
         Note(stringResource(R.string.memory_in_use))
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Sparkline(
-            series.memory, Metric.Memory, height = 36.dp, max = 1.0,
+            series.memory, Metric.Memory, height = 44.dp, max = 1.0,
             label = stringResource(R.string.a11y_series_memory), format = { Format.percent(it) },
         )
         Spacer(Modifier.height(6.dp))
@@ -364,9 +345,9 @@ private fun NetworkCard(s: Snapshot, series: Monitor.Series, bits: Boolean, onCl
     ) {
         BigValue(Format.rate(n.rxBytesPerSecond, bits))
         Note(stringResource(R.string.net_down))
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Sparkline(
-            series.rx, Metric.Network, height = 36.dp,
+            series.rx, Metric.Network, height = 44.dp,
             label = stringResource(R.string.a11y_series_download), format = { Format.rate(it, bits).toString() },
         )
         Spacer(Modifier.height(6.dp))
@@ -384,9 +365,10 @@ private fun StorageCard(s: Snapshot, onClick: () -> Unit) {
     ) {
         BigValue(Format.bytes(st.freeBytes))
         Note(stringResource(R.string.storage_free))
-        Spacer(Modifier.height(14.dp))
-        Meter(1 - st.freeFraction, if (st.freeFraction < 0.1) Metric.Heat else Metric.Disk, label = stringResource(R.string.item_storage_used))
-        Spacer(Modifier.height(10.dp))
+        // As tall as the charts next to it, so the lines below stand on one level.
+        Spacer(Modifier.height(26.dp))
+        Meter(1 - st.freeFraction, if (st.freeFraction < 0.1) Metric.Heat else Metric.Disk, height = 10.dp, label = stringResource(R.string.item_storage_used))
+        Spacer(Modifier.height(22.dp))
         StatLine(stringResource(R.string.storage_used), Format.bytes(st.usedBytes).toString())
     }
 }

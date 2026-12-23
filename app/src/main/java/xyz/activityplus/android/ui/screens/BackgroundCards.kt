@@ -1,5 +1,6 @@
 package xyz.activityplus.android.ui.screens
 
+import xyz.activityplus.android.ui.components.LinkCard
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -106,17 +106,10 @@ fun BackgroundUnavailableCard(onPro: () -> Unit) {
 /** Without the grant a hint that opens the pro page; with it the setting is off, which the user chose. */
 @Composable
 fun BackgroundUnavailableContent(grant: Boolean, onPro: () -> Unit) {
-    Card(onClick = if (grant) null else onPro) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.History, null, tint = Metric.Energy)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.bg_today_title), style = MaterialTheme.typography.titleMedium)
-                Note(stringResource(if (grant) R.string.es_bg_off else R.string.es_bg_hint))
-            }
-            if (!grant) Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
-        }
-    }
+    LinkCard(
+        Icons.Outlined.History, Metric.Energy, stringResource(R.string.bg_today_title),
+        stringResource(if (grant) R.string.es_bg_off else R.string.es_bg_hint), if (grant) null else onPro,
+    )
 }
 
 @Composable

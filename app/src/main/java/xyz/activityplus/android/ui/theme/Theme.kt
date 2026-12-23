@@ -47,6 +47,16 @@ val BannerBrush = Brush.linearGradient(listOf(BannerStart, BannerEnd))
 /** Primary on the light theme: the Cpu blue is 4.4:1 on white, which is short for button text; this is 5.4:1. */
 internal val LightPrimary = Color(0xFF335DEB)
 
+/** What is selected (navigation, time range): a tint of the primary colour and the text on it. */
+internal val LightSelected = Color(0xFFDAE3FF)
+internal val LightOnSelected = Color(0xFF2443B8)
+internal val DarkSelected = Color(0xFF2E3A78)
+internal val DarkOnSelected = Color(0xFFCBD5FF)
+
+/** Primary on the dark theme, and the text on a filled button or pill in it. */
+internal val DarkPrimary = Color(0xFF6E8BFF)
+internal val DarkOnPrimary = Color(0xFF0B0E22)
+
 @Immutable
 data class Surfaces(
     val background: Color,
@@ -64,7 +74,7 @@ internal val DarkSurfaces = Surfaces(
     background = Color(0xFF0E1024),
     card = Color(0xFF171A33),
     cardRaised = Color(0xFF22264A),
-    line = Color(0x1FFFFFFF),
+    line = Color(0x17FFFFFF),
     muted = Color(0xFF9AA0BC),
 )
 
@@ -72,7 +82,7 @@ internal val LightSurfaces = Surfaces(
     background = Color(0xFFEDF0F6),
     card = Color(0xFFFFFFFF),
     cardRaised = Color(0xFFE2E7F1),
-    line = Color(0x1F15172B),
+    line = Color(0x1715172B),
     muted = Color(0xFF555B75),
 )
 
@@ -96,14 +106,19 @@ private fun typography(base: Typography = Typography()) = base.copy(
 )
 
 /** Big numbers on cards: "30%", "27.7 GB". */
-val ValueStyle = TextStyle(fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 34.sp)
+val ValueStyle = TextStyle(fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 34.sp, fontFeatureSettings = "tnum")
 
 @Composable
 fun ActivityPlusTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val surfaces = if (dark) DarkSurfaces else LightSurfaces
     val scheme = if (dark) {
         darkColorScheme(
-            primary = Color(0xFF6E8BFF),
+            primary = DarkPrimary,
+            onPrimary = DarkOnPrimary,
+            primaryContainer = DarkSelected,
+            onPrimaryContainer = DarkOnSelected,
+            secondaryContainer = DarkSelected,
+            onSecondaryContainer = DarkOnSelected,
             secondary = Metric.Memory,
             background = surfaces.background,
             surface = surfaces.background,
@@ -117,6 +132,11 @@ fun ActivityPlusTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composabl
     } else {
         lightColorScheme(
             primary = LightPrimary,
+            onPrimary = Color.White,
+            primaryContainer = LightSelected,
+            onPrimaryContainer = LightOnSelected,
+            secondaryContainer = LightSelected,
+            onSecondaryContainer = LightOnSelected,
             secondary = Metric.Memory,
             background = surfaces.background,
             surface = surfaces.background,

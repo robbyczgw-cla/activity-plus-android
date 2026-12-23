@@ -1,6 +1,8 @@
 package xyz.activityplus.android.ui.screens
 
-import androidx.compose.foundation.clickable
+import xyz.activityplus.android.ui.components.ScrollChips
+import xyz.activityplus.android.ui.components.Segmented
+import xyz.activityplus.android.ui.components.Meter
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Button
@@ -104,8 +105,9 @@ fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
         }
         item {
             Column {
-                Chips(listOf(1, 7), days, { if (it == 1) stringResource(R.string.range_today) else stringResource(R.string.range_7d) }) { days = it }
-                Chips(AppSort.entries, sort, { sortLabel(it) }) { sort = it }
+                Segmented(listOf(1, 7), days, { if (it == 1) stringResource(R.string.range_today) else stringResource(R.string.range_7d) }) { days = it }
+                Spacer(Modifier.height(6.dp))
+                ScrollChips(AppSort.entries, sort, { sortLabel(it) }) { sort = it }
             }
         }
         if (rows == null) {
@@ -115,7 +117,11 @@ fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
         item { ProEntryCard(onPro) }
         item { NewAppProbationCard(onOpenApp = { selected = it }, onPro = onPro) }
         updates?.takeIf { it.changed.isNotEmpty() }?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }
-        items(rows.take(80), key = { it.usage.pkg }) { row -> AppRowView(row, sort) { selected = row.usage.pkg } }
+        val listed = rows.take(80)
+        val most = listed.maxOfOrNull { it.barValue(sort) ?: 0.0 } ?: 0.0
+        rows(listed, key = { it.usage.pkg }) { row, place ->
+            AppRowView(row, sort, row.barValue(sort)?.takeIf { it > 0 && most > 0 }?.let { it / most }, place) { selected = row.usage.pkg }
+        }
         updates?.takeIf { it.changed.isEmpty() }?.let { u -> item { AfterUpdatesCard(u) { selected = it } } }
         if (updatesLoaded is Loaded.Failed) item {
             UnreadCard(updatesLoaded, stringResource(R.string.su_title), Metric.Warn, Icons.Outlined.SystemUpdate)
@@ -149,8 +155,27 @@ private fun sortLabel(s: AppSort) = stringResource(
     }
 )
 
+/** What the thin bar of a row compares; null for the background list, whose rows show time or data, which do not compare. */
+private fun AppRow.barValue(sort: AppSort): Double? = when (sort) {
+    AppSort.BATTERY -> mwh
+    AppSort.SCREEN -> usage.screenSeconds.toDouble()
+    AppSort.DATA -> usage.totalBytes.toDouble()
+    AppSort.STORAGE -> usage.storageBytes.toDouble()
+    AppSort.INTERRUPTIONS -> interruptions.toDouble()
+    AppSort.BACKGROUND -> null
+}
+
+private val AppSort.color get() = when (this) {
+    AppSort.BATTERY, AppSort.BACKGROUND -> Metric.Energy
+    AppSort.SCREEN -> Metric.Cpu
+    AppSort.DATA -> Metric.Network
+    AppSort.STORAGE -> Metric.Disk
+    AppSort.INTERRUPTIONS -> Metric.Gpu
+}
+
+/** [share] is this row's value next to the largest in the list, null for no bar. */
 @Composable
-private fun AppRowView(row: AppRow, sort: AppSort, onClick: () -> Unit) {
+private fun AppRowView(row: AppRow, sort: AppSort, share: Double?, place: Modifier, onClick: () -> Unit) {
     val u = row.usage
     val context = LocalContext.current
     val primary = when (sort) {
@@ -168,7 +193,7 @@ private fun AppRowView(row: AppRow, sort: AppSort, onClick: () -> Unit) {
         u.storageBytes.takeIf { it > 0 && sort == AppSort.BATTERY }?.let { context.getString(R.string.row_storage, Format.bytes(it).toString()) },
     ).joinToString(" · ")
     Row(
-        Modifier.fillMaxWidth().tapRow(stringResource(R.string.a11y_open_details), onClick).padding(vertical = 4.dp),
+        place.fillMaxWidth().tapRow(stringResource(R.string.a11y_open_details), onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppIcon(u.pkg, 40.dp)
@@ -182,8 +207,12 @@ private fun AppRowView(row: AppRow, sort: AppSort, onClick: () -> Unit) {
                 }
             }
             if (secondary.isNotEmpty()) Note(secondary)
+            if (share != null) {
+                Spacer(Modifier.height(6.dp))
+                Meter(share, sort.color, height = 4.dp)
+            }
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(12.dp))
         Text(primary, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
     }
 }

@@ -1,5 +1,6 @@
 package xyz.activityplus.android.ui.screens
 
+import xyz.activityplus.android.ui.components.Segmented
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -71,6 +72,7 @@ import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.StatusText
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
+import xyz.activityplus.android.ui.components.Chips
 import xyz.activityplus.android.ui.components.MinTouch
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.SectionTitle
@@ -155,7 +157,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(stringResource(R.string.set_colors), style = MaterialTheme.typography.titleSmall)
-                Chips(ColorMode.entries, settings.colorMode, {
+                Segmented(ColorMode.entries, settings.colorMode, {
                     stringResource(
                         when (it) {
                             ColorMode.METRIC -> R.string.color_metric
@@ -174,7 +176,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
         item {
             Card {
                 Text(stringResource(R.string.set_interval), style = MaterialTheme.typography.titleSmall)
-                Chips(listOf(1, 2, 5, 10), settings.intervalSeconds, { "$it s" }) { sec -> app.prefs.update { it.copy(intervalSeconds = sec) } }
+                Segmented(listOf(1, 2, 5, 10), settings.intervalSeconds, { "$it s" }) { sec -> app.prefs.update { it.copy(intervalSeconds = sec) } }
                 Note(stringResource(R.string.set_interval_hint))
                 Spacer(Modifier.height(8.dp))
                 LanguageRow()

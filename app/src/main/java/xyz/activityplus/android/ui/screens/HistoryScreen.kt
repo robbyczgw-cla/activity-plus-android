@@ -1,5 +1,10 @@
 package xyz.activityplus.android.ui.screens
 
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.StrokeCap
+import xyz.activityplus.android.core.Ticks
+import xyz.activityplus.android.ui.components.ScrollChips
+import xyz.activityplus.android.ui.components.Segmented
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -102,8 +107,9 @@ fun HistoryScreen(onPro: () -> Unit = {}) {
     Screen(title = stringResource(R.string.tab_history), subtitle = stringResource(R.string.history_subtitle)) {
         item {
             Column {
-                Chips(HistoryRange.entries, range, { rangeLabel(it) }) { range = it }
-                Chips(HistoryMetric.entries, metric, { metricLabel(it) }) { metric = it }
+                Segmented(HistoryRange.entries, range, { rangeLabel(it) }) { range = it }
+                Spacer(Modifier.height(6.dp))
+                ScrollChips(HistoryMetric.entries, metric, { metricLabel(it) }) { metric = it }
             }
         }
         item {
@@ -236,6 +242,10 @@ private fun Chart(
     // count; events closer than that on the chart share a marker, so they stay readable on 30 days too.
     val measurer = rememberTextMeasurer()
     val countStyle = MaterialTheme.typography.labelSmall.copy(color = muted)
+    val ticks = remember(measurer, countStyle, lo, hi, m, settings) {
+        Ticks.between(lo, hi).map { it to measurer.measure(format(it, m, settings), countStyle) }
+    }
+    val cardColor = LocalSurfaces.current.card
     val density = LocalDensity.current
     val countSize = remember(measurer, countStyle) { measurer.measure("99", countStyle).size }
     val markR = with(density) { 5.dp.toPx() }
@@ -270,7 +280,7 @@ private fun Chart(
             DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(sel.start)),
             color = muted, style = MaterialTheme.typography.bodySmall,
         )
-        Text(sel.value?.let { format(it, m, settings) } ?: "–", style = MaterialTheme.typography.headlineSmall)
+        Text(sel.value?.let { format(it, m, settings) } ?: "–", style = MaterialTheme.typography.headlineLarge)
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 28.dp)) {
             if (sel.app != null) {
                 AppIcon(sel.app, 20.dp)
@@ -295,7 +305,7 @@ private fun Chart(
         }
     } else {
         Text(stringResource(R.string.history_average), color = muted, style = MaterialTheme.typography.bodySmall)
-        Text(values.takeIf { it.isNotEmpty() }?.average()?.let { format(it, m, settings) } ?: "–", style = MaterialTheme.typography.headlineSmall)
+        Text(values.takeIf { it.isNotEmpty() }?.average()?.let { format(it, m, settings) } ?: "–", style = MaterialTheme.typography.headlineLarge)
         Text(
             stringResource(R.string.history_peak, values.maxOrNull()?.let { format(it, m, settings) } ?: "–"),
             color = muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.heightIn(min = 28.dp),
@@ -335,13 +345,10 @@ private fun Chart(
         val plotH = size.height - lane
         val stepX = size.width / (data.size - 1)
         fun y(v: Double) = (plotH - ((v - lo) / (hi - lo)).coerceIn(0.0, 1.0) * plotH).toFloat()
-        for (k in 1..3) {
-            val gy = plotH * k / 4
-            drawLine(line, Offset(0f, gy), Offset(size.width, gy), strokeWidth = 1f)
-        }
+        ticks.forEach { (v, _) -> drawLine(line, Offset(0f, y(v)), Offset(size.width, y(v)), strokeWidth = 1.dp.toPx()) }
         // Charging periods as a soft band, so a flat battery line reads as "plugged in".
         data.forEachIndexed { i, b ->
-            if (b.charging) drawRect(Metric.Energy.copy(alpha = 0.08f), Offset(i * stepX, 0f), androidx.compose.ui.geometry.Size(stepX, plotH))
+            if (b.charging) drawRect(Metric.Energy.copy(alpha = 0.08f), Offset(i * stepX, 0f), androidx.compose.ui.geometry.Size(minOf(stepX, size.width - i * stepX), plotH))
         }
         val path = Path()
         val fill = Path()
@@ -364,12 +371,25 @@ private fun Chart(
             lastX = x
         }
         if (open) { fill.lineTo(lastX, plotH); fill.lineTo(startX, plotH); fill.close() }
-        drawPath(fill, Brush.verticalGradient(listOf(stroke.copy(alpha = 0.35f), stroke.copy(alpha = 0.03f)), endY = plotH))
-        drawPath(path, stroke, style = Stroke(width = 2.dp.toPx()))
+        drawPath(fill, Brush.verticalGradient(listOf(stroke.copy(alpha = 0.28f), stroke.copy(alpha = 0f)), endY = plotH))
+        drawPath(path, stroke, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        // The scale, on top of the curve's fill so it stays readable where the values are high.
+        // Each on a little of the card's colour: a curve running through the digits made them unreadable.
+        ticks.forEach { (v, text) ->
+            val at = Offset(0f, y(v) - text.size.height - 1.dp.toPx())
+            drawRoundRect(
+                cardColor.copy(alpha = 0.8f), at, androidx.compose.ui.geometry.Size(text.size.width + 4.dp.toPx(), text.size.height.toFloat()),
+                androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()),
+            )
+            drawText(text, topLeft = at)
+        }
         selected?.let { i ->
             val x = i * stepX
             drawLine(muted, Offset(x, 0f), Offset(x, plotH), strokeWidth = 1.5f)
-            data[i].value?.let { drawCircle(stroke, 4.dp.toPx(), Offset(x, y(it))) }
+            data[i].value?.let { 
+                drawCircle(cardColor, 6.dp.toPx(), Offset(x, y(it)))
+                drawCircle(stroke, 4.dp.toPx(), Offset(x, y(it)))
+            }
         }
         // The markers: shape centred on the points they cover, the count beside it when more than one.
         val laneY = plotH + lane / 2

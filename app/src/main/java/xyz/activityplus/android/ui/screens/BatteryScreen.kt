@@ -1,5 +1,8 @@
 package xyz.activityplus.android.ui.screens
 
+import xyz.activityplus.android.ui.theme.forGraphic
+import androidx.compose.foundation.layout.size
+import xyz.activityplus.android.ui.components.LevelRing
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -217,10 +220,15 @@ private fun LiveCard(s: Snapshot, series: Monitor.Series, fahrenheit: Boolean) {
     Card {
         CardHeader(stringResource(R.string.card_battery), Metric.Energy, Icons.Outlined.BatteryChargingFull, statusLabel(b))
         Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            BigValue(Format.Scaled(Format.number(b.levelFraction * 100, 0), "%"))
-            Spacer(Modifier.weight(1f))
-            Column(horizontalAlignment = Alignment.End) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LevelRing(b.levelFraction, if (b.levelFraction < 0.15) Metric.Heat else Metric.Energy, stringResource(R.string.metric_level)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    BigValue(Format.Scaled(Format.number(b.levelFraction * 100, 0), "%"))
+                    if (b.charging) Icon(Icons.Outlined.ElectricBolt, null, tint = Metric.Energy.forGraphic(), modifier = Modifier.size(18.dp))
+                }
+            }
+            Spacer(Modifier.width(20.dp))
+            Column(Modifier.weight(1f)) {
                 BigValue(b.avgPowerMw?.let { Format.watts(abs(it)) })
                 Note(
                     when {
@@ -229,14 +237,14 @@ private fun LiveCard(s: Snapshot, series: Monitor.Series, fahrenheit: Boolean) {
                         else -> stringResource(R.string.battery_drawing)
                     }
                 )
+                b.timeLeftSeconds?.let {
+                    Spacer(Modifier.height(8.dp))
+                    Text(Format.duration(it), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Note(stringResource(if (b.charging) R.string.charging_time_to_full else R.string.battery_time_left))
+                }
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Meter(
-            b.levelFraction, if (b.levelFraction < 0.15) Metric.Heat else Metric.Energy, height = 10.dp,
-            label = stringResource(R.string.metric_level),
-        )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         Sparkline(
             series.power.map { it?.let(::abs) }, Metric.Energy, height = 56.dp,
             label = stringResource(R.string.a11y_series_power), format = { Format.watts(it).toString() },
@@ -253,9 +261,6 @@ private fun LiveCard(s: Snapshot, series: Monitor.Series, fahrenheit: Boolean) {
         )
         StatLine(stringResource(R.string.battery_voltage), Format.number(b.voltageV, 3) + " V")
         b.percentPerHour?.let { StatLine(stringResource(R.string.battery_rate), (if (it > 0) "+" else "") + Format.number(it, 1) + " %/h") }
-        b.timeLeftSeconds?.let {
-            StatLine(stringResource(if (b.charging) R.string.charging_time_to_full else R.string.battery_time_left), Format.duration(it))
-        }
         StatLine(stringResource(R.string.temp_battery), Format.temperature(b.temperatureC, fahrenheit).toString())
         b.chargeMah?.let { ch ->
             StatLine(stringResource(R.string.battery_charge_now), Format.number(ch, 0) + " mAh · " + Format.energy(ch * b.voltageV).toString())
@@ -375,10 +380,8 @@ private fun NowDrawingCard(s: Snapshot, data: AppsData) {
     val mw = s.battery.avgPowerMw?.takeIf { it < 0 } ?: return
     Card {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.ElectricBolt, null, tint = Metric.Energy)
-            Spacer(Modifier.width(8.dp))
-            AppIcon(pkg, 28.dp)
-            Spacer(Modifier.width(10.dp))
+            AppIcon(pkg, 36.dp)
+            Spacer(Modifier.width(12.dp))
             Text(
                 stringResource(R.string.now_drawing, appName(context, pkg, data.labels), Format.watts(-mw).toString()),
                 style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f),

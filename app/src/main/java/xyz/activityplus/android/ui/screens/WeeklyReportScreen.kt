@@ -1,9 +1,9 @@
 package xyz.activityplus.android.ui.screens
 
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.Icons
+import xyz.activityplus.android.ui.components.HeroBanner
 import android.text.format.DateUtils
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,17 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import xyz.activityplus.android.R
@@ -38,7 +35,6 @@ import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
 import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberUsageAccess
-import xyz.activityplus.android.ui.theme.BannerBrush
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
 import xyz.activityplus.android.ui.theme.forText
@@ -110,29 +106,11 @@ fun WeeklyReportScreen() {
 
 /** The headline on the brand gradient, like the verdict on the overview. */
 @Composable
-fun WeeklyHeadline(text: String, onClick: (() -> Unit)? = null) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(BannerBrush)
-            .let { if (onClick != null) it.clickable(onClickLabel = stringResource(R.string.a11y_open_weekly), role = Role.Button, onClick = onClick) else it }
-            .padding(18.dp)
-    ) {
-        Column {
-            Text(stringResource(R.string.weekly_title), color = Color.White, style = MaterialTheme.typography.labelLarge)
-            Spacer(Modifier.height(6.dp))
-            Text(text, color = Color.White, style = MaterialTheme.typography.titleLarge)
-            if (onClick != null) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    stringResource(R.string.weekly_open), color = Color.White,
-                    fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge,
-                )
-            }
-        }
-    }
-}
+fun WeeklyHeadline(text: String, onClick: (() -> Unit)? = null) = HeroBanner(
+    stringResource(R.string.weekly_title), text, Icons.Outlined.CalendarMonth,
+    footer = if (onClick != null) stringResource(R.string.weekly_open) else null,
+    onClickLabel = stringResource(R.string.a11y_open_weekly), onClick = onClick,
+)
 
 @Composable
 private fun TopCard(

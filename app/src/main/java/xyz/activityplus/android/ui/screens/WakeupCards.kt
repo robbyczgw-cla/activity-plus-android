@@ -1,8 +1,8 @@
 package xyz.activityplus.android.ui.screens
 
+import xyz.activityplus.android.ui.components.LinkCard
 import android.content.Context
 import android.text.format.DateUtils
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -43,6 +42,7 @@ import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.AppIcon
 import xyz.activityplus.android.ui.components.Badge
 import xyz.activityplus.android.ui.components.Card
+import xyz.activityplus.android.ui.components.Chevron
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.Sparkline
@@ -150,17 +150,7 @@ internal fun WakeupContent(data: WakeupOverview, overLimit: Set<String>, onSelec
 
 @Composable
 internal fun WakeupHintCard(onPro: () -> Unit) {
-    Card(onClick = onPro) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Alarm, null, tint = Metric.Energy)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.wk_title), style = MaterialTheme.typography.titleMedium)
-                Note(stringResource(R.string.wk_hint))
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
-        }
-    }
+    LinkCard(Icons.Outlined.Alarm, Metric.Energy, stringResource(R.string.wk_title), stringResource(R.string.wk_hint), onPro)
 }
 
 @Composable
@@ -195,7 +185,7 @@ private fun WakeupRow(a: AppCounters, unusual: Boolean, overLimit: Boolean, onCl
             }
         }
         Spacer(Modifier.width(8.dp))
-        Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
+        Chevron()
     }
 }
 

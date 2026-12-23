@@ -110,6 +110,7 @@ fun HistoryEventsCard(
             } else if (events.first().time < chartFrom) {
                 Note(stringResource(R.string.hev_before_chart, eventTime(context, chartFrom, true)))
             }
+            Spacer(Modifier.height(4.dp))
             EventLegend(events.map { it.kind }.toSet())
             Spacer(Modifier.height(4.dp))
             events.asReversed().take(LIST_ROWS).forEach { e ->

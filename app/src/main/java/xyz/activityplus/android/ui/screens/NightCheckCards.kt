@@ -2,7 +2,6 @@ package xyz.activityplus.android.ui.screens
 
 import android.content.Context
 import android.text.format.DateUtils
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -49,6 +48,7 @@ import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.AppIcon
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
+import xyz.activityplus.android.ui.components.Chevron
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
@@ -296,7 +296,7 @@ private fun ProHint(onPro: () -> Unit) {
     Spacer(Modifier.height(6.dp))
     Row(Modifier.fillMaxWidth().tapRow(stringResource(R.string.a11y_open_pro), onPro).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Note(stringResource(R.string.nc_pro_hint), Modifier.weight(1f))
-        Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
+        Chevron()
     }
 }
 

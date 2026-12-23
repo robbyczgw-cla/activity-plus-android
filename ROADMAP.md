@@ -32,6 +32,7 @@
 
 ## 0.8.0 (in testing)
 - Inside System & Play Services, system update before/after, 72-hour check-in for new apps with a notification, "unusual today" for data and screen time
+- Visual overhaul: charge ring, clearer overview, grouped app list with bars, one-line filters, readable chart scale
 
 ## Next
 - [ ] Test on real phones (fuel gauge sign and units differ per vendor; per-core clocks; thermal headroom)
