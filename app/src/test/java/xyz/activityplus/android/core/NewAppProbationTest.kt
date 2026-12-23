@@ -80,6 +80,7 @@ class NewAppProbationTest {
             crashes = 1,
             notificationsPerDay = 14.9,
             bgDataBytesPerDay = 49_999_999.0,
+            measured = NewAppProbation.Signal.entries.toSet(),
         )
         val entry = NewAppProbation.evaluate(listOf(app), now).single()
         assertEquals(Status.READY_QUIET, entry.status)
@@ -123,6 +124,7 @@ class NewAppProbationTest {
             settledBgMahPerDay = Double.NaN,
             notificationsPerDay = Double.POSITIVE_INFINITY,
             bgDataBytesPerDay = Double.NaN,
+            measured = setOf(NewAppProbation.Signal.DATA),
         )
         val entry = NewAppProbation.evaluate(listOf(app), now).single()
         assertEquals(Status.READY_QUIET, entry.status)
@@ -133,8 +135,9 @@ class NewAppProbationTest {
         val apps = listOf(
             AppSignals("watch.older", "WatchOlder", now - 50 * hour),
             AppSignals("watch.newer", "WatchNewer", now - 10 * hour),
-            AppSignals("quiet.older", "QuietOlder", now - 120 * hour),
-            AppSignals("quiet.newer", "QuietNewer", now - 80 * hour),
+            AppSignals("quiet.older", "QuietOlder", now - 120 * hour, measured = setOf(NewAppProbation.Signal.DATA)),
+            AppSignals("quiet.newer", "QuietNewer", now - 80 * hour, measured = setOf(NewAppProbation.Signal.DATA)),
+            AppSignals("unmeasured", "Unmeasured", now - 90 * hour),
             AppSignals("notable.one", "OneFlag", now - 75 * hour, crashes = 2),
             AppSignals("notable.two.older", "TwoFlagsOld", now - 100 * hour, crashes = 3, bgSensorsAfterDayOne = 4),
             AppSignals("notable.two.newer", "TwoFlagsNew", now - 80 * hour, crashes = 2, settledWakeupsPerDay = 60.0),
@@ -147,10 +150,16 @@ class NewAppProbationTest {
                 "notable.one",
                 "quiet.newer",
                 "quiet.older",
+                "unmeasured",
                 "watch.newer",
                 "watch.older",
             ),
             entries.map { it.pkg },
         )
+    }
+
+    @Test fun nothingMeasuredIsNotQuiet() {
+        val entry = NewAppProbation.evaluate(listOf(AppSignals("com.dark.app", "Dark", now - 80 * hour)), now).single()
+        assertEquals(Status.READY_UNMEASURED, entry.status)
     }
 }

@@ -212,6 +212,7 @@ fun diagnose(
             sinceUpdate = sinceUpdate,
             throttlers = throttlers,
             backgroundLocation = backgroundLocation,
+            usualData = data.usual.data,
             dozeAlarms = cachedDozeAlarms(context, data.labels),
             // Today's counts come from the same pass as data.apps (see loadApps).
             noisyApps = Interrupters.noisy(data.interruptions.on(ActivityPlusApp.dayKey(s.timeMillis)))

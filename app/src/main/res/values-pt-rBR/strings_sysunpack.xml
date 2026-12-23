@@ -2,7 +2,6 @@
 <resources>
     <!-- Detalhamento de wakelocks do Google Play Services e Sistema Android (dumpsys batterystats -c) -->
     <string name="sysunpack_title">Dentro do Sistema e Play Services</string>
-    <string name="sysunpack_caption">Desde a última carga</string>
     <string name="sysunpack_needs_grant">Detalha o que manteve a CPU acordada dentro do Sistema Android e do Google Play Services desde a última carga. Precisa da permissão pelo computador na página pro.</string>
     <string name="sysunpack_failed">Não foi possível ler o relatório de estatísticas de bateria do Android agora.</string>
     <string name="sysunpack_quiet">O Sistema Android e o Google Play Services quase não mantiveram o celular acordado desde a última carga (menos de um minuto no total).</string>
@@ -36,10 +35,20 @@
     <string name="sysunpack_hint_telephony">Rádio celular, modem e serviços de chamada. Tende a subir em locais com sinal fraco.</string>
     <string name="sysunpack_hint_audio">Reprodução de áudio, varredura de mídia ou escuta de palavra de ativação por voz.</string>
     <string name="sysunpack_hint_other">Tags que não correspondem a uma categoria conhecida.</string>
-    <string name="sysunpack_hint_other_tag">Sem correspondência com uma categoria conhecida. Tag mais longa: %1$s</string>
 
     <!-- Atalhos de configurações -->
     <string name="sysunpack_open_location">Configurações de localização</string>
     <string name="sysunpack_open_sync">Configurações de sincronização</string>
     <string name="sysunpack_open_nearby">Configurações de Bluetooth e proximidade</string>
+
+    <string name="sysunpack_of_battery">Cerca de %1$s das %2$s na bateria. Vários wakelocks podem se sobrepor.</string>
+    <string name="sysunpack_started_by">Iniciado por: %1$s</string>
+    <string name="sysunpack_area_doze">Manutenção do repouso (Doze)</string>
+    <string name="sysunpack_hint_doze">No repouso profundo, o Android acorda brevemente de vez em quando para os apps colocarem a sincronização e as tarefas em dia e verifica se o celular está parado. Isso é normal e costuma economizar bateria.</string>
+    <string name="sysunpack_area_security">Verificações de segurança</string>
+    <string name="sysunpack_hint_security">O Google verifica a integridade do aparelho para apps de banco e outros. Não há nada para ajustar aqui.</string>
+    <string name="sysunpack_area_diagnostics">Estatísticas e configuração do Google</string>
+    <string name="sysunpack_hint_diagnostics">O Android e o Google coletam estatísticas de uso e buscam configurações para seus serviços. O envio de uso e diagnóstico pode ser desativado nas configurações do Google.</string>
+    <string name="sysunpack_area_jobs">Tarefas de outros apps</string>
+    <string name="sysunpack_hint_jobs">Apps que rodam dentro do sistema Android, muitas vezes pré-instalados pelo fabricante. A página de bateria do Android os conta como sistema.</string>
 </resources>

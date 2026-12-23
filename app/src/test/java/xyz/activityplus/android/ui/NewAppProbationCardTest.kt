@@ -10,6 +10,7 @@ import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.core.NewAppProbation.Entry
 import xyz.activityplus.android.core.NewAppProbation.Flag
 import xyz.activityplus.android.core.NewAppProbation.FlagKind
+import xyz.activityplus.android.core.NewAppProbation.Signal
 import xyz.activityplus.android.core.NewAppProbation.Status
 import xyz.activityplus.android.ui.screens.NewAppProbationContent
 
@@ -101,6 +102,7 @@ class NewAppProbationCardTest : CardTest() {
             hoursInstalled = 96L,
             status = Status.READY_QUIET,
             flags = emptyList(),
+            measured = setOf(Signal.DATA, Signal.CRASHES),
         )
         show {
             NewAppProbationContent(
@@ -113,7 +115,8 @@ class NewAppProbationCardTest : CardTest() {
         }
         shown("Notes")
         shown(str(R.string.prob_badge_quiet))
-        shown(str(R.string.prob_quiet_summary))
+        shownPart(str(R.string.prob_quiet_summary))
+        shownPart(str(R.string.prob_checked, str(R.string.prob_sig_crashes) + ", " + str(R.string.prob_sig_data)))
         shown(str(R.string.prob_done))
     }
 
@@ -145,5 +148,14 @@ class NewAppProbationCardTest : CardTest() {
         shown(str(R.string.prob_pro_note))
         rule.onNodeWithText(str(R.string.prob_pro_action)).performClick()
         assertTrue(proClicked)
+    }
+
+    @Test fun anUnmeasuredAppIsNotCalledQuiet() {
+        val entry = Entry("com.example.x", "Unknown", 1L, 80L, Status.READY_UNMEASURED, emptyList())
+        show { NewAppProbationContent(listOf(entry), hasProGrant = false, onOpenApp = {}, onDismiss = {}, onPro = {}) }
+        shown(str(R.string.prob_badge_unmeasured))
+        shown(str(R.string.prob_unmeasured_summary))
+        absent(str(R.string.prob_badge_quiet))
+        shown(str(R.string.prob_done))
     }
 }

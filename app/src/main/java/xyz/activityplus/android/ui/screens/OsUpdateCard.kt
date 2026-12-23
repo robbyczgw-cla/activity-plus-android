@@ -23,8 +23,11 @@ import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
-import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.theme.Metric
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 
 /*
  * "Since the OS update" (core/OsUpdate): shows the most recent Android version, security patch,
@@ -33,10 +36,9 @@ import xyz.activityplus.android.ui.theme.Metric
  * during the first 3 days after an update.
  */
 
+/** [result] is loaded by the Battery screen, which also decides from it whether the card is open. */
 @Composable
-fun OsUpdateCard() {
-    val context = LocalContext.current
-    val result = rememberLoadedResult(Unit) { OsUpdateLoader.load(context) }
+fun OsUpdateCard(result: Loaded<OsUpdateLoader.Loaded>) {
     when (result) {
         is Loaded.Value -> OsUpdateContent(result.value)
         Loaded.Loading -> OsUpdateContent(null)
@@ -64,13 +66,14 @@ internal fun OsUpdateContent(loaded: OsUpdateLoader.Loaded?) {
         Card {
             CardHeader(stringResource(R.string.osu_title), Metric.Cpu, Icons.Outlined.SystemUpdate, caption)
             Spacer(Modifier.height(6.dp))
+            val patch = patchDate(current.securityPatch)
             val summary = when {
                 current.release.isNotBlank() && current.securityPatch.isNotBlank() ->
-                    stringResource(R.string.osu_current_version_patch, current.release, current.securityPatch)
+                    stringResource(R.string.osu_current_version_patch, current.release, patch)
                 current.release.isNotBlank() ->
                     stringResource(R.string.osu_android, current.release)
                 current.securityPatch.isNotBlank() ->
-                    current.securityPatch
+                    patch
                 else -> null
             }
             if (summary != null) {
@@ -88,10 +91,10 @@ internal fun OsUpdateContent(loaded: OsUpdateLoader.Loaded?) {
             verdict.deltas.isNotEmpty() -> Metric.Energy
             else -> Metric.Cpu
         }
-        is OsUpdate.Verdict.Settling, is OsUpdate.Verdict.TooLittleBefore -> Metric.Cpu
+        else -> Metric.Cpu
     }
     val date = UpdateText.date(context, verdict.event.timeMillis)
-    val title = eventTitle(context, verdict.event)
+    val title = osUpdateTitle(context, verdict.event)
 
     Card {
         CardHeader(stringResource(R.string.osu_title), headerColor, Icons.Outlined.SystemUpdate, date)
@@ -106,6 +109,7 @@ internal fun OsUpdateContent(loaded: OsUpdateLoader.Loaded?) {
             is OsUpdate.Verdict.TooLittleBefore -> {
                 Note(stringResource(R.string.osu_too_little_before, verdict.beforeDays))
             }
+            is OsUpdate.Verdict.TooLittleAfter -> Note(stringResource(R.string.osu_too_little_after))
             is OsUpdate.Verdict.Compared -> {
                 Note(stringResource(R.string.osu_days_compared, verdict.beforeDays, verdict.afterDays))
                 Spacer(Modifier.height(6.dp))
@@ -120,6 +124,9 @@ internal fun OsUpdateContent(loaded: OsUpdateLoader.Loaded?) {
                         )
                     }
                 }
+                if (verdict.steady.isNotEmpty()) {
+                    Note(stringResource(R.string.osu_steady, verdict.steady.joinToString(", ") { metricLabel(context, it) }))
+                }
                 Spacer(Modifier.height(6.dp))
                 Note(stringResource(R.string.osu_note))
             }
@@ -127,16 +134,23 @@ internal fun OsUpdateContent(loaded: OsUpdateLoader.Loaded?) {
     }
 }
 
-private fun eventTitle(context: Context, event: OsUpdate.Event): String = when (event.kind) {
+/** What was updated, for the card, the history list and the notification. */
+internal fun osUpdateTitle(context: Context, event: OsUpdate.Event): String = when (event.kind) {
     OsUpdate.Kind.ANDROID_VERSION ->
         if (!event.oldValue.isNullOrBlank()) context.getString(R.string.osu_kind_android_from, event.oldValue, event.newValue)
         else context.getString(R.string.osu_kind_android, event.newValue)
-    OsUpdate.Kind.SECURITY_PATCH -> context.getString(R.string.osu_kind_patch, event.newValue)
-    OsUpdate.Kind.SYSTEM_BUILD -> context.getString(R.string.osu_kind_build, event.newValue)
+    OsUpdate.Kind.SECURITY_PATCH -> context.getString(R.string.osu_kind_patch, patchDate(event.newValue))
+    // When only the fingerprint changed, that is a path of 60 characters; the build number is what Settings shows.
+    OsUpdate.Kind.SYSTEM_BUILD -> context.getString(R.string.osu_kind_build, event.newValue.takeIf { '/' !in it } ?: event.buildId)
     OsUpdate.Kind.PLAY_SYSTEM -> context.getString(R.string.osu_kind_play)
 }
 
-private fun metricLabel(context: Context, metric: OsUpdate.Metric): String = when (metric) {
+/** "2026-12-05" as people write a date; whatever else a maker put there stays as it is. */
+internal fun patchDate(iso: String): String = runCatching {
+    LocalDate.parse(iso).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Format.locale ?: Locale.getDefault()))
+}.getOrDefault(iso)
+
+internal fun metricLabel(context: Context, metric: OsUpdate.Metric): String = when (metric) {
     OsUpdate.Metric.SCREEN_POWER -> context.getString(R.string.osu_metric_screen_power)
     OsUpdate.Metric.SCREEN_OFF_DRAIN -> context.getString(R.string.osu_metric_screen_off)
     OsUpdate.Metric.NIGHT_DRAIN -> context.getString(R.string.osu_metric_night_drain)

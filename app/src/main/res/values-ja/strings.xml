@@ -233,7 +233,7 @@
     <string name="set_fahrenheit">温度を °F で表示</string>
     <string name="set_bits">ネットワーク速度をビット単位で表示</string>
     <string name="set_alerts">アラート</string>
-    <string name="set_alerts_hint">発熱、ストレージの満杯、弱すぎる充電器、大量に電力を消費するアプリ。</string>
+    <string name="set_alerts_hint">発熱、ストレージの満杯、弱すぎる充電器、大量に電力を消費するアプリ、気になる新しいアプリ、システムアップデート後の悪化。</string>
     <string name="set_data">データ</string>
     <string name="set_history_size">履歴: この端末に %1$s</string>
     <string name="set_history_hint">30 日分を保存し、古い日から削除されます。</string>

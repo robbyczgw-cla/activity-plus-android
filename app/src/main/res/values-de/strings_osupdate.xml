@@ -13,9 +13,9 @@
     <string name="osu_kind_build">System-Build %1$s</string>
     <string name="osu_kind_play">Google-Play-Systemupdate</string>
 
-    <string name="osu_settling">Pendelt sich noch ein. In den ersten 3 Tagen nach einem Systemupdate schließt Android oft noch Hintergrund-Optimierungen und Neuindizierungen ab.</string>
+    <string name="osu_settling">Pendelt sich noch ein. Rund 3 Tage nach einem Systemupdate optimiert Android Apps und baut seine Indizes neu auf. Diese Tage zählen beim Vergleich nicht mit.</string>
     <string name="osu_too_little_before">Vor diesem Update wurden weniger als 3 Tage gemessen (%1$d gemessen), daher fehlt eine Vergleichsbasis.</string>
-    <string name="osu_days_compared">Mediane aus %1$d Tagen davor gegenüber %2$d Tagen danach</string>
+    <string name="osu_days_compared">Typischer Tag, aus %1$d Tagen davor und %2$d Tagen danach</string>
     <string name="osu_no_change">Keine klare Veränderung seit diesem Update.</string>
     <string name="osu_note">Zeigt Veränderungen seit dem Update, keinen Beweis für die Ursache. Andere Nutzung, Empfang oder App-Updates können diese Werte ebenfalls verschieben.</string>
 
@@ -25,4 +25,9 @@
     <string name="osu_metric_night_deep">Tiefschlaf nachts</string>
     <string name="osu_metric_heat">Thermische Drosselung</string>
     <string name="osu_min_per_day">%1$s Min./Tag</string>
+
+    <string name="osu_too_little_after">Noch zu wenige gemessene Tage für einen fairen Vergleich. Er erscheint hier, sobald mindestens 2 eingependelte Tage gemessen sind.</string>
+    <string name="osu_steady">Keine klare Änderung: %1$s</string>
+    <string name="osu_notify_title">Schlechter seit dem Systemupdate</string>
+    <string name="osu_notify_body">%1$s. Deutlich schlechter als vorher: %2$s</string>
 </resources>

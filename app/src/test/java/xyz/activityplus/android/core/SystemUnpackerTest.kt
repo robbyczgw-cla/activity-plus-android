@@ -35,7 +35,7 @@ class SystemUnpackerTest {
         for (tag in listOf(
             "SyncLoopWakeLock", "*sync*/com.google.android.gms.people/com.google/user",
             "PhotosSync", "DriveSync", "ContactsProvider", "CalendarSync",
-            "AccountManagerService", "Checkin Service", "PhenotypeConfig",
+            "AccountManagerService", "Checkin Service",
         )) {
             assertEquals("Expected SYNC for $tag", Area.SYNC, SystemUnpacker.classify(tag))
         }
@@ -76,11 +76,57 @@ class SystemUnpackerTest {
         // OTHER and false-positive guards
         for (tag in listOf(
             "*alarm*", "*launch*", "PowerManagerService.WakeLocks",
-            "DeviceIdleEnable", "BroadcastQueue", "TotalCount",
-            "DriverWakeLock", "ChimeraModule", "",
+            "BroadcastQueue", "TotalCount", "DriverWakeLock",
+            "NetworkTimeUpdateService", "time_detector", "PhoneWindowManager.mPowerKeyWakeLock", "",
         )) {
             assertEquals("Expected OTHER for $tag", Area.OTHER, SystemUnpacker.classify(tag))
         }
+    }
+
+    /** Tags and times as a real Android 12 phone reported them after 16 hours on battery. */
+    @Test fun realPhoneIsExplainedInsteadOfLandingInOther() {
+        val system = listOf(
+            "deviceidle_maint" to 200_729, "AnyMotionDetector" to 30_161,
+            "*job*/com.abupdate.fota_demo_iot/com.abupdate.iot_libs.service.JobSchedulerService" to 11_360,
+            "NetworkStats" to 1_957, "*alarm*" to 1_187, "deviceidle_going_idle" to 558,
+            "*job*/android/com.android.server.pm.DynamicCodeLoggingService" to 438, "NetworkTimeUpdateService" to 147,
+        )
+        val gms = listOf(
+            "GCM_CONN_ALARM" to 14_701,
+            "*gms_scheduler*/com.google.android.gms/.potokens.service.IntegrityTokenRefreshTaskService" to 2_879,
+            "*gms_scheduler*/com.google.android.gms/.clearcut.uploader.QosUploaderService" to 1_730,
+            "*gms_scheduler*/com.google.android.gms/.phenotype.service.sync.PhenotypeConfigurator" to 1_091,
+            "*gms_scheduler*/com.google.android.gms/.tapandpay.gcmtask.TapAndPayGcmTaskService" to 117,
+            "*gms_scheduler*/com.google.android.gms/.auth.account.be.accountstate.GcmTaskService" to 55,
+        )
+        fun line(uid: Int, tag: String, ms: Int) = "9,$uid,l,wl,$tag,0,f,0,0,0,0,$ms,p,1,0,0,0,0,bp,0,0,0,0,0,w,0,0,0,0"
+        val r = SystemUnpacker.unpack(
+            (listOf("9,0,i,uid,10083,com.google.android.gms") + system.map { line(1000, it.first, it.second) } + gms.map { line(10083, it.first, it.second) })
+                .joinToString("\n")
+        )
+        val by = r.areas.associateBy { it.area }
+        assertEquals(Area.DOZE, r.areas.first().area)
+        assertEquals(231_448L, by.getValue(Area.DOZE).wakelockMs)
+        assertEquals("deviceidle_maint", by.getValue(Area.DOZE).topTags.first().name)
+        assertEquals(listOf("com.abupdate.fota_demo_iot"), by.getValue(Area.APP_JOBS).packages)
+        assertEquals("JobSchedulerService", by.getValue(Area.APP_JOBS).topTags.single().name)
+        assertEquals("a payment task named after Google's scheduler is no push message", 14_701L, by.getValue(Area.MESSAGING).wakelockMs)
+        assertEquals(2_879L, by.getValue(Area.SECURITY).wakelockMs)
+        assertEquals(1_957L + 1_730L + 1_091L, by.getValue(Area.DIAGNOSTICS).wakelockMs)
+        assertEquals(55L, by.getValue(Area.SYNC).wakelockMs)
+        assertTrue("less than 2 % unexplained", by.getValue(Area.OTHER).wakelockMs < r.totalMs / 50)
+        // Crumbs do not get a row of their own.
+        assertEquals(listOf(Area.DOZE, Area.MESSAGING, Area.APP_JOBS), SystemUnpacker.significantAreas(r).map { it.area })
+    }
+
+    @Test fun accountNamesNeverLeaveTheReport() {
+        val r = SystemUnpacker.unpack("""
+            9,0,i,uid,10144,com.google.android.gms
+            9,10144,l,wl,*sync*/com.android.contacts/com.google/jane@example.com,0,f,0,0,0,0,90000,p,1,0,0,0,0,bp,0,0,0,0,0,w,0,0,0,0
+            9,1000,l,wl,Mail jane@example.com,0,f,0,0,0,0,30000,p,1,0,0,0,0,bp,0,0,0,0,0,w,0,0,0,0
+        """.trimIndent())
+        assertEquals("*sync*/com.android.contacts/com.google", r.areas.first { it.area == Area.SYNC }.topRawTag)
+        assertFalse(r.toString().contains("jane"))
     }
 
     @Test fun aggregatesGmsAndSystemIgnoringOtherApps() {

@@ -31,6 +31,8 @@ object Glance {
         SESSIONS("sessions", Group.CHARGING_HEALTH),
         SCHEDULE("schedule", Group.PLANNED),
         BACKGROUND("background", Group.PLANNED),
+        SYSTEM_UNPACK("systemUnpack", Group.PLANNED),
+        OS_UPDATE("osUpdate", Group.PLANNED),
         PRO("pro", Group.PLANNED);
 
         companion object {
@@ -87,6 +89,8 @@ object Glance {
         val backgroundOn: Boolean,
         /** Today's background rows are loaded; only asked when [backgroundOn]. */
         val backgroundLoaded: Boolean,
+        /** A system update of the last weeks is there to compare; null while loading. */
+        val osUpdate: Boolean? = null,
         /** Cards whose data could not be read: where one would still wait for its data, it says so in a line. */
         val unreadable: Set<CardId> = emptySet(),
     )
@@ -116,6 +120,8 @@ object Glance {
         put(CardId.SESSIONS, i.pastSessions?.let { if (it) OPEN else Status(Quiet.NOTHING_YET, expandable = false) })
         put(CardId.SCHEDULE, if (i.scheduleAccess) OPEN else Status(Quiet.NEEDS_ACCESS))
         put(CardId.BACKGROUND, if (!i.backgroundOn) Status(Quiet.NEEDS_ACCESS) else if (i.backgroundLoaded) OPEN else null)
+        put(CardId.SYSTEM_UNPACK, if (i.computerGrant) OPEN else Status(Quiet.NEEDS_ACCESS))
+        put(CardId.OS_UPDATE, i.osUpdate?.let { if (it) OPEN else Status(Quiet.NOTHING_YET) })
         put(CardId.PRO, OPEN)
         return out
     }
@@ -276,7 +282,7 @@ object Glance {
     private val PRIORITY = listOf(
         Diagnosis.Kind.HOT, Diagnosis.Kind.WAKELOCK_LIMIT, Diagnosis.Kind.THROTTLING_APP, Diagnosis.Kind.SCREEN_OFF_DRAIN,
         Diagnosis.Kind.BACKGROUND_SERVICE, Diagnosis.Kind.DOZE_ALARM, Diagnosis.Kind.SINCE_UPDATE, Diagnosis.Kind.BACKGROUND_LOCATION,
-        Diagnosis.Kind.BACKGROUND_DATA, Diagnosis.Kind.BATTERY_WORN, Diagnosis.Kind.STORAGE_FULL, Diagnosis.Kind.LOW_MEMORY,
+        Diagnosis.Kind.UNUSUAL_DATA, Diagnosis.Kind.BACKGROUND_DATA, Diagnosis.Kind.BATTERY_WORN, Diagnosis.Kind.STORAGE_FULL, Diagnosis.Kind.LOW_MEMORY,
         Diagnosis.Kind.LONG_UPTIME, Diagnosis.Kind.SLOW_ANIMATIONS, Diagnosis.Kind.UNUSED_APPS,
     )
 
@@ -291,7 +297,8 @@ object Glance {
         Diagnosis.Kind.DOZE_ALARM -> Target.OnScreen(CardId.SCHEDULE)
         // The heat per app lives with the hardware, the rest with the app's own page.
         Diagnosis.Kind.THROTTLING_APP -> Target.Page(Destination.HARDWARE)
-        Diagnosis.Kind.BACKGROUND_SERVICE, Diagnosis.Kind.SINCE_UPDATE, Diagnosis.Kind.BACKGROUND_DATA -> Target.Page(Destination.APPS)
+        Diagnosis.Kind.BACKGROUND_SERVICE, Diagnosis.Kind.SINCE_UPDATE, Diagnosis.Kind.BACKGROUND_DATA,
+        Diagnosis.Kind.UNUSUAL_DATA -> Target.Page(Destination.APPS)
         Diagnosis.Kind.BACKGROUND_LOCATION -> Target.Page(Destination.DIAGNOSIS)
         else -> null
     }

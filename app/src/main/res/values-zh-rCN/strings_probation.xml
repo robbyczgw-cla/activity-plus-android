@@ -4,7 +4,7 @@
     <string name="prob_title">新应用观察</string>
     <string name="prob_caption">对新安装的应用观察 72 小时。第 1 天的初始设置会单独区分，让检查结果反映第 2 天起稳定后的表现。</string>
 
-    <string name="prob_badge_checkin">待检查</string>
+    <string name="prob_badge_checkin">值得注意</string>
     <string name="prob_badge_quiet">表现平稳</string>
     <string name="prob_badge_day">第 %1$d / 3 天</string>
 
@@ -36,4 +36,18 @@
         <item quantity="other">每天 %1$d 条打扰性通知</item>
     </plurals>
     <string name="prob_flag_data">后台每天 %1$s</string>
+
+    <string name="prob_badge_unmeasured">未测量</string>
+    <string name="prob_unmeasured_summary">3 天已过，但未能测量到此应用的任何数据。开启使用情况访问权限或完成专业版设置后即可测量。</string>
+    <string name="prob_checked">已检查：%1$s。</string>
+    <string name="prob_sig_wakeups">唤醒</string>
+    <string name="prob_sig_battery">后台耗电</string>
+    <string name="prob_sig_sensors">位置、相机和麦克风</string>
+    <string name="prob_sig_crashes">崩溃</string>
+    <string name="prob_sig_notifications">通知</string>
+    <string name="prob_sig_data">后台流量</string>
+    <string name="prob_notify_title">安装 %1$s 已 3 天：值得注意</string>
+    <plurals name="prob_notify_many">
+        <item quantity="other">%1$d 个新应用值得注意</item>
+    </plurals>
 </resources>

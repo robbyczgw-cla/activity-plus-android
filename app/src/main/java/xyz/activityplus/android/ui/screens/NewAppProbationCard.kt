@@ -1,5 +1,6 @@
 package xyz.activityplus.android.ui.screens
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -165,6 +166,7 @@ private fun ProbationBadge(entry: NewAppProbation.Entry) {
     when (entry.status) {
         NewAppProbation.Status.READY_NOTABLE -> Badge(stringResource(R.string.prob_badge_checkin), Metric.Warn)
         NewAppProbation.Status.READY_QUIET -> Badge(stringResource(R.string.prob_badge_quiet), Metric.Energy)
+        NewAppProbation.Status.READY_UNMEASURED -> Badge(stringResource(R.string.prob_badge_unmeasured), Metric.Cpu)
         NewAppProbation.Status.WATCHING -> Badge(
             stringResource(R.string.prob_badge_day, NewAppProbation.dayOfProbation(entry.hoursInstalled)),
             Metric.Cpu,
@@ -176,43 +178,44 @@ private fun ProbationBadge(entry: NewAppProbation.Entry) {
 private fun ProbationSummary(entry: NewAppProbation.Entry) {
     when (entry.status) {
         NewAppProbation.Status.READY_NOTABLE -> {
-            val parts = entry.flags.map { flagText(it) }
+            val context = LocalContext.current
+            val parts = entry.flags.map { probationFlagText(context, it) }
             Text(
                 parts.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = Metric.Warn.forText(),
             )
         }
-        NewAppProbation.Status.READY_QUIET -> Note(stringResource(R.string.prob_quiet_summary))
+        NewAppProbation.Status.READY_QUIET -> {
+            // Says what was looked at: without the Pro setup "quiet" only covers data, notifications and crashes.
+            val checked = entry.measured.sorted().map { stringResource(signalRes(it)) }
+            Note(stringResource(R.string.prob_quiet_summary) + if (checked.isEmpty()) "" else " " + stringResource(R.string.prob_checked, checked.joinToString(", ")))
+        }
+        NewAppProbation.Status.READY_UNMEASURED -> Note(stringResource(R.string.prob_unmeasured_summary))
         NewAppProbation.Status.WATCHING -> Note(stringResource(R.string.prob_watching_summary))
     }
 }
 
-@Composable
-private fun flagText(flag: NewAppProbation.Flag): String = when (flag.kind) {
-    NewAppProbation.FlagKind.HIGH_WAKEUPS -> {
-        val n = flag.value.roundToInt()
-        pluralStringResource(R.plurals.prob_flag_wakeups, n, n)
-    }
-    NewAppProbation.FlagKind.LONG_WAKELOCKS -> {
-        stringResource(R.string.prob_flag_wakelock, Format.duration((flag.value * 60.0).roundToLong()))
-    }
-    NewAppProbation.FlagKind.HEAVY_BG_BATTERY -> {
-        stringResource(R.string.prob_flag_battery, Format.number(flag.value, 0))
-    }
-    NewAppProbation.FlagKind.BG_SENSOR -> {
-        val n = flag.value.roundToInt()
-        pluralStringResource(R.plurals.prob_flag_sensor, n, n)
-    }
-    NewAppProbation.FlagKind.CRASHES -> {
-        val n = flag.value.roundToInt()
-        pluralStringResource(R.plurals.prob_flag_crashes, n, n)
-    }
-    NewAppProbation.FlagKind.NOISY_NOTIFICATIONS -> {
-        val n = flag.value.roundToInt()
-        pluralStringResource(R.plurals.prob_flag_notifications, n, n)
-    }
-    NewAppProbation.FlagKind.HEAVY_BG_DATA -> {
-        stringResource(R.string.prob_flag_data, Format.bytes(flag.value.roundToLong()).toString())
+private fun signalRes(s: NewAppProbation.Signal): Int = when (s) {
+    NewAppProbation.Signal.WAKEUPS -> R.string.prob_sig_wakeups
+    NewAppProbation.Signal.BATTERY -> R.string.prob_sig_battery
+    NewAppProbation.Signal.SENSORS -> R.string.prob_sig_sensors
+    NewAppProbation.Signal.CRASHES -> R.string.prob_sig_crashes
+    NewAppProbation.Signal.NOTIFICATIONS -> R.string.prob_sig_notifications
+    NewAppProbation.Signal.DATA -> R.string.prob_sig_data
+}
+
+/** One measured fact about a new app, for the card and the notification. */
+internal fun probationFlagText(context: Context, flag: NewAppProbation.Flag): String {
+    val n = flag.value.roundToInt()
+    fun count(id: Int) = context.resources.getQuantityString(id, n, n)
+    return when (flag.kind) {
+        NewAppProbation.FlagKind.HIGH_WAKEUPS -> count(R.plurals.prob_flag_wakeups)
+        NewAppProbation.FlagKind.LONG_WAKELOCKS -> context.getString(R.string.prob_flag_wakelock, Format.duration((flag.value * 60.0).roundToLong()))
+        NewAppProbation.FlagKind.HEAVY_BG_BATTERY -> context.getString(R.string.prob_flag_battery, Format.number(flag.value, 0))
+        NewAppProbation.FlagKind.BG_SENSOR -> count(R.plurals.prob_flag_sensor)
+        NewAppProbation.FlagKind.CRASHES -> count(R.plurals.prob_flag_crashes)
+        NewAppProbation.FlagKind.NOISY_NOTIFICATIONS -> count(R.plurals.prob_flag_notifications)
+        NewAppProbation.FlagKind.HEAVY_BG_DATA -> context.getString(R.string.prob_flag_data, Format.bytes(flag.value.roundToLong()).toString())
     }
 }

@@ -52,7 +52,7 @@ class OsUpdateCardTest : CardTest() {
         show { OsUpdateContent(OsUpdateLoader.Loaded(build, verdict = null)) }
         shown(str(R.string.osu_title))
         shown(str(R.string.osu_current_label))
-        shown(str(R.string.osu_current_version_patch, "15", "2026-10-05"))
+        shown(str(R.string.osu_current_version_patch, "15", "Oct 5, 2026"))
         shown(str(R.string.osu_watching))
     }
 
@@ -68,16 +68,17 @@ class OsUpdateCardTest : CardTest() {
     @Test fun tooLittleBeforeShowsBaselineNote() {
         val e = event(Kind.SECURITY_PATCH, oldVal = "2026-09-05", newVal = "2026-10-05")
         show { OsUpdateContent(OsUpdateLoader.Loaded(build, Verdict.TooLittleBefore(e, beforeDays = 2))) }
-        shown(str(R.string.osu_kind_patch, "2026-10-05"))
+        shown(str(R.string.osu_kind_patch, "Oct 5, 2026"))
         shown(str(R.string.osu_too_little_before, 2))
     }
 
     @Test fun comparedWithNoDeltasSaysNoClearChangeAndHonestNote() {
         val e = event(Kind.SYSTEM_BUILD, oldVal = "AP2A.241005.014", newVal = "AP2A.241005.015")
-        show { OsUpdateContent(OsUpdateLoader.Loaded(build, Verdict.Compared(e, beforeDays = 7, afterDays = 5, deltas = emptyList()))) }
+        show { OsUpdateContent(OsUpdateLoader.Loaded(build, Verdict.Compared(e, beforeDays = 7, afterDays = 5, deltas = emptyList(), steady = listOf(Metric.SCREEN_POWER)))) }
         shown(str(R.string.osu_kind_build, "AP2A.241005.015"))
         shown(str(R.string.osu_days_compared, 7, 5))
         shown(str(R.string.osu_no_change))
+        shown(str(R.string.osu_steady, str(R.string.osu_metric_screen_power)))
         shown(str(R.string.osu_note))
     }
 
@@ -89,7 +90,7 @@ class OsUpdateCardTest : CardTest() {
             Delta(Metric.NIGHT_DRAIN, before = 1.4, after = 0.7, worse = false),
             Delta(Metric.HEAT_THROTTLE, before = 2.0, after = 14.0, worse = true),
         )
-        show { OsUpdateContent(OsUpdateLoader.Loaded(build, Verdict.Compared(e, beforeDays = 6, afterDays = 4, deltas = deltas))) }
+        show { OsUpdateContent(OsUpdateLoader.Loaded(build, Verdict.Compared(e, beforeDays = 6, afterDays = 4, deltas = deltas, steady = emptyList()))) }
         shown(str(R.string.osu_kind_play))
         shown(str(R.string.osu_days_compared, 6, 4))
         shown(str(R.string.osu_metric_screen_power))
@@ -102,5 +103,17 @@ class OsUpdateCardTest : CardTest() {
         shown("2 min/d → 14 min/d")
         shown(str(R.string.osu_note))
         absent(str(R.string.osu_no_change))
+    }
+
+    @Test fun tooLittleAfterClaimsNothing() {
+        show { OsUpdateContent(OsUpdateLoader.Loaded(build, Verdict.TooLittleAfter(event(Kind.SECURITY_PATCH)))) }
+        shown(str(R.string.osu_too_little_after))
+        absent(str(R.string.osu_no_change))
+    }
+
+    @Test fun aBareFingerprintChangeShowsTheBuildNumber() {
+        show { OsUpdateContent(OsUpdateLoader.Loaded(build, Verdict.Settling(event(Kind.SYSTEM_BUILD, newVal = build.fingerprint), 1))) }
+        shown(str(R.string.osu_kind_build, "AP2A.241005.015"))
+        absent("release-keys")
     }
 }

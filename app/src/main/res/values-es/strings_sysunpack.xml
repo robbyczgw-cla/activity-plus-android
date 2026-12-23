@@ -2,7 +2,6 @@
 <resources>
     <!-- Desglose de wakelocks de Servicios de Google Play y Sistema Android (dumpsys batterystats -c) -->
     <string name="sysunpack_title">En Sistema y Servicios de Play</string>
-    <string name="sysunpack_caption">Desde la última carga</string>
     <string name="sysunpack_needs_grant">Desglosa qué mantuvo despierta la CPU dentro de Sistema Android y Servicios de Google Play desde la última carga. Necesita el permiso desde el ordenador en la página pro.</string>
     <string name="sysunpack_failed">No se pudo leer el informe de estadísticas de batería de Android ahora mismo.</string>
     <string name="sysunpack_quiet">Sistema Android y Servicios de Google Play apenas han mantenido despierto el teléfono desde la última carga (menos de un minuto en total).</string>
@@ -36,10 +35,20 @@
     <string name="sysunpack_hint_telephony">Radio móvil, módem y servicios de llamadas. Suele subir en zonas con señal débil.</string>
     <string name="sysunpack_hint_audio">Reproducción de audio, escaneo multimedia o escucha de palabra de activación por voz.</string>
     <string name="sysunpack_hint_other">Etiquetas que no coinciden con ninguna categoría conocida.</string>
-    <string name="sysunpack_hint_other_tag">No coincide con ninguna categoría conocida. Etiqueta más larga: %1$s</string>
 
     <!-- Enlaces a ajustes -->
     <string name="sysunpack_open_location">Ajustes de ubicación</string>
     <string name="sysunpack_open_sync">Ajustes de sincronización</string>
     <string name="sysunpack_open_nearby">Ajustes de Bluetooth y cercanía</string>
+
+    <string name="sysunpack_of_battery">Aproximadamente el %1$s de las %2$s con batería. Varios wakelocks pueden solaparse.</string>
+    <string name="sysunpack_started_by">Iniciado por: %1$s</string>
+    <string name="sysunpack_area_doze">Mantenimiento del reposo (Doze)</string>
+    <string name="sysunpack_hint_doze">En reposo profundo, Android se despierta brevemente de vez en cuando para que las apps se pongan al día y comprueba si el teléfono está quieto. Es normal y suele ahorrar batería.</string>
+    <string name="sysunpack_area_security">Comprobaciones de seguridad</string>
+    <string name="sysunpack_hint_security">Google comprueba la integridad del dispositivo para apps bancarias y otras. Aquí no hay nada que ajustar.</string>
+    <string name="sysunpack_area_diagnostics">Estadísticas y configuración de Google</string>
+    <string name="sysunpack_hint_diagnostics">Android y Google recopilan estadísticas de uso y descargan ajustes para sus servicios. Puedes desactivar el envío de uso y diagnóstico en los ajustes de Google.</string>
+    <string name="sysunpack_area_jobs">Tareas de otras apps</string>
+    <string name="sysunpack_hint_jobs">Apps que se ejecutan dentro del sistema Android, a menudo preinstaladas por el fabricante. La página de batería de Android las cuenta como sistema.</string>
 </resources>

@@ -35,6 +35,9 @@ object NewAppProbation {
         HEAVY_BG_BATTERY,
     }
 
+    /** What can be looked at. Which of them really was depends on the grants and on how long Activity+ measured. */
+    enum class Signal { WAKEUPS, BATTERY, SENSORS, CRASHES, NOTIFICATIONS, DATA }
+
     data class Flag(val kind: FlagKind, val value: Double)
 
     data class AppSignals(
@@ -48,9 +51,11 @@ object NewAppProbation {
         val crashes: Int = 0,
         val notificationsPerDay: Double? = null,
         val bgDataBytesPerDay: Double? = null,
+        val measured: Set<Signal> = emptySet(),
     )
 
-    enum class Status { WATCHING, READY_NOTABLE, READY_QUIET }
+    /** [READY_UNMEASURED]: the three days are over, but nothing was measured, so calling the app quiet would be a guess. */
+    enum class Status { WATCHING, READY_NOTABLE, READY_QUIET, READY_UNMEASURED }
 
     data class Entry(
         val pkg: String,
@@ -59,6 +64,7 @@ object NewAppProbation {
         val hoursInstalled: Long,
         val status: Status,
         val flags: List<Flag>,
+        val measured: Set<Signal> = emptySet(),
     )
 
     /** Stable key for remembering dismissed check-ins; reinstalling the same package starts a new probation. */
@@ -90,8 +96,12 @@ object NewAppProbation {
             }
 
             val flags = collectFlags(app)
-            val status = if (flags.isNotEmpty()) Status.READY_NOTABLE else Status.READY_QUIET
-            out += Entry(app.pkg, app.label, app.installedMillis, hoursInstalled, status, flags)
+            val status = when {
+                flags.isNotEmpty() -> Status.READY_NOTABLE
+                app.measured.isEmpty() -> Status.READY_UNMEASURED
+                else -> Status.READY_QUIET
+            }
+            out += Entry(app.pkg, app.label, app.installedMillis, hoursInstalled, status, flags, app.measured)
         }
         return out.sortedWith(
             compareBy<Entry> { statusOrder(it.status) }
@@ -128,6 +138,7 @@ object NewAppProbation {
     private fun statusOrder(status: Status): Int = when (status) {
         Status.READY_NOTABLE -> 0
         Status.READY_QUIET -> 1
-        Status.WATCHING -> 2
+        Status.READY_UNMEASURED -> 2
+        Status.WATCHING -> 3
     }
 }

@@ -24,6 +24,7 @@ import java.time.ZoneId
 object ProbationLoader {
     private const val PREFS = "probation"
     private const val KEY_DISMISSED = "dismissed"
+    private const val KEY_TOLD = "told"
     private val WATCHED_SENSORS = listOf(Sensor.LOCATION, Sensor.CAMERA, Sensor.MICROPHONE)
 
     data class Loaded(val entries: List<NewAppProbation.Entry>, val hasProGrant: Boolean)
@@ -37,6 +38,15 @@ object ProbationLoader {
         updated += NewAppProbation.dismissKey(pkg, installedMillis)
         prefs.edit().putStringSet(KEY_DISMISSED, updated).apply()
         changed.value++
+    }
+
+    /** Check-ins already sent as a notification, by [NewAppProbation.dismissKey]. */
+    fun told(context: Context): Set<String> =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(KEY_TOLD, null)?.toSet().orEmpty()
+
+    fun markTold(context: Context, entries: List<NewAppProbation.Entry>) {
+        val keys = told(context) + entries.map { NewAppProbation.dismissKey(it.pkg, it.installedMillis) }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet(KEY_TOLD, keys).apply()
     }
 
     /** Called from Settings "Delete history". */
@@ -85,6 +95,9 @@ object ProbationLoader {
         val crashes = readCrashes(context, ready, readyPkgs, minInstalled, nowMillis)
         val interruptions = runCatching { InterruptionReader.weekCounts(context) }.getOrDefault(emptyMap())
         val bgData = readBackgroundBytesPerDay(context, ready, nowMillis)
+        val usageAccess = ForegroundTracker.hasUsageAccess(context)
+        val sensorLog = SensorLogStore.exists(context)
+        val exitLog = Build.VERSION.SDK_INT >= 30 && ExitStore.exists(context)
 
         val signals = candidates.map { c ->
             val hours = (nowMillis - c.installedMillis) / NewAppProbation.HOUR_MS
@@ -106,6 +119,15 @@ object ProbationLoader {
                     crashes = crashes[c.pkg] ?: 0,
                     notificationsPerDay = notifPerDay,
                     bgDataBytesPerDay = bgData[c.pkg],
+                    measured = buildSet {
+                        if (wake != null) add(NewAppProbation.Signal.WAKEUPS)
+                        if (c.pkg in bgBattery) add(NewAppProbation.Signal.BATTERY)
+                        if (sensorLog) add(NewAppProbation.Signal.SENSORS)
+                        if (exitLog) add(NewAppProbation.Signal.CRASHES)
+                        if (usageAccess) add(NewAppProbation.Signal.NOTIFICATIONS)
+                        // Android counts data per uid, so an app that shares one cannot be told apart.
+                        if (usageAccess && !c.sharedUid) add(NewAppProbation.Signal.DATA)
+                    },
                 )
             }
         }
@@ -167,7 +189,7 @@ object ProbationLoader {
         val allSeries = store.allSeries(minSettledDay, todayStr)
         val out = HashMap<String, Pair<Double, Double>>()
         for (c in ready) {
-            val days = measured.filter { it >= c.settledStartDay && it <= todayStr }
+            val days = measured.filter { it >= c.settledStartDay && it < todayStr } // today is not over and would lower the average
             if (days.isEmpty()) continue
             val byDay = allSeries[c.pkg].orEmpty()
             val wakeups = days.sumOf { d -> byDay[d]?.wakeups ?: 0L }.toDouble() / days.size
@@ -189,7 +211,7 @@ object ProbationLoader {
         if (measured.isEmpty()) return@runCatching emptyMap()
         val out = HashMap<String, Double>()
         for (c in ready) {
-            val days = measured.filter { it >= c.settledStartDay && it <= todayStr }
+            val days = measured.filter { it >= c.settledStartDay && it < todayStr } // today is not over and would lower the average
             if (days.isEmpty()) continue
             val byDay = store.series(c.pkg, c.settledStartDay, todayStr)
             out[c.pkg] = days.sumOf { d -> byDay[d] ?: 0.0 } / days.size

@@ -4,7 +4,7 @@
     <string name="prob_title">Revisión de apps nuevas</string>
     <string name="prob_caption">Observa las apps recién instaladas durante 72 horas. El día 1 (configuración) se mantiene aparte para que la revisión refleje el comportamiento habitual desde el día 2.</string>
 
-    <string name="prob_badge_checkin">Revisión</string>
+    <string name="prob_badge_checkin">Destaca</string>
     <string name="prob_badge_quiet">Sin novedades</string>
     <string name="prob_badge_day">Día %1$d de 3</string>
 
@@ -41,4 +41,19 @@
         <item quantity="other">%1$d notificaciones que interrumpen/día</item>
     </plurals>
     <string name="prob_flag_data">%1$s/día en segundo plano</string>
+
+    <string name="prob_badge_unmeasured">Sin medir</string>
+    <string name="prob_unmeasured_summary">Los 3 días han pasado, pero no se pudo medir nada de esta app. Con el acceso a datos de uso o la configuración Pro sí se puede.</string>
+    <string name="prob_checked">Revisado: %1$s.</string>
+    <string name="prob_sig_wakeups">despertares</string>
+    <string name="prob_sig_battery">batería en segundo plano</string>
+    <string name="prob_sig_sensors">ubicación, cámara y micrófono</string>
+    <string name="prob_sig_crashes">fallos</string>
+    <string name="prob_sig_notifications">notificaciones</string>
+    <string name="prob_sig_data">datos en segundo plano</string>
+    <string name="prob_notify_title">3 días con %1$s: esto destaca</string>
+    <plurals name="prob_notify_many">
+        <item quantity="one">%1$d app nueva destaca</item>
+        <item quantity="other">%1$d apps nuevas destacan</item>
+    </plurals>
 </resources>

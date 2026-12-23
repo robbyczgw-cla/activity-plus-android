@@ -30,6 +30,7 @@ import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.core.Interrupters
 import xyz.activityplus.android.core.SYSTEM_ROW
 import xyz.activityplus.android.core.UsageCost
+import xyz.activityplus.android.data.UsageBaseline
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
@@ -88,6 +89,8 @@ data class AppsData(
     val usualEnergy: Map<String, Double>,
     /** Notification interruptions in the range, counted in the same pass over the usage events. */
     val interruptions: Interrupters.Tally = Interrupters.Tally.EMPTY,
+    /** What a normal day looks like for data and time on screen; empty for longer ranges. */
+    val usual: UsageBaseline.Baseline = UsageBaseline.Baseline(emptyMap(), emptyMap()),
 ) {
     val labels: Map<String, String> = apps.associate { it.pkg to it.label }
 }
@@ -107,7 +110,8 @@ fun loadApps(days: Int, withStorage: Boolean): AppsData {
     val usual = if (days == 1) {
         UsageCost.usualDay(app.history.energyByDay(today.minusDays(7).toString()), today.toString())
     } else emptyMap()
-    return AppsData(apps, energy, usual, interruptions.result())
+    val baseline = if (days == 1) UsageBaseline.load(app, today, now) else UsageBaseline.Baseline(emptyMap(), emptyMap())
+    return AppsData(apps, energy, usual, interruptions.result(), baseline)
 }
 
 const val DAY = 86_400_000L

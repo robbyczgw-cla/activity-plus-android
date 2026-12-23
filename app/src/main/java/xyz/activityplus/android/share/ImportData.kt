@@ -13,11 +13,13 @@ import xyz.activityplus.android.core.Tables
 import xyz.activityplus.android.data.BackgroundStore
 import xyz.activityplus.android.data.ChargingStore
 import xyz.activityplus.android.data.NightStore
+import xyz.activityplus.android.data.OsUpdateLoader
 import xyz.activityplus.android.data.SensorLogStore
 import xyz.activityplus.android.data.StorageGrowthStore
 import xyz.activityplus.android.data.ThermalStore
 import xyz.activityplus.android.data.UpdateLoader
 import xyz.activityplus.android.data.UpdateLog
+import xyz.activityplus.android.data.UsageBaseline
 import xyz.activityplus.android.data.WakeupStore
 import xyz.activityplus.android.data.WeeklyLoader
 import xyz.activityplus.android.ui.app
@@ -39,6 +41,8 @@ object ImportData {
             // Also after a failure: tables merged before it stay merged.
             WeeklyLoader.forget()
             UpdateLoader.forget()
+            UsageBaseline.forget()
+            OsUpdateLoader.forget()
         }
 
     private class Database(private val context: Context) : DataTransfer.Sink {
@@ -53,8 +57,8 @@ object ImportData {
             Db.SENSORS -> SensorLogStore.get(context).writableDatabase
             Db.UPDATES -> UpdateLog.get(context).writableDatabase
             Db.THERMAL -> ThermalStore.get(context).writableDatabase
-            // Not importable (see Tables.POWER_RAILS); a table that gets here by mistake must not be written.
-            Db.POWER -> error("${table.file} is not imported")
+            // Not importable (see Tables.POWER_RAILS and OS_UPDATES); a table that gets here by mistake must not be written.
+            Db.POWER, Db.OS_UPDATES -> error("${table.file} is not imported")
         }
 
         override fun existingKeys(table: Table): MutableSet<String> {

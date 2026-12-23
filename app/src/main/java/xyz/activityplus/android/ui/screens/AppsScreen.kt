@@ -30,8 +30,10 @@ import androidx.compose.ui.unit.dp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.AppUsage
 import xyz.activityplus.android.core.Format
+import xyz.activityplus.android.core.Unusual
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.AppIcon
+import xyz.activityplus.android.ui.FindingText
 import xyz.activityplus.android.ui.components.Badge
 import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.Note
@@ -44,14 +46,22 @@ import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.rememberUsageAccess
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
+import android.content.Context
 
 enum class AppSort { BATTERY, SCREEN, DATA, BACKGROUND, STORAGE, INTERRUPTIONS }
 
 /** One row: everything known about an app for the range, including measured battery. */
-data class AppRow(val usage: AppUsage, val mwh: Double, val usualMwh: Double?, val interruptions: Int = 0) {
+data class AppRow(val usage: AppUsage, val mwh: Double, val usualMwh: Double?, val interruptions: Int = 0,
+    val unusualData: Unusual.Hit? = null, val unusualScreen: Unusual.Hit? = null,
+) {
     /** "3.2×" when today is far above the app's usual day. */
     val unusual: Double? get() = usualMwh?.takeIf { it >= 50 }?.let { mwh / it }?.takeIf { it >= 2.5 && mwh >= 200 }
 }
+
+private fun AppsData.row(u: AppUsage, interruptions: Int = 0) = AppRow(
+    u, energy[u.pkg]?.first ?: 0.0, usualEnergy[u.pkg], interruptions,
+    unusualData = Unusual.data(u.totalBytes, usual.data[u.pkg]), unusualScreen = Unusual.screen(u.screenSeconds, usual.screen[u.pkg]),
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,7 +77,7 @@ fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
 
     val rows = data?.let { d ->
         val interruptions = d.interruptions.total().associate { it.pkg to it.times }
-        d.apps.map { AppRow(it, d.energy[it.pkg]?.first ?: 0.0, d.usualEnergy[it.pkg], interruptions[it.pkg] ?: 0) }
+        d.apps.map { d.row(it, interruptions[it.pkg] ?: 0) }
             .filter {
                 it.mwh > 0 || it.usage.screenSeconds > 0 || it.usage.totalBytes > 0 || it.usage.serviceSeconds > 0 ||
                     sort == AppSort.STORAGE || (sort == AppSort.INTERRUPTIONS && it.interruptions > 0)
@@ -118,7 +128,7 @@ fun AppsScreen(onPro: () -> Unit = {}, onSettings: () -> Unit = {}) {
     // Among all apps, not only the listed rows: an app from "After updates" may have no use in the range.
     val sel = selected?.let { pkg ->
         rows?.find { it.usage.pkg == pkg }
-            ?: data?.let { d -> d.apps.find { it.pkg == pkg }?.let { AppRow(it, d.energy[pkg]?.first ?: 0.0, d.usualEnergy[pkg]) } }
+            ?: data?.let { d -> d.apps.find { it.pkg == pkg }?.let { d.row(it) } }
     }
     if (sel != null) {
         ModalBottomSheet(onDismissRequest = { selected = null }, containerColor = LocalSurfaces.current.card) {
@@ -166,9 +176,9 @@ private fun AppRowView(row: AppRow, sort: AppSort, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(u.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                row.unusual?.let {
+                unusualBadge(context, row, sort)?.let {
                     Spacer(Modifier.width(6.dp))
-                    Badge(context.getString(R.string.unusual_badge, Format.number(it, 1)), Metric.Warn)
+                    Badge(it, Metric.Warn)
                 }
             }
             if (secondary.isNotEmpty()) Note(secondary)
@@ -176,6 +186,22 @@ private fun AppRowView(row: AppRow, sort: AppSort, onClick: () -> Unit) {
         Spacer(Modifier.width(8.dp))
         Text(primary, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
     }
+}
+
+/** The badge speaks for the value the list is sorted by, so "4× usual" always means the number next to it. */
+private fun unusualBadge(context: Context, row: AppRow, sort: AppSort): String? {
+    fun times(factor: Double?) = if (factor != null && factor < 20) context.getString(R.string.unusual_badge, Format.number(factor, 1)) else context.getString(R.string.bg_unusual)
+    return when (sort) {
+        AppSort.DATA -> row.unusualData?.let { times(it.factor) }
+        AppSort.SCREEN -> row.unusualScreen?.let { times(it.factor) }
+        else -> row.unusual?.let { times(it) }
+    }
+}
+
+@Composable
+private fun UnusualCard(text: String) {
+    Card { Text(text, style = MaterialTheme.typography.bodyMedium) }
+    Spacer(Modifier.height(10.dp))
 }
 
 @Composable
@@ -196,14 +222,12 @@ private fun AppDetail(row: AppRow, days: Int, onPro: () -> Unit, onSettings: () 
         AppReportCard(u.pkg, u.label, onPro, onSettings)
         Spacer(Modifier.height(10.dp))
         row.unusual?.let {
-            Card {
-                Text(
-                    stringResource(R.string.unusual_body, Format.number(it, 1), Format.energy(row.usualMwh ?: 0.0).toString()),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            Spacer(Modifier.height(10.dp))
+            UnusualCard(stringResource(R.string.unusual_body, Format.number(it, 1), Format.energy(row.usualMwh ?: 0.0).toString()))
         }
+        row.unusualData?.let {
+            UnusualCard(FindingText.unusualData(context, it.today, u.mobileBytes.toDouble(), it.usual.median, it.usual.days))
+        }
+        row.unusualScreen?.let { UnusualCard(FindingText.unusualScreen(context, it.today, it.usual.median, it.usual.days)) }
         Text(
             if (days == 1) stringResource(R.string.range_today) else stringResource(R.string.range_7d),
             style = MaterialTheme.typography.titleSmall, color = LocalSurfaces.current.muted,

@@ -43,7 +43,8 @@ object OsUpdate {
         val screenOffPercentPerHour: Double? = null,
         val nightDeepShare: Double? = null,
         val nightDrainPerHour: Double? = null,
-        val throttledMinutes: Double = 0.0,
+        /** Null when the throttling log was not kept, which is not the same as a cool day. */
+        val throttledMinutes: Double? = null,
     )
 
     enum class Metric { SCREEN_POWER, SCREEN_OFF_DRAIN, NIGHT_DRAIN, NIGHT_DEEP_SLEEP, HEAT_THROTTLE }
@@ -64,16 +65,26 @@ object OsUpdate {
         /** Fewer than 3 measured days before the update, so there is no baseline. */
         data class TooLittleBefore(override val event: Event, val beforeDays: Int) : Verdict
 
-        /** Enough days on both sides; empty [deltas] means no clear change since the update. */
+        /** Settled, but no single metric was measured on enough days both before and after: nothing can be said yet. */
+        data class TooLittleAfter(override val event: Event) : Verdict
+
+        /**
+         * At least one metric has enough days on both sides. [deltas] changed clearly, [steady] did not;
+         * a metric in neither list was not measured often enough, and the card must not call it unchanged.
+         */
         data class Compared(
             override val event: Event,
             val beforeDays: Int,
             val afterDays: Int,
             val deltas: List<Delta>,
+            val steady: List<Metric>,
         ) : Verdict
     }
 
-    /** Days before the update that form the baseline, and the most days after it. The update day itself is mixed and excluded. */
+    /**
+     * Days before the update that form the baseline, and the last day after it that counts. The update day
+     * itself is mixed, and the [SETTLE_DAYS] are not typical, so neither is part of the comparison.
+     */
     const val BEFORE_DAYS = 7
     const val AFTER_DAYS = 14
 
@@ -130,6 +141,13 @@ object OsUpdate {
         }
     }
 
+    /**
+     * The update worth telling about, from [events] in any order: the newest one, but a Google Play system
+     * update (monthly, installed silently) never pushes a real Android update off the card.
+     */
+    fun pick(events: List<Event>): Event? =
+        events.filter { it.kind != Kind.PLAY_SYSTEM }.maxByOrNull { it.timeMillis } ?: events.maxByOrNull { it.timeMillis }
+
     fun median(values: List<Double>): Double {
         val sorted = values.sorted()
         if (sorted.isEmpty()) return 0.0
@@ -140,7 +158,8 @@ object OsUpdate {
     /**
      * Compares medians of [days] over up to [BEFORE_DAYS] days before the update
      * (`updateDay - 7..updateDay - 1`) against up to [AFTER_DAYS] complete days after
-     * (`updateDay + 1..min(today - 1, updateDay + 14)`), excluding the mixed update day itself.
+     * (`updateDay + 3..min(today - 1, updateDay + 14)`): the update day is mixed, and the settling days
+     * would blame the update for Android's own one-time clean-up.
      */
     fun compare(event: Event, days: Map<String, DayMetrics>, today: LocalDate, zone: ZoneId): Verdict {
         val updateDay = Instant.ofEpochMilli(event.timeMillis).atZone(zone).toLocalDate()
@@ -152,93 +171,47 @@ object OsUpdate {
         if (beforeDays.size < MIN_BEFORE_DAYS) return Verdict.TooLittleBefore(event, beforeDays.size)
 
         val lastAfter = minOf(today.minusDays(1), updateDay.plusDays(AFTER_DAYS.toLong()))
-        val afterKeys = generateSequence(updateDay.plusDays(1)) { it.plusDays(1) }
+        val afterKeys = generateSequence(updateDay.plusDays(SETTLE_DAYS.toLong())) { it.plusDays(1) }
             .takeWhile { !it.isAfter(lastAfter) }
             .map { it.toString() }
             .toList()
         val afterDays = afterKeys.mapNotNull { days[it] }
-        if (afterDays.size < MIN_AFTER_DAYS) return Verdict.Settling(event, daysSince)
 
         val deltas = ArrayList<Delta>()
-        compareRelative(
-            metric = Metric.SCREEN_POWER,
-            before = beforeDays.mapNotNull { it.screenOnMw },
-            after = afterDays.mapNotNull { it.screenOnMw },
-            minRel = SCREEN_POWER_REL,
-            minAbs = SCREEN_POWER_ABS,
-            higherIsWorse = true,
-        )?.let { deltas += it }
-
-        compareRelative(
-            metric = Metric.SCREEN_OFF_DRAIN,
-            before = beforeDays.mapNotNull { it.screenOffPercentPerHour },
-            after = afterDays.mapNotNull { it.screenOffPercentPerHour },
-            minRel = DRAIN_REL,
-            minAbs = DRAIN_ABS,
-            higherIsWorse = true,
-        )?.let { deltas += it }
-
-        compareRelative(
-            metric = Metric.NIGHT_DRAIN,
-            before = beforeDays.mapNotNull { it.nightDrainPerHour },
-            after = afterDays.mapNotNull { it.nightDrainPerHour },
-            minRel = DRAIN_REL,
-            minAbs = DRAIN_ABS,
-            higherIsWorse = true,
-        )?.let { deltas += it }
-
-        compareAbsolute(
-            metric = Metric.NIGHT_DEEP_SLEEP,
-            before = beforeDays.mapNotNull { it.nightDeepShare },
-            after = afterDays.mapNotNull { it.nightDeepShare },
-            minAbs = NIGHT_DEEP_ABS,
-            higherIsWorse = false,
-        )?.let { deltas += it }
-
-        compareRelative(
-            metric = Metric.HEAT_THROTTLE,
-            before = beforeDays.map { it.throttledMinutes },
-            after = afterDays.map { it.throttledMinutes },
-            minRel = HEAT_REL,
-            minAbs = HEAT_ABS,
-            higherIsWorse = true,
-        )?.let { deltas += it }
+        val steady = ArrayList<Metric>()
+        for (metric in Metric.entries) {
+            val before = beforeDays.mapNotNull { it.value(metric) }
+            val after = afterDays.mapNotNull { it.value(metric) }
+            if (before.size < MIN_BEFORE_DAYS || after.size < MIN_AFTER_DAYS) continue
+            val delta = delta(metric, median(before), median(after))
+            if (delta != null) deltas += delta else steady += metric
+        }
+        if (deltas.isEmpty() && steady.isEmpty()) return Verdict.TooLittleAfter(event)
 
         // Regressions first, improvements after, preserving natural metric order within each group.
-        val ordered = deltas.sortedBy { !it.worse }
-        return Verdict.Compared(event, beforeDays.size, afterDays.size, ordered)
+        return Verdict.Compared(event, beforeDays.size, afterDays.size, deltas.sortedBy { !it.worse }, steady)
     }
 
-    private fun compareRelative(
-        metric: Metric,
-        before: List<Double>,
-        after: List<Double>,
-        minRel: Double,
-        minAbs: Double,
-        higherIsWorse: Boolean,
-    ): Delta? {
-        if (before.size < MIN_BEFORE_DAYS || after.size < MIN_AFTER_DAYS) return null
-        val b = median(before)
-        val a = median(after)
-        val diff = abs(a - b)
+    private fun DayMetrics.value(metric: Metric): Double? = when (metric) {
+        Metric.SCREEN_POWER -> screenOnMw
+        Metric.SCREEN_OFF_DRAIN -> screenOffPercentPerHour
+        Metric.NIGHT_DRAIN -> nightDrainPerHour
+        Metric.NIGHT_DEEP_SLEEP -> nightDeepShare
+        Metric.HEAT_THROTTLE -> throttledMinutes
+    }
+
+    /** The change from [before] to [after] when it is clear, else null. Deep sleep is a share: only its absolute change counts. */
+    private fun delta(metric: Metric, before: Double, after: Double): Delta? {
+        val (minRel, minAbs) = when (metric) {
+            Metric.SCREEN_POWER -> SCREEN_POWER_REL to SCREEN_POWER_ABS
+            Metric.SCREEN_OFF_DRAIN, Metric.NIGHT_DRAIN -> DRAIN_REL to DRAIN_ABS
+            Metric.NIGHT_DEEP_SLEEP -> 0.0 to NIGHT_DEEP_ABS
+            Metric.HEAT_THROTTLE -> HEAT_REL to HEAT_ABS
+        }
+        val diff = abs(after - before)
         if (diff < minAbs - EPS) return null
-        if (b > 0.0 && diff / b < minRel - EPS) return null
-        val worse = if (higherIsWorse) a > b else a < b
-        return Delta(metric, b, a, worse)
-    }
-
-    private fun compareAbsolute(
-        metric: Metric,
-        before: List<Double>,
-        after: List<Double>,
-        minAbs: Double,
-        higherIsWorse: Boolean,
-    ): Delta? {
-        if (before.size < MIN_BEFORE_DAYS || after.size < MIN_AFTER_DAYS) return null
-        val b = median(before)
-        val a = median(after)
-        if (abs(a - b) < minAbs - EPS) return null
-        val worse = if (higherIsWorse) a > b else a < b
-        return Delta(metric, b, a, worse)
+        if (before > 0.0 && diff / before < minRel - EPS) return null
+        val up = after > before
+        return Delta(metric, before, after, worse = if (metric == Metric.NIGHT_DEEP_SLEEP) !up else up)
     }
 }

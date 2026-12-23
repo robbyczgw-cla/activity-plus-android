@@ -87,11 +87,6 @@ class OsUpdateStore private constructor(context: Context) : SQLiteOpenHelper(con
         return event
     }
 
-    /** Most recent OS update event at or after [sinceMillis], or null if none. */
-    @Synchronized
-    fun latest(sinceMillis: Long): OsUpdate.Event? =
-        query("ts >= ?", arrayOf(sinceMillis.toString()), "ts DESC LIMIT 1").firstOrNull()
-
     /** OS update events in [fromMillis]..[toMillis], oldest first. */
     @Synchronized
     fun between(fromMillis: Long, toMillis: Long): List<OsUpdate.Event> =

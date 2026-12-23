@@ -41,7 +41,7 @@ object OsUpdateLoader {
         val store = OsUpdateStore.get(context)
         store.recordIfChanged(current, now)
 
-        val event = store.latest(now - OsUpdate.RECENT_DAYS * DAY_MS) ?: return Loaded(current, null)
+        val event = OsUpdate.pick(store.between(now - OsUpdate.RECENT_DAYS * DAY_MS, now)) ?: return Loaded(current, null)
         val zone = ZoneId.systemDefault()
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         val updateDay = Instant.ofEpochMilli(event.timeMillis).atZone(zone).toLocalDate()
@@ -147,7 +147,8 @@ object OsUpdateLoader {
 
         // 4) ThermalStore: throttled minutes per day.
         val throttledMin = HashMap<String, Double>()
-        ThermalStore.ifExists(context)?.let { thermalStore ->
+        val thermal = ThermalStore.ifExists(context)
+        thermal?.let { thermalStore ->
             val episodes = Thermal.since(Thermal.episodes(thermalStore.events(0), now), fromMillis)
             for (ep in episodes) {
                 val start = maxOf(ep.startMillis, fromMillis)
@@ -187,7 +188,7 @@ object OsUpdateLoader {
                 screenOffPercentPerHour = screenOffPercentPerHour,
                 nightDeepShare = nightDeep[day],
                 nightDrainPerHour = nightDrain[day],
-                throttledMinutes = throttledMin[day] ?: 0.0,
+                throttledMinutes = if (thermal != null) throttledMin[day] ?: 0.0 else null,
             )
         }
         return out

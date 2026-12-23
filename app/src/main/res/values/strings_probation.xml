@@ -4,7 +4,7 @@
     <string name="prob_title">New apps check-in</string>
     <string name="prob_caption">Watches newly installed apps for 72 hours. Day 1 setup is kept separate so the check-in reflects settled behavior from Day 2 on.</string>
 
-    <string name="prob_badge_checkin">Check-in</string>
+    <string name="prob_badge_checkin">Stands out</string>
     <string name="prob_badge_quiet">Quiet</string>
     <string name="prob_badge_day">Day %1$d of 3</string>
 
@@ -41,4 +41,19 @@
         <item quantity="other">%1$d interrupting notifications/day</item>
     </plurals>
     <string name="prob_flag_data">%1$s/day in background</string>
+
+    <string name="prob_badge_unmeasured">Not measured</string>
+    <string name="prob_unmeasured_summary">The 3 days are over, but nothing could be measured for this app. Usage access or the Pro setup changes that.</string>
+    <string name="prob_checked">Checked: %1$s.</string>
+    <string name="prob_sig_wakeups">wakeups</string>
+    <string name="prob_sig_battery">background battery</string>
+    <string name="prob_sig_sensors">location, camera and microphone</string>
+    <string name="prob_sig_crashes">crashes</string>
+    <string name="prob_sig_notifications">notifications</string>
+    <string name="prob_sig_data">background data</string>
+    <string name="prob_notify_title">3 days with %1$s: this stands out</string>
+    <plurals name="prob_notify_many">
+        <item quantity="one">%1$d new app stands out</item>
+        <item quantity="other">%1$d new apps stand out</item>
+    </plurals>
 </resources>

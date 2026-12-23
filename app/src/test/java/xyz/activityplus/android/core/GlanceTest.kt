@@ -17,7 +17,7 @@ class GlanceTest {
     private val fresh = Glance.Inputs(
         plugged = false, charging = false, forecast = false, sessionSinceUnplug = false, nowDrawing = false,
         powerRails = false, night = NightCheck.Verdict.NOT_ENOUGH_DATA, wakeupAccess = false, drainApps = false,
-        chargerTests = false, pastSessions = false, scheduleAccess = false, backgroundOn = false, backgroundLoaded = false,
+        chargerTests = false, pastSessions = false, scheduleAccess = false, backgroundOn = false, backgroundLoaded = false, osUpdate = false,
     )
 
     @Test fun aFreshInstallFoldsEveryCardThatHasNothingYetAndSaysWhy() {
@@ -89,7 +89,7 @@ class GlanceTest {
         val rich = fresh.copy(
             forecast = true, sessionSinceUnplug = true, nowDrawing = true, powerRails = true, night = NightCheck.Verdict.SLEPT_WELL,
             wakeupAccess = true, drainApps = true, chargerTests = true, pastSessions = true, scheduleAccess = true,
-            backgroundOn = true, backgroundLoaded = true, computerGrant = true,
+            backgroundOn = true, backgroundLoaded = true, computerGrant = true, osUpdate = true,
         )
         assertTrue(Glance.statuses(rich).values.all { it.open })
     }
@@ -111,7 +111,7 @@ class GlanceTest {
             fresh.copy(
                 forecast = true, sessionSinceUnplug = true, nowDrawing = true, powerRails = true, night = NightCheck.Verdict.SLEPT_WELL,
                 wakeupAccess = true, drainApps = true, chargerTests = true, pastSessions = true, scheduleAccess = true,
-                backgroundOn = true, backgroundLoaded = true, computerGrant = true,
+                backgroundOn = true, backgroundLoaded = true, computerGrant = true, osUpdate = true,
             )
         )
         assertEquals(
@@ -173,6 +173,10 @@ class GlanceTest {
         assertEquals(Glance.Quiet.NEEDS_ACCESS, Glance.statuses(fresh).getValue(CardId.EXITS).quiet)
         assertEquals(Glance.Quiet.NEEDS_ACCESS, Glance.statuses(fresh).getValue(CardId.EXEMPT).quiet)
         assertTrue(Glance.statuses(fresh.copy(computerGrant = true)).getValue(CardId.EXITS).open)
+        assertEquals(Quiet.NEEDS_ACCESS, Glance.statuses(fresh).getValue(CardId.SYSTEM_UNPACK).quiet)
+        assertTrue(Glance.statuses(fresh.copy(computerGrant = true)).getValue(CardId.SYSTEM_UNPACK).open)
+        assertEquals(Quiet.NOTHING_YET, Glance.statuses(fresh).getValue(CardId.OS_UPDATE).quiet)
+        assertTrue(Glance.statuses(fresh.copy(osUpdate = true)).getValue(CardId.OS_UPDATE).open)
     }
 
     @Test fun everyHiddenCardStaysReachable() {

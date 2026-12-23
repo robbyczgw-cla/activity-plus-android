@@ -102,6 +102,8 @@ fun CardId.title(): String = stringResource(
         CardId.SESSIONS -> R.string.sessions_title
         CardId.SCHEDULE -> R.string.sc_title
         CardId.BACKGROUND -> R.string.bg_today_title
+        CardId.SYSTEM_UNPACK -> R.string.sysunpack_title
+        CardId.OS_UPDATE -> R.string.osu_title
         CardId.PRO -> R.string.pro_entry_title
     }
 )

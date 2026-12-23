@@ -2,7 +2,6 @@
 <resources>
     <!-- Google Play 服务与 Android 系统 wakelock 拆解 (dumpsys batterystats -c) -->
     <string name="sysunpack_title">系统与 Play 服务内部</string>
-    <string name="sysunpack_caption">自上次充电以来</string>
     <string name="sysunpack_needs_grant">拆解自上次充电以来 Android 系统与 Google Play 服务内部是什么让 CPU 保持唤醒。需要在专业页面授予电脑权限。</string>
     <string name="sysunpack_failed">当前无法读取 Android 的电池统计报告。</string>
     <string name="sysunpack_quiet">自上次充电以来，Android 系统和 Google Play 服务几乎没有让手机保持唤醒（总计不到一分钟）。</string>
@@ -35,10 +34,20 @@
     <string name="sysunpack_hint_telephony">蜂窝无线电、基带与通话服务。在信号较弱的区域往往会上升。</string>
     <string name="sysunpack_hint_audio">音频播放、媒体扫描或语音唤醒词监听。</string>
     <string name="sysunpack_hint_other">不匹配任何已知类别的标签。</string>
-    <string name="sysunpack_hint_other_tag">未匹配到已知类别。耗时最长标签：%1$s</string>
 
     <!-- 设置跳转按钮 -->
     <string name="sysunpack_open_location">位置设置</string>
     <string name="sysunpack_open_sync">账号同步设置</string>
     <string name="sysunpack_open_nearby">蓝牙与附近设置</string>
+
+    <string name="sysunpack_of_battery">约占使用电池 %2$s 的 %1$s。多个 wakelock 可能重叠。</string>
+    <string name="sysunpack_started_by">启动者：%1$s</string>
+    <string name="sysunpack_area_doze">休眠维护 (Doze)</string>
+    <string name="sysunpack_hint_doze">深度休眠时，Android 会不时短暂唤醒，让应用集中完成同步和任务，并检查手机是否静止。这属于正常现象，通常有助于省电。</string>
+    <string name="sysunpack_area_security">安全检查</string>
+    <string name="sysunpack_hint_security">Google 会为银行等应用检查设备完整性。此处无需设置。</string>
+    <string name="sysunpack_area_diagnostics">统计与 Google 配置</string>
+    <string name="sysunpack_hint_diagnostics">Android 和 Google 会收集使用统计并获取其服务的配置。可在 Google 设置中关闭使用情况和诊断信息共享。</string>
+    <string name="sysunpack_area_jobs">其他应用的任务</string>
+    <string name="sysunpack_hint_jobs">在 Android 系统内运行的应用，通常由手机厂商预装。Android 的电池页面会将其计入系统。</string>
 </resources>

@@ -2,7 +2,6 @@
 <resources>
     <!-- Google Play Services & Android System wakelock unpacker (dumpsys batterystats -c) -->
     <string name="sysunpack_title">Inside System &amp; Play Services</string>
-    <string name="sysunpack_caption">Since last charge</string>
     <string name="sysunpack_needs_grant">Breaks down what kept the CPU awake inside Android System and Google Play Services since the last charge. Needs the computer grant on the pro page.</string>
     <string name="sysunpack_failed">Could not read Android\'s battery stats report right now.</string>
     <string name="sysunpack_quiet">Android System and Google Play Services have barely kept the phone awake since the last charge (under a minute in total).</string>
@@ -36,10 +35,20 @@
     <string name="sysunpack_hint_telephony">Cellular radio, modem and call services. Tends to climb in areas with weak signal.</string>
     <string name="sysunpack_hint_audio">Audio playback, media scanning or voice wake-word listening.</string>
     <string name="sysunpack_hint_other">Tags that do not match a known category.</string>
-    <string name="sysunpack_hint_other_tag">Not matched to a known category. Longest tag: %1$s</string>
 
     <!-- Deep-link buttons -->
     <string name="sysunpack_open_location">Location settings</string>
     <string name="sysunpack_open_sync">Account sync settings</string>
     <string name="sysunpack_open_nearby">Bluetooth &amp; nearby settings</string>
+
+    <string name="sysunpack_of_battery">About %1$s of the %2$s on battery. Several holds can overlap.</string>
+    <string name="sysunpack_started_by">Started by: %1$s</string>
+    <string name="sysunpack_area_doze">Sleep upkeep (Doze)</string>
+    <string name="sysunpack_hint_doze">In deep sleep Android wakes briefly now and then so that apps can catch up on sync and jobs, and it checks whether the phone lies still. This is normal and usually saves battery.</string>
+    <string name="sysunpack_area_security">Security checks</string>
+    <string name="sysunpack_hint_security">Google checks the integrity of the device for banking and other apps. There is nothing to set here.</string>
+    <string name="sysunpack_area_diagnostics">Statistics &amp; Google configuration</string>
+    <string name="sysunpack_hint_diagnostics">Android and Google collect usage statistics and fetch settings for their services. You can turn off sharing usage and diagnostics in the Google settings.</string>
+    <string name="sysunpack_area_jobs">Jobs of other apps</string>
+    <string name="sysunpack_hint_jobs">Apps that run inside Android System, often preinstalled by the phone maker. Android\'s battery page counts them as system.</string>
 </resources>

@@ -4,7 +4,7 @@
     <string name="prob_title">Controllo nuove app</string>
     <string name="prob_caption">Osserva le app appena installate per 72 ore. Il giorno 1 (configurazione) viene tenuto separato così che il controllo rifletta il comportamento stabile dal giorno 2 in poi.</string>
 
-    <string name="prob_badge_checkin">Controllo</string>
+    <string name="prob_badge_checkin">Da notare</string>
     <string name="prob_badge_quiet">Tranquilla</string>
     <string name="prob_badge_day">Giorno %1$d di 3</string>
 
@@ -41,4 +41,19 @@
         <item quantity="other">%1$d notifiche che disturbano/giorno</item>
     </plurals>
     <string name="prob_flag_data">%1$s/giorno in background</string>
+
+    <string name="prob_badge_unmeasured">Non misurata</string>
+    <string name="prob_unmeasured_summary">I 3 giorni sono passati, ma per questa app non è stato possibile misurare nulla. Serve l\'accesso ai dati di utilizzo o la configurazione Pro.</string>
+    <string name="prob_checked">Controllato: %1$s.</string>
+    <string name="prob_sig_wakeups">risvegli</string>
+    <string name="prob_sig_battery">batteria in background</string>
+    <string name="prob_sig_sensors">posizione, fotocamera e microfono</string>
+    <string name="prob_sig_crashes">arresti anomali</string>
+    <string name="prob_sig_notifications">notifiche</string>
+    <string name="prob_sig_data">dati in background</string>
+    <string name="prob_notify_title">3 giorni con %1$s: ecco cosa risalta</string>
+    <plurals name="prob_notify_many">
+        <item quantity="one">%1$d nuova app risalta</item>
+        <item quantity="other">%1$d nuove app risaltano</item>
+    </plurals>
 </resources>

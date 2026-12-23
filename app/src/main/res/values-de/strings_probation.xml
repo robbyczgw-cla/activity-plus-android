@@ -4,7 +4,7 @@
     <string name="prob_title">Neue Apps im Blick</string>
     <string name="prob_caption">Beobachtet neu installierte Apps 72 Stunden lang. Tag 1 (Einrichtung) bleibt außen vor, damit der Check-in das normale Verhalten ab Tag 2 zeigt.</string>
 
-    <string name="prob_badge_checkin">Check-in</string>
+    <string name="prob_badge_checkin">Fällt auf</string>
     <string name="prob_badge_quiet">Unauffällig</string>
     <string name="prob_badge_day">Tag %1$d von 3</string>
 
@@ -41,4 +41,19 @@
         <item quantity="other">%1$d störende Benachrichtigungen/Tag</item>
     </plurals>
     <string name="prob_flag_data">%1$s/Tag im Hintergrund</string>
+
+    <string name="prob_badge_unmeasured">Nicht gemessen</string>
+    <string name="prob_unmeasured_summary">Die 3 Tage sind um, aber zu dieser App ließ sich nichts messen. Mit Nutzungszugriff oder der Pro-Einrichtung klappt das.</string>
+    <string name="prob_checked">Geprüft: %1$s.</string>
+    <string name="prob_sig_wakeups">Weckvorgänge</string>
+    <string name="prob_sig_battery">Akku im Hintergrund</string>
+    <string name="prob_sig_sensors">Standort, Kamera und Mikrofon</string>
+    <string name="prob_sig_crashes">Abstürze</string>
+    <string name="prob_sig_notifications">Benachrichtigungen</string>
+    <string name="prob_sig_data">Daten im Hintergrund</string>
+    <string name="prob_notify_title">3 Tage mit %1$s: Das fällt auf</string>
+    <plurals name="prob_notify_many">
+        <item quantity="one">%1$d neue App fällt auf</item>
+        <item quantity="other">%1$d neue Apps fallen auf</item>
+    </plurals>
 </resources>

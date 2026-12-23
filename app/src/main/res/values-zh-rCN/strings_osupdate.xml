@@ -13,9 +13,9 @@
     <string name="osu_kind_build">系统版本 %1$s</string>
     <string name="osu_kind_play">Google Play 系统更新</string>
 
-    <string name="osu_settling">仍在趋于稳定。系统更新后的前 3 天通常会逐渐回稳，因为 Android 需要完成后台优化和重建索引。</string>
+    <string name="osu_settling">仍在趋于稳定。系统更新后约 3 天内，Android 会优化应用并重建索引。这几天不计入对比。</string>
     <string name="osu_too_little_before">此更新前测量不足 3 天（已测 %1$d 天），因此没有可供对比的基准。</string>
-    <string name="osu_days_compared">更新前 %1$d 天与更新后 %2$d 天的中位数</string>
+    <string name="osu_days_compared">典型的一天，取自更新前 %1$d 天和更新后 %2$d 天</string>
     <string name="osu_no_change">自此次更新以来没有明显变化。</string>
     <string name="osu_note">仅显示更新以来的变化，不代表因果证明。不同的使用方式、信号强弱或应用更新也会影响这些数值。</string>
 
@@ -25,4 +25,9 @@
     <string name="osu_metric_night_deep">夜间深度睡眠</string>
     <string name="osu_metric_heat">温控降频</string>
     <string name="osu_min_per_day">%1$s 分钟/天</string>
+
+    <string name="osu_too_little_after">测量天数还不足以进行公平对比。测得至少 2 个稳定后的日子后，对比会显示在这里。</string>
+    <string name="osu_steady">无明显变化：%1$s</string>
+    <string name="osu_notify_title">系统更新后变差</string>
+    <string name="osu_notify_body">%1$s。明显比之前差：%2$s</string>
 </resources>

@@ -52,6 +52,9 @@ that stop apps in the background.
 - **Since the update**: what changed for an app after it was updated.
 - **Apps**: battery (measured while on screen), screen time, data with the background share, storage and **interrupting notifications**,
   one row per app, with "unusual for this app" and an **App report card (A–F)** in every app's details (shareable as image or text).
+- **Inside System & Play Services**: what really kept the phone awake behind "Android System" and "Google Play Services", in plain words (computer grant).
+- **System update**: battery, sleep and heat before and after an Android update or security patch.
+- **New apps check-in**: what a new app does in the background after its first three days.
 - **Who interrupts you**: notifications that made a sound, vibrated or popped up per app, and how often the screen came on right after (from Android's usage events, no notification access).
 - **Crashes and exemptions**: apps that crashed or froze recently, and apps allowed to skip battery saving.
 - **Why slow?** Plain-language findings, each with a button into the Android screen that fixes it, plus **"I did this"** before-and-after tracking.

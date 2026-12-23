@@ -17,7 +17,6 @@ class SystemUnpackCardTest : CardTest() {
     @Test fun loadingStateShowsLoadingNote() {
         show { SystemUnpackContent(state = null, onPro = {}) }
         shown(str(R.string.sysunpack_title))
-        shown(str(R.string.sysunpack_caption))
         shown(str(R.string.loading))
     }
 
@@ -56,7 +55,7 @@ class SystemUnpackCardTest : CardTest() {
             AreaSummary(Area.SYNC, 300_000L, 2, 8L, 300_000L, 0L, "SyncLoopWakeLock", 200_000L),
             AreaSummary(Area.NEARBY, 180_000L, 2, 5L, 120_000L, 60_000L, "FastPairScanner", 120_000L),
             AreaSummary(Area.MESSAGING, 120_000L, 1, 4L, 120_000L, 0L, "GCM_LIB", 120_000L),
-            AreaSummary(Area.OTHER, 90_000L, 2, 3L, 0L, 90_000L, "VendorCustomLock", 70_000L),
+            AreaSummary(Area.OTHER, 90_000L, 2, 3L, 0L, 90_000L, "VendorCustomLock", 70_000L, listOf(SystemUnpacker.TagTime("VendorCustomLock", 70_000L))),
             AreaSummary(Area.AUDIO_MEDIA, 60_000L, 1, 1L, 0L, 60_000L, "AudioMix", 60_000L),
         )
         val total = areas.sumOf { it.wakelockMs } // 1_350_000 ms (22 min 30 s)
@@ -75,19 +74,38 @@ class SystemUnpackCardTest : CardTest() {
 
         shown(str(R.string.sysunpack_total))
         shown(str(R.string.sysunpack_split, Format.duration(gms / 1000), Format.duration(sys / 1000)))
-        shown(str(R.string.sysunpack_area_location))
-        shown(str(R.string.sysunpack_area_sync))
-        shown(str(R.string.sysunpack_area_nearby))
-        shown(str(R.string.sysunpack_area_messaging))
-        shown(str(R.string.sysunpack_area_other))
+        shownPart(str(R.string.sysunpack_area_location))
+        shownPart(str(R.string.sysunpack_area_sync))
+        shownPart(str(R.string.sysunpack_area_nearby))
+        shownPart(str(R.string.sysunpack_area_messaging))
+        shownPart(str(R.string.sysunpack_area_other))
         absent(str(R.string.sysunpack_area_audio))
 
-        shown(str(R.string.sysunpack_open_location) + " ›")
-        shown(str(R.string.sysunpack_open_sync) + " ›")
-        shown(str(R.string.sysunpack_open_nearby) + " ›")
+        shown(str(R.string.sysunpack_of_battery, Format.percent(total / 14_400_000.0), Format.duration(14_400)))
 
-        shown(str(R.string.sysunpack_hint_other_tag, "VendorCustomLock"))
+        // The largest area is open, the others open with a tap, one at a time.
+        shown(str(R.string.sysunpack_hint_location))
+        shown(str(R.string.sysunpack_open_location) + " ›")
+        absent(str(R.string.sysunpack_open_sync))
+        rule.onNodeWithText(str(R.string.sysunpack_area_sync), useUnmergedTree = true).performClick()
+        shown(str(R.string.sysunpack_open_sync) + " ›")
+        absent(str(R.string.sysunpack_open_location))
+        rule.onNodeWithText(str(R.string.sysunpack_area_other), useUnmergedTree = true).performClick()
+        shown(str(R.string.sysunpack_hint_other))
+        shown("VendorCustomLock")
         shown(plural(R.plurals.sysunpack_more, 1, 1))
         shown(str(R.string.sysunpack_note))
+    }
+
+    @Test fun jobsOfOtherAppsNameTheApp() {
+        val jobs = AreaSummary(Area.APP_JOBS, 90_000L, 1, 1L, 0L, 90_000L, "x", 90_000L, packages = listOf("com.maker.updater"))
+        show { SystemUnpackContent(State.Ready(SystemUnpacker.Result(listOf(jobs), 90_000L, 0L, 90_000L, null)), onPro = {}) }
+        shown(str(R.string.sysunpack_started_by, "com.maker.updater"))
+    }
+
+    @Test fun aSmallShareOfTheBatteryTimeIsNotZero() {
+        val doze = AreaSummary(Area.DOZE, 270_000L, 1, 1L, 0L, 270_000L, "deviceidle_maint", 270_000L)
+        show { SystemUnpackContent(State.Ready(SystemUnpacker.Result(listOf(doze), 270_000L, 0L, 270_000L, 63_190_117L)), onPro = {}) }
+        shown(str(R.string.sysunpack_of_battery, Format.number(0.4, 1) + " %", Format.duration(63_190)))
     }
 }

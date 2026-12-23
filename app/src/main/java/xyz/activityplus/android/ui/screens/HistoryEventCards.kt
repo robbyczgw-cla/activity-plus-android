@@ -38,7 +38,6 @@ import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.core.HistoryEvents
 import xyz.activityplus.android.core.HistoryEvents.Event
 import xyz.activityplus.android.core.HistoryEvents.Kind
-import xyz.activityplus.android.core.OsUpdate
 import xyz.activityplus.android.data.ActionLog
 import xyz.activityplus.android.data.ExitStore
 import xyz.activityplus.android.data.OsUpdateStore
@@ -224,16 +223,7 @@ fun eventSentence(context: Context, e: Event): String {
     return when (e) {
         is HistoryEvents.Update -> UpdateText.version(e.versionName)
             ?.let { context.getString(R.string.hev_update, app, it) } ?: context.getString(R.string.hev_update_nov, app)
-        is HistoryEvents.SystemUpdate -> when (e.update.kind) {
-            OsUpdate.Kind.ANDROID_VERSION -> if (e.update.oldValue != null) {
-                context.getString(R.string.osu_kind_android_from, e.update.oldValue, e.update.newValue)
-            } else {
-                context.getString(R.string.osu_kind_android, e.update.newValue)
-            }
-            OsUpdate.Kind.SECURITY_PATCH -> context.getString(R.string.osu_kind_patch, e.update.newValue)
-            OsUpdate.Kind.SYSTEM_BUILD -> context.getString(R.string.osu_kind_build, e.update.newValue)
-            OsUpdate.Kind.PLAY_SYSTEM -> context.getString(R.string.osu_kind_play)
-        }
+        is HistoryEvents.SystemUpdate -> osUpdateTitle(context, e.update)
         is HistoryEvents.Heat -> {
             val duration = Format.duration(e.durationMillis / 1000)
             when {

@@ -227,7 +227,7 @@ object DataTransfer {
     // Retained minute history needs 43,200 rows; per-app/event tables can grow larger.
     fun maxRows(table: Table): Int = when (table) {
         Tables.SAMPLES -> 100_000
-        Tables.NET_DAYS, Tables.STORAGE_DEVICE -> 10_000
+        Tables.NET_DAYS, Tables.SCREEN_DAYS, Tables.STORAGE_DEVICE -> 10_000
         else -> 200_000
     }
 

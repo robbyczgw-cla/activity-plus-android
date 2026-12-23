@@ -62,6 +62,7 @@ import xyz.activityplus.android.data.SystemUnpackLoader
 import xyz.activityplus.android.data.ThermalStore
 import xyz.activityplus.android.data.UpdateLoader
 import xyz.activityplus.android.data.UpdateLog
+import xyz.activityplus.android.data.UsageBaseline
 import xyz.activityplus.android.data.WakeupStore
 import xyz.activityplus.android.data.WeeklyLoader
 import xyz.activityplus.android.pro.ProShell
@@ -283,7 +284,7 @@ internal fun Toggle(title: String, hint: String?, value: Boolean, onChange: (Boo
 }
 
 private fun allHistoryBytes(context: android.content.Context): Long {
-    val files = Db.entries.map { it.file } + listOf("exits.db", "actions.db", "selfcost.db", OsUpdateStore.FILE)
+    val files = Db.entries.map { it.file } + listOf("exits.db", "actions.db", "selfcost.db")
     return files.sumOf { name ->
         val base = context.getDatabasePath(name)
         listOf(base, java.io.File(base.path + "-wal"), java.io.File(base.path + "-shm"))
@@ -316,6 +317,7 @@ private fun clearAllHistory(context: android.content.Context) {
     AppReportLoader.forget()
     OsUpdateLoader.forget()
     SystemUnpackLoader.forget()
+    UsageBaseline.forget()
 }
 
 private fun <T> List<T>.swap(a: Int, b: Int): List<T> {

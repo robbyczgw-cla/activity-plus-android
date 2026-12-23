@@ -25,8 +25,19 @@ object SystemUnpacker {
         BACKUP,
         TELEPHONY,
         AUDIO_MEDIA,
+        /** Doze itself: its maintenance windows and the check whether the phone lies still. */
+        DOZE,
+        /** Play Protect, device integrity and similar checks. */
+        SECURITY,
+        /** Usage statistics, diagnostics uploads and Google's own configuration. */
+        DIAGNOSTICS,
+        /** Jobs of other packages that run inside the system's uid, such as a maker's update app. */
+        APP_JOBS,
         OTHER,
     }
+
+    /** One wakelock tag, shortened for reading, and how long it was held. */
+    data class TagTime(val name: String, val ms: Long)
 
     data class AreaSummary(
         val area: Area,
@@ -40,6 +51,10 @@ object SystemUnpacker {
         /** Single raw tag with the longest partial wakelock time in this area, so nothing is hidden. */
         val topRawTag: String?,
         val topRawTagMs: Long = 0L,
+        /** The longest tags, longest first, at most [TOP_TAGS]. */
+        val topTags: List<TagTime> = emptyList(),
+        /** For [Area.APP_JOBS]: the packages that started the jobs, longest first. */
+        val packages: List<String> = emptyList(),
     )
 
     data class Result(
@@ -58,6 +73,11 @@ object SystemUnpacker {
         val isQuiet: Boolean get() = totalMs < QUIET_THRESHOLD_MS
     }
 
+    const val TOP_TAGS = 3
+
+    /** An area below this share of the total is a crumb and is only counted. */
+    private const val MIN_SHARE = 0.03
+
     fun unpack(text: String): Result = unpack(text.lineSequence())
 
     fun unpack(lines: Sequence<String>): Result {
@@ -69,10 +89,12 @@ object SystemUnpacker {
         val pendingByUid = HashMap<Int, MutableList<ParsedWakelock>>()
 
         fun record(entry: ParsedWakelock, fromGms: Boolean) {
-            val area = classify(entry.tag)
+            val owner = foreignOwner(entry.tag)
+            val area = if (owner != null) Area.APP_JOBS else classify(entry.tag)
             val b = buckets.getOrPut(area) { Bucket() }
             if (fromGms) b.fromGmsMs += entry.partialMs else b.fromSystemMs += entry.partialMs
             b.acquireCount += entry.partialCount
+            if (owner != null) b.packageMs[owner] = (b.packageMs[owner] ?: 0L) + entry.partialMs
             if (entry.tag.isNotEmpty()) {
                 b.rawTagMs[entry.tag] = (b.rawTagMs[entry.tag] ?: 0L) + entry.partialMs
             } else {
@@ -127,9 +149,8 @@ object SystemUnpacker {
             if (ms <= 0L) continue
             gmsTotal += b.fromGmsMs
             systemTotal += b.fromSystemMs
-            val top = b.rawTagMs.entries.maxWithOrNull(
-                compareBy<Map.Entry<String, Long>> { it.value }.thenByDescending { it.key }
-            )
+            val tags = b.rawTagMs.entries.sortedWith(compareByDescending<Map.Entry<String, Long>> { it.value }.thenBy { it.key })
+            val top = tags.firstOrNull()
             summaries += AreaSummary(
                 area = area,
                 wakelockMs = ms,
@@ -139,6 +160,10 @@ object SystemUnpacker {
                 fromSystemMs = b.fromSystemMs,
                 topRawTag = top?.key,
                 topRawTagMs = top?.value ?: 0L,
+                // Two tags can read the same once shortened (the same task under two prefixes).
+                topTags = tags.groupBy({ shortTag(it.key) }, { it.value }).map { (name, ms) -> TagTime(name, ms.sum()) }
+                    .sortedByDescending { it.ms }.take(TOP_TAGS),
+                packages = b.packageMs.entries.sortedByDescending { it.value }.map { it.key },
             )
         }
         summaries.sortWith(compareByDescending<AreaSummary> { it.wakelockMs }.thenBy { it.area.ordinal })
@@ -153,26 +178,76 @@ object SystemUnpacker {
         )
     }
 
-    /** Returns the areas worth showing, or an empty list when total time is below [minTotalMs]. */
+    /**
+     * The areas worth a row, or an empty list when the total is below [minTotalMs]. An area under
+     * [MIN_SHARE] of the total is left to "and N smaller areas".
+     */
     fun significantAreas(result: Result, minTotalMs: Long = QUIET_THRESHOLD_MS): List<AreaSummary> =
-        if (result.totalMs < minTotalMs) emptyList() else result.areas
+        if (result.totalMs < minTotalMs) emptyList() else result.areas.filter { it.wakelockMs >= result.totalMs * MIN_SHARE }
+
+    // "*job*/<package>/<class>" and "*gms_scheduler*/<package>/<class>" name the package that asked for the work.
+    private val SCHEDULED = Regex("""^\*(?:job|gms_scheduler)\*/([A-Za-z0-9_.]+)/(.+)$""")
+    private val OWN_PACKAGES = setOf("android", GMS_PACKAGE, "com.google.android.gsf")
+
+    /** The package behind a job that is neither Android's nor Google Play Services' own; null for everything else. */
+    internal fun foreignOwner(tag: String): String? =
+        SCHEDULED.find(tag)?.groupValues?.get(1)?.takeIf { it !in OWN_PACKAGES && !it.startsWith("com.android.") }
+
+    private val ADDRESS = Regex("""[^\s/]+@[^\s/]+""")
+
+    // A sync tag ends in the account name ("*sync*/contacts/com.google/jane@example.com"). That is nobody's
+    // business on a screenshot, so it is cut off before the tag is kept anywhere.
+    internal fun withoutAccount(tag: String): String =
+        (if (tag.startsWith("*sync*/")) tag.split('/').take(3).joinToString("/") else tag).replace(ADDRESS, "…")
+
+    // "*job*/android/com.android.server.pm.DynamicCodeLoggingService" reads as "DynamicCodeLoggingService".
+    internal fun shortTag(tag: String): String {
+        val cls = SCHEDULED.find(tag)?.groupValues?.get(2) ?: return tag
+        return cls.substringAfterLast('.').ifBlank { tag }
+    }
+
+    // Google names many scheduled tasks "...GcmTaskService"; that is their scheduler, not a push message.
+    private val TASK_SUFFIX = Regex("""\.?gcm_?task(?:_?service)?""", RegexOption.IGNORE_CASE)
 
     /** Classifies a raw wakelock tag into a human area; unknown tags stay in [Area.OTHER]. */
     fun classify(tag: String): Area {
-        if (tag.isBlank()) return Area.OTHER
-        val lower = tag.lowercase(Locale.ROOT)
-        val tokens = tokenize(tag)
+        // For a scheduled task only the class says what it does; the package would match "gms" or "android" words.
+        val work = (SCHEDULED.find(tag)?.groupValues?.get(2) ?: tag).replace(TASK_SUFFIX, "")
+        if (work.isBlank()) return Area.OTHER
+        val lower = work.lowercase(Locale.ROOT)
+        val tokens = tokenize(work)
         return when {
+            isDoze(lower) -> Area.DOZE
+            isSecurity(lower, tokens) -> Area.SECURITY
             isLocation(lower, tokens) -> Area.LOCATION
             isNearby(lower, tokens) -> Area.NEARBY
             isMessaging(lower, tokens) -> Area.MESSAGING
             isBackup(lower, tokens) -> Area.BACKUP
-            isSync(lower, tokens) -> Area.SYNC
             isTelephony(lower, tokens) -> Area.TELEPHONY
+            isDiagnostics(lower, tokens) -> Area.DIAGNOSTICS
+            isSync(lower, tokens) -> Area.SYNC
             isAudioMedia(lower) -> Area.AUDIO_MEDIA
             else -> Area.OTHER
         }
     }
+
+    private fun isDoze(lower: String): Boolean = "deviceidle" in lower || "anymotion" in lower
+
+    private fun isSecurity(lower: String, tokens: Set<String>): Boolean =
+        "safetynet" in lower ||
+            "droidguard" in lower ||
+            "integrity" in lower ||
+            "potokens" in lower ||
+            "playprotect" in lower ||
+            "snet" in tokens
+
+    private fun isDiagnostics(lower: String, tokens: Set<String>): Boolean =
+        "clearcut" in lower ||
+            "qosuploader" in lower ||
+            "phenotype" in lower ||
+            "chimera" in lower ||
+            "dropbox" in lower ||
+            "stats" in tokens
 
     private fun isLocation(lower: String, tokens: Set<String>): Boolean =
         "nlp" in lower ||
@@ -217,7 +292,8 @@ object SystemUnpacker {
             "restore" in lower ||
             "systemupdate" in lower ||
             "system_update" in lower ||
-            "update" in lower ||
+            "appupdate" in lower ||
+            "fota" in lower ||
             "ota" in tokens
 
     private fun isSync(lower: String, tokens: Set<String>): Boolean =
@@ -228,7 +304,6 @@ object SystemUnpacker {
             "calendar" in lower ||
             "accounts" in lower ||
             "checkin" in lower ||
-            "config" in lower ||
             "sync" in tokens ||
             "drive" in tokens ||
             "account" in tokens
@@ -239,7 +314,7 @@ object SystemUnpacker {
             "modem" in lower ||
             "cellular" in lower ||
             "ims" in tokens ||
-            "phone" in tokens ||
+            ("phone" in tokens && "window" !in tokens) || // PhoneWindowManager is the power key
             tokens.any { it == "ril" || it == "rilj" || it == "rild" || it.endsWith("ril") }
 
     private fun isAudioMedia(lower: String): Boolean =
@@ -261,6 +336,7 @@ object SystemUnpacker {
         var acquireCount: Long = 0L
         var unnamedCount: Int = 0
         val rawTagMs = HashMap<String, Long>()
+        val packageMs = HashMap<String, Long>()
     }
 
     private data class ParsedWakelock(val tag: String, val partialMs: Long, val partialCount: Long)
@@ -277,7 +353,7 @@ object SystemUnpacker {
         } else {
             f[4]
         }.trim().removeSurrounding("\"")
-        return ParsedWakelock(rawTag, partialMs, partialCount)
+        return ParsedWakelock(withoutAccount(rawTag), partialMs, partialCount)
     }
 
     /** Finds the `"f"` marker before [p] whose predecessor is a numeric full-wakelock duration. */

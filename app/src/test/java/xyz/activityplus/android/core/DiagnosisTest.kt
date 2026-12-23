@@ -143,4 +143,17 @@ class DiagnosisTest {
         assertEquals(listOf("App 1", "App 2"), Diagnosis.run(input(dozeAlarms = list)).map { it.app })
         assertTrue(Diagnosis.run(input()).none { it.kind == Kind.DOZE_ALARM })
     }
+
+    @Test fun unusualMobileDataIsAWarningAndReplacesTheBackgroundDataFinding() {
+        val usual = mapOf("com.cam" to Unusual.Usual(median = 40e6, max = 120e6, days = 10))
+        val cam = app("com.cam", "Cam", bg = 800_000_000).copy(mobileBytes = 900_000_000)
+        val f = Diagnosis.run(input(apps = listOf(cam)).copy(usualData = usual))
+        assertEquals(listOf(Kind.UNUSUAL_DATA), f.map { it.kind })
+        assertEquals(Diagnosis.Severity.WARN, f.single().severity)
+        // Over Wi-Fi it may be a download the user started: told, but no alarm.
+        val wifi = Diagnosis.run(input(apps = listOf(cam.copy(mobileBytes = 0, wifiBytes = 900_000_000, backgroundBytes = 0))).copy(usualData = usual))
+        assertEquals(Diagnosis.Severity.INFO, wifi.single { it.kind == Kind.UNUSUAL_DATA }.severity)
+        // Without a known normal day nothing is called unusual.
+        assertTrue(Diagnosis.run(input(apps = listOf(cam))).none { it.kind == Kind.UNUSUAL_DATA })
+    }
 }

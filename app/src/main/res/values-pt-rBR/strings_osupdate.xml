@@ -13,9 +13,9 @@
     <string name="osu_kind_build">Compilação do sistema %1$s</string>
     <string name="osu_kind_play">Atualização do sistema do Google Play</string>
 
-    <string name="osu_settling">Ainda estabilizando. Os primeiros 3 dias após uma atualização do sistema costumam se assentar enquanto o Android conclui a otimização em segundo plano e a reindexação.</string>
+    <string name="osu_settling">Ainda estabilizando. Por cerca de 3 dias após uma atualização do sistema, o Android otimiza os apps e reconstrói seus índices. Esses dias ficam fora da comparação.</string>
     <string name="osu_too_little_before">Foram medidos menos de 3 dias antes desta atualização (%1$d medidos), portanto não há base para comparar.</string>
-    <string name="osu_days_compared">Medianas de %1$d dias antes vs. %2$d dias depois</string>
+    <string name="osu_days_compared">Dia típico, com base em %1$d dias antes e %2$d dias depois</string>
     <string name="osu_no_change">Nenhuma mudança clara desde esta atualização.</string>
     <string name="osu_note">Mostra mudanças desde a atualização, não prova de causa. Uso diferente, força do sinal ou atualizações de apps também podem alterar esses números.</string>
 
@@ -25,4 +25,9 @@
     <string name="osu_metric_night_deep">Sono profundo noturno</string>
     <string name="osu_metric_heat">Limitação térmica</string>
     <string name="osu_min_per_day">%1$s min/d</string>
+
+    <string name="osu_too_little_after">Ainda não há dias medidos suficientes para uma comparação justa. Ela aparece aqui quando pelo menos 2 dias já estabilizados forem medidos.</string>
+    <string name="osu_steady">Sem mudança clara: %1$s</string>
+    <string name="osu_notify_title">Pior desde a atualização do sistema</string>
+    <string name="osu_notify_body">%1$s. Claramente pior que antes: %2$s</string>
 </resources>

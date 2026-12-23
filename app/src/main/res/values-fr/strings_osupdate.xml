@@ -13,9 +13,9 @@
     <string name="osu_kind_build">Build système %1$s</string>
     <string name="osu_kind_play">Mise à jour système Google Play</string>
 
-    <string name="osu_settling">En cours de stabilisation. Les 3 premiers jours suivant une mise à jour système se stabilisent souvent pendant qu\'Android termine l\'optimisation en arrière-plan et la réindexation.</string>
+    <string name="osu_settling">Encore en stabilisation. Pendant environ 3 jours après une mise à jour système, Android optimise les apps et reconstruit ses index. Ces jours ne comptent pas dans la comparaison.</string>
     <string name="osu_too_little_before">Moins de 3 jours ont été mesurés avant cette mise à jour (%1$d mesurés), il n\'y a donc pas de base de comparaison.</string>
-    <string name="osu_days_compared">Médianes de %1$d jours avant contre %2$d jours après</string>
+    <string name="osu_days_compared">Jour type, d\'après %1$d jours avant et %2$d jours après</string>
     <string name="osu_no_change">Aucun changement net depuis cette mise à jour.</string>
     <string name="osu_note">Montre les changements depuis la mise à jour, sans prouver de lien de cause à effet. Un usage différent, la qualité du signal ou des mises à jour d\'apps peuvent aussi faire varier ces chiffres.</string>
 
@@ -25,4 +25,9 @@
     <string name="osu_metric_night_deep">Veille profonde nocturne</string>
     <string name="osu_metric_heat">Bridage thermique</string>
     <string name="osu_min_per_day">%1$s min/j</string>
+
+    <string name="osu_too_little_after">Pas encore assez de jours mesurés pour une comparaison équitable. Elle apparaîtra ici dès qu\'au moins 2 jours stabilisés auront été mesurés.</string>
+    <string name="osu_steady">Pas de changement net : %1$s</string>
+    <string name="osu_notify_title">Moins bien depuis la mise à jour système</string>
+    <string name="osu_notify_body">%1$s. Nettement moins bien qu\'avant : %2$s</string>
 </resources>

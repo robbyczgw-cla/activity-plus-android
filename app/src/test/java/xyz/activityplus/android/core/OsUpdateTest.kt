@@ -49,7 +49,7 @@ class OsUpdateTest {
         val beforeDates = (before.size downTo 1).map { updateDay.minusDays(it.toLong()).toString() }
         beforeDates.zip(before).forEach { (d, m) -> out[d] = m.copy(day = d) }
         after.forEachIndexed { idx, m ->
-            val d = updateDay.plusDays((idx + 1).toLong()).toString()
+            val d = updateDay.plusDays((idx + OsUpdate.SETTLE_DAYS).toLong()).toString()
             out[d] = m.copy(day = d)
         }
         out.putAll(extra)
@@ -144,14 +144,14 @@ class OsUpdateTest {
             before = List(2) { DayMetrics("", screenOnMw = 1500.0) },
             after = List(5) { DayMetrics("", screenOnMw = 2200.0) },
         )
-        val v = OsUpdate.compare(patchEvent, days, updateDay.plusDays(6), zone)
+        val v = OsUpdate.compare(patchEvent, days, updateDay.plusDays(8), zone)
         assertEquals(Verdict.TooLittleBefore(patchEvent, 2), v)
     }
 
     @Test fun updateDayAndTodayAreExcludedFromMedians() {
         val normal = DayMetrics("", screenOnMw = 1500.0, screenOffPercentPerHour = 0.6, nightDeepShare = 0.90, nightDrainPerHour = 0.5, throttledMinutes = 1.0)
         val extreme = DayMetrics("", screenOnMw = 9000.0, screenOffPercentPerHour = 8.0, nightDeepShare = 0.10, nightDrainPerHour = 6.0, throttledMinutes = 120.0)
-        val today = updateDay.plusDays(4) // after window: Oct 11..13 (3 days)
+        val today = updateDay.plusDays(6) // after window: Oct 13..15 (3 days)
         val days = makeDays(
             before = List(5) { normal },
             after = List(3) { normal },
@@ -180,7 +180,7 @@ class OsUpdateTest {
         }
         val v = OsUpdate.compare(patchEvent, days, updateDay.plusDays(25), zone) as Verdict.Compared
         assertEquals(7, v.beforeDays)
-        assertEquals(14, v.afterDays)
+        assertEquals("days 3 to 14", 12, v.afterDays)
         assertTrue(v.deltas.isEmpty())
     }
 
@@ -191,14 +191,48 @@ class OsUpdateTest {
             before = List(5) { normal },
             after = listOf(normal, normal, spike, normal, normal),
         )
-        val v = OsUpdate.compare(patchEvent, days, updateDay.plusDays(7), zone) as Verdict.Compared
+        val v = OsUpdate.compare(patchEvent, days, updateDay.plusDays(8), zone) as Verdict.Compared
         assertTrue(v.deltas.isEmpty())
+    }
+
+    @Test fun settlingDaysAreNotHeldAgainstTheUpdate() {
+        // Days 1 and 2 are terrible because Android re-indexes, days 3 and 4 are as before.
+        val normal = DayMetrics("", screenOnMw = 1500.0)
+        val busy = updateDay.plusDays(1).toString() to DayMetrics("", screenOnMw = 5000.0)
+        val busy2 = updateDay.plusDays(2).toString() to DayMetrics("", screenOnMw = 5000.0)
+        val days = makeDays(List(5) { normal }, List(2) { normal }, extra = mapOf(busy, busy2))
+        // Day 3 and 4: the first settled days are not both over yet, so nothing is claimed.
+        assertEquals(Verdict.TooLittleAfter(patchEvent), OsUpdate.compare(patchEvent, days, updateDay.plusDays(3), zone))
+        assertEquals(Verdict.TooLittleAfter(patchEvent), OsUpdate.compare(patchEvent, days, updateDay.plusDays(4), zone))
+        val v = OsUpdate.compare(patchEvent, days, updateDay.plusDays(5), zone) as Verdict.Compared
+        assertTrue(v.deltas.isEmpty())
+        assertEquals(listOf(Metric.SCREEN_POWER), v.steady)
+    }
+
+    @Test fun daysWithoutACommonMetricAreNotCalledUnchanged() {
+        val days = makeDays(List(5) { DayMetrics("", screenOnMw = 1500.0) }, List(4) { DayMetrics("", nightDeepShare = 0.9) })
+        assertEquals(Verdict.TooLittleAfter(patchEvent), OsUpdate.compare(patchEvent, days, updateDay.plusDays(7), zone))
+    }
+
+    @Test fun missingThrottlingLogIsNoCoolDay() {
+        val days = makeDays(List(5) { DayMetrics("", screenOnMw = 1500.0) }, List(4) { DayMetrics("", screenOnMw = 1500.0) })
+        val v = OsUpdate.compare(patchEvent, days, updateDay.plusDays(7), zone) as Verdict.Compared
+        assertFalse(Metric.HEAT_THROTTLE in v.steady)
+    }
+
+    @Test fun aPlaySystemUpdateNeverHidesAnAndroidUpdate() {
+        val play = patchEvent.copy(kind = Kind.PLAY_SYSTEM, timeMillis = updateMillis + 5 * 86_400_000L)
+        assertEquals(patchEvent, OsUpdate.pick(listOf(patchEvent, play)))
+        assertEquals(play, OsUpdate.pick(listOf(play)))
+        val newer = patchEvent.copy(timeMillis = updateMillis + 86_400_000L)
+        assertEquals(newer, OsUpdate.pick(listOf(newer, patchEvent)))
+        assertNull(OsUpdate.pick(emptyList()))
     }
 
     // ---- per-metric thresholds
 
     @Test fun screenPowerRequiresBothTwentyPercentAnd250Mw() {
-        val today = updateDay.plusDays(6)
+        val today = updateDay.plusDays(7)
         // +200 mW on 800 mW = +25% but < 250 mW -> no delta
         val smallAbs = OsUpdate.compare(
             patchEvent,
@@ -233,7 +267,7 @@ class OsUpdateTest {
     }
 
     @Test fun screenOffAndNightDrainRequireThirtyPercentAndPointFourPercentPerHour() {
-        val today = updateDay.plusDays(6)
+        val today = updateDay.plusDays(7)
         // 0.5 -> 0.8 (+60%, +0.3 < 0.4) -> no delta
         val tooSmallAbs = OsUpdate.compare(
             patchEvent,
@@ -271,7 +305,7 @@ class OsUpdateTest {
     }
 
     @Test fun nightDeepSleepRequiresTenPercentagePointsAndDropIsWorse() {
-        val today = updateDay.plusDays(6)
+        val today = updateDay.plusDays(7)
         // 0.90 -> 0.82 (-0.08 < 0.10) -> no delta
         val minor = OsUpdate.compare(
             patchEvent,
@@ -301,7 +335,7 @@ class OsUpdateTest {
     }
 
     @Test fun heatThrottleRequiresFiftyPercentAndFiveMinutesPerDay() {
-        val today = updateDay.plusDays(6)
+        val today = updateDay.plusDays(7)
         // 0 -> 3 min -> no delta (< 5 min)
         val tiny = OsUpdate.compare(
             patchEvent,
@@ -336,7 +370,7 @@ class OsUpdateTest {
     }
 
     @Test fun regressionsAreListedBeforeImprovements() {
-        val today = updateDay.plusDays(6)
+        val today = updateDay.plusDays(7)
         val before = List(5) {
             DayMetrics("", screenOnMw = 2200.0, nightDeepShare = 0.92, throttledMinutes = 0.0)
         }
