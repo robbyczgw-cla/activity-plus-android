@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Unusual today" for data and time on screen (core/Unusual) -->
+
+    <string name="f_unusualdata_title">%1$s の通信量がいつもより大幅に多い</string>
+    <plurals name="unusual_data_today">
+        <item quantity="other">今日は %1$s で、直近の測定日 %2$d 日間のどの日よりも多くなっています。</item>
+    </plurals>
+    <plurals name="unusual_screen_today">
+        <item quantity="other">今日の画面表示は %1$s で、直近の測定日 %2$d 日間のどの日よりも長くなっています。</item>
+    </plurals>
+    <string name="unusual_normal_day">普段の 1 日は %1$s です。</string>
+    <string name="unusual_normal_none">普段はほとんどありません。</string>
+    <string name="unusual_mobile_part">うち %1$s はモバイルデータです。</string>
+</resources>

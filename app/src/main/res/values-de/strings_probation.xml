@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 72-Stunden-Beobachtung für neue Apps auf der Apps-Seite -->
+    <string name="prob_title">Neue Apps im Blick</string>
+    <string name="prob_caption">Beobachtet neu installierte Apps 72 Stunden lang. Tag 1 (Einrichtung) bleibt außen vor, damit der Check-in das normale Verhalten ab Tag 2 zeigt.</string>
+
+    <string name="prob_badge_checkin">Fällt auf</string>
+    <string name="prob_badge_quiet">Unauffällig</string>
+    <string name="prob_badge_day">Tag %1$d von 3</string>
+
+    <string name="prob_watching_summary">Tag 1 zählt als Einrichtung; der Check-in folgt nach 72 Stunden.</string>
+    <string name="prob_quiet_summary">In den gemessenen Werten ab Tag 2 ist nichts aufgefallen.</string>
+
+    <string name="prob_done">Erledigt</string>
+    <string name="prob_done_a11y">Check-in für %1$s als erledigt markieren</string>
+
+    <plurals name="prob_more">
+        <item quantity="one">und %1$d weitere neue App</item>
+        <item quantity="other">und %1$d weitere neue Apps</item>
+    </plurals>
+
+    <string name="prob_pro_note">Weckungen, Wakelocks, Hintergrund-Akku und Sensorzugriffe brauchen die Pro-Einrichtung. Ohne sie werden nur Benachrichtigungen und Hintergrunddaten geprüft.</string>
+    <string name="prob_pro_action">Pro einrichten</string>
+
+    <plurals name="prob_flag_wakeups">
+        <item quantity="one">%1$d Weckung/Tag</item>
+        <item quantity="other">%1$d Weckungen/Tag</item>
+    </plurals>
+    <string name="prob_flag_wakelock">hielt Handy %1$s/Tag wach</string>
+    <string name="prob_flag_battery">%1$s mAh/Tag im Hintergrund</string>
+    <plurals name="prob_flag_sensor">
+        <item quantity="one">%1$d Sensorzugriff im Hintergrund</item>
+        <item quantity="other">%1$d Sensorzugriffe im Hintergrund</item>
+    </plurals>
+    <plurals name="prob_flag_crashes">
+        <item quantity="one">%1$d Absturz oder Hänger</item>
+        <item quantity="other">%1$d Abstürze oder Hänger</item>
+    </plurals>
+    <plurals name="prob_flag_notifications">
+        <item quantity="one">%1$d störende Benachrichtigung/Tag</item>
+        <item quantity="other">%1$d störende Benachrichtigungen/Tag</item>
+    </plurals>
+    <string name="prob_flag_data">%1$s/Tag im Hintergrund</string>
+
+    <string name="prob_badge_unmeasured">Nicht gemessen</string>
+    <string name="prob_unmeasured_summary">Die 3 Tage sind um, aber zu dieser App ließ sich nichts messen. Mit Nutzungszugriff oder der Pro-Einrichtung klappt das.</string>
+    <string name="prob_checked">Geprüft: %1$s.</string>
+    <string name="prob_sig_wakeups">Weckvorgänge</string>
+    <string name="prob_sig_battery">Akku im Hintergrund</string>
+    <string name="prob_sig_sensors">Standort, Kamera und Mikrofon</string>
+    <string name="prob_sig_crashes">Abstürze</string>
+    <string name="prob_sig_notifications">Benachrichtigungen</string>
+    <string name="prob_sig_data">Daten im Hintergrund</string>
+    <string name="prob_notify_title">3 Tage mit %1$s: Das fällt auf</string>
+    <plurals name="prob_notify_many">
+        <item quantity="one">%1$d neue App fällt auf</item>
+        <item quantity="other">%1$d neue Apps fallen auf</item>
+    </plurals>
+</resources>

@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.core.ForegroundTracker
 import xyz.activityplus.android.core.UpdateDetect
+import xyz.activityplus.android.data.OsUpdateStore
 import xyz.activityplus.android.data.UpdateLog
 import java.time.Instant
 import java.time.LocalDate
@@ -22,7 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Writes down app updates for "Since the update": a scan of PackageManager when the service starts
  * and once a day, and one shortly after an app is replaced. Android delivers ACTION_PACKAGE_REPLACED
  * of other apps only to receivers registered at runtime, which is why the service registers it.
- * The same daily run keeps each finished day's mobile and Wi-Fi bytes per app, which NetworkStats
+ * The same daily run keeps each finished day's time on screen and mobile and Wi-Fi bytes per app, which NetworkStats
  * can answer only per range. No polling, alarm or wake lock: it runs on the service's own ticks.
  */
 class UpdateRecorder(private val context: Context, private val scope: CoroutineScope) {
@@ -78,6 +79,7 @@ class UpdateRecorder(private val context: Context, private val scope: CoroutineS
         private const val DAY_MS = 86_400_000L
         /** NetworkStats keeps weeks, but the stores that are compared with it keep 30 days, and a week of "before" is enough. */
         private const val NET_DAYS = 14
+        private const val SCREEN_DAYS = 6
         private val scanning = AtomicBoolean(false)
         private val reading = AtomicBoolean(false)
         /** The screens ask on every visit; a scan within this time is as good. */
@@ -106,6 +108,7 @@ class UpdateRecorder(private val context: Context, private val scope: CoroutineS
                 log.save(UpdateDetect.detect(log.known(), now, nowMillis), now)
                 val today = Instant.ofEpochMilli(nowMillis).atZone(ZoneId.systemDefault()).toLocalDate()
                 log.prune(nowMillis, today.minusDays(30).toString())
+                runCatching { OsUpdateStore.get(context).recordIfChanged(OsUpdateStore.currentBuild(context), nowMillis) }
                 lastScan = nowMillis
             } finally {
                 scanning.set(false)
@@ -124,15 +127,22 @@ class UpdateRecorder(private val context: Context, private val scope: CoroutineS
                 val log = UpdateLog.get(context)
                 val first = today.minusDays(NET_DAYS.toLong())
                 val done = log.netDays(first.toString(), today.toString())
+                val screenDone = log.screenDays(first.toString(), today.toString())
+                // Android keeps the events behind the time on screen for about a week only; older days would read as zero.
+                val firstScreen = today.minusDays(SCREEN_DAYS.toLong())
                 var day: LocalDate = first
                 while (day < today) {
-                    if (day.toString() !in done) {
+                    val wantScreen = day >= firstScreen && day.toString() !in screenDone
+                    if (wantScreen || day.toString() !in done) {
                         val from = day.atStartOfDay(zone).toInstant().toEpochMilli()
                         val to = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
                         val apps = ActivityPlusApp.instance.usage.read(from, to, withStorage = false)
                         // An empty answer is "no usage access after all"; do not mark the day as read.
                         if (apps.isNotEmpty()) {
-                            log.saveNetDay(day.toString(), apps.filter { !it.pkg.startsWith("#") }.associate { it.pkg to (it.wifiBytes to it.mobileBytes) })
+                            val real = apps.filter { !it.pkg.startsWith("#") }
+                            if (day.toString() !in done) log.saveNetDay(day.toString(), real.associate { it.pkg to (it.wifiBytes to it.mobileBytes) })
+                            // A day without any app on screen is a day whose events are gone (or the phone was off): not a zero.
+                            if (wantScreen && real.any { it.screenSeconds > 0 }) log.saveScreenDay(day.toString(), real.associate { it.pkg to it.screenSeconds })
                         }
                     }
                     day = day.plusDays(1)

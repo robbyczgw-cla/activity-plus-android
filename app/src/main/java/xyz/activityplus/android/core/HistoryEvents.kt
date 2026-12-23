@@ -21,6 +21,12 @@ object HistoryEvents {
         override val kind get() = Kind.UPDATE
     }
 
+    /** An Android version, security patch, system build or Play System update. */
+    data class SystemUpdate(override val time: Long, val update: OsUpdate.Event) : Event {
+        override val pkg: String? = null
+        override val kind get() = Kind.UPDATE
+    }
+
     /** A throttling stretch, at its start; [pkg] is the app on screen then. */
     data class Heat(override val time: Long, override val pkg: String?, val durationMillis: Long, val ongoing: Boolean) : Event {
         override val kind get() = Kind.HEAT
@@ -48,9 +54,11 @@ object HistoryEvents {
         thermal: List<Thermal.Event>,
         exits: List<ExitLog.Exit>,
         actions: List<Action>,
+        osUpdates: List<OsUpdate.Event> = emptyList(),
     ): List<Event> {
         val out = ArrayList<Event>()
         updates.forEach { out += Update(it.timeMillis, it.pkg, it.newName) }
+        osUpdates.forEach { out += SystemUpdate(it.timeMillis, it) }
         Thermal.episodes(thermal, to).forEach { out += Heat(it.startMillis, it.pkg, it.durationMillis, it.ongoing) }
         exits.filter { ExitLog.classify(it) == ExitLog.Category.PROBLEM }.forEach { out += Crash(it.timestamp, it.pkg, it.reason) }
         out += actions

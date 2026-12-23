@@ -235,7 +235,7 @@
     <string name="set_fahrenheit">Temperature in °F</string>
     <string name="set_bits">Velocità di rete in bit</string>
     <string name="set_alerts">Avvisi</string>
-    <string name="set_alerts_hint">Calore, archiviazione piena, caricabatterie troppo debole, un\'app che assorbe molta energia.</string>
+    <string name="set_alerts_hint">Calore, archiviazione piena, caricabatterie troppo debole, un\'app che assorbe molta energia, una nuova app che risalta, valori peggiori dopo un aggiornamento di sistema.</string>
     <string name="set_data">Dati</string>
     <string name="set_history_size">Cronologia: %1$s su questo telefono</string>
     <string name="set_history_hint">30 giorni, poi viene rimosso il giorno più vecchio.</string>

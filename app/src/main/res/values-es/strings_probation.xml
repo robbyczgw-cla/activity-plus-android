@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Revisión de 72 horas para apps nuevas en la pantalla Apps -->
+    <string name="prob_title">Revisión de apps nuevas</string>
+    <string name="prob_caption">Observa las apps recién instaladas durante 72 horas. El día 1 (configuración) se mantiene aparte para que la revisión refleje el comportamiento habitual desde el día 2.</string>
+
+    <string name="prob_badge_checkin">Destaca</string>
+    <string name="prob_badge_quiet">Sin novedades</string>
+    <string name="prob_badge_day">Día %1$d de 3</string>
+
+    <string name="prob_watching_summary">Observando la configuración el día 1 y el comportamiento habitual después; la revisión se abre a las 72 horas.</string>
+    <string name="prob_quiet_summary">No destacó nada en las señales medidas a partir del día 2.</string>
+
+    <string name="prob_done">Hecho</string>
+    <string name="prob_done_a11y">Marcar como hecha la revisión de %1$s</string>
+
+    <plurals name="prob_more">
+        <item quantity="one">y %1$d app nueva más</item>
+        <item quantity="other">y %1$d apps nuevas más</item>
+    </plurals>
+
+    <string name="prob_pro_note">Los despertares en segundo plano, wakelocks, batería en segundo plano y accesos a sensores necesitan la configuración Pro. Sin ella, solo se revisan notificaciones y datos en segundo plano.</string>
+    <string name="prob_pro_action">Configurar Pro</string>
+
+    <plurals name="prob_flag_wakeups">
+        <item quantity="one">%1$d despertar/día</item>
+        <item quantity="other">%1$d despertares/día</item>
+    </plurals>
+    <string name="prob_flag_wakelock">mantuvo el teléfono despierto %1$s/día</string>
+    <string name="prob_flag_battery">%1$s mAh/día en segundo plano</string>
+    <plurals name="prob_flag_sensor">
+        <item quantity="one">%1$d acceso a sensores en segundo plano</item>
+        <item quantity="other">%1$d accesos a sensores en segundo plano</item>
+    </plurals>
+    <plurals name="prob_flag_crashes">
+        <item quantity="one">%1$d cierre o bloqueo</item>
+        <item quantity="other">%1$d cierres o bloqueos</item>
+    </plurals>
+    <plurals name="prob_flag_notifications">
+        <item quantity="one">%1$d notificación que interrumpe/día</item>
+        <item quantity="other">%1$d notificaciones que interrumpen/día</item>
+    </plurals>
+    <string name="prob_flag_data">%1$s/día en segundo plano</string>
+
+    <string name="prob_badge_unmeasured">Sin medir</string>
+    <string name="prob_unmeasured_summary">Los 3 días han pasado, pero no se pudo medir nada de esta app. Con el acceso a datos de uso o la configuración Pro sí se puede.</string>
+    <string name="prob_checked">Revisado: %1$s.</string>
+    <string name="prob_sig_wakeups">despertares</string>
+    <string name="prob_sig_battery">batería en segundo plano</string>
+    <string name="prob_sig_sensors">ubicación, cámara y micrófono</string>
+    <string name="prob_sig_crashes">fallos</string>
+    <string name="prob_sig_notifications">notificaciones</string>
+    <string name="prob_sig_data">datos en segundo plano</string>
+    <string name="prob_notify_title">3 días con %1$s: esto destaca</string>
+    <plurals name="prob_notify_many">
+        <item quantity="one">%1$d app nueva destaca</item>
+        <item quantity="other">%1$d apps nuevas destacan</item>
+    </plurals>
+</resources>

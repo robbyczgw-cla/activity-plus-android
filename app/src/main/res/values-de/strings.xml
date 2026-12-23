@@ -235,7 +235,7 @@
     <string name="set_fahrenheit">Temperaturen in °F</string>
     <string name="set_bits">Netzwerktempo in Bit</string>
     <string name="set_alerts">Warnungen</string>
-    <string name="set_alerts_hint">Hitze, voller Speicher, zu schwaches Ladegerät, eine App mit hohem Verbrauch.</string>
+    <string name="set_alerts_hint">Hitze, voller Speicher, zu schwaches Ladegerät, eine App mit hohem Verbrauch, eine auffällige neue App, schlechtere Werte nach einem Systemupdate.</string>
     <string name="set_data">Daten</string>
     <string name="set_history_size">Verlauf: %1$s auf diesem Handy</string>
     <string name="set_history_hint">30 Tage, danach wird der älteste Tag entfernt.</string>

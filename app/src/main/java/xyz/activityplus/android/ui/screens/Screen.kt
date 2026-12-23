@@ -22,11 +22,13 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +40,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import xyz.activityplus.android.core.WindowLayout
+import xyz.activityplus.android.ui.components.groupedRow
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 
 /**
@@ -49,27 +52,53 @@ interface ScreenScope {
     fun item(key: Any? = null, fullWidth: Boolean = false, content: @Composable () -> Unit)
 
     fun <T> items(items: List<T>, key: ((T) -> Any)? = null, content: @Composable (T) -> Unit)
+
+    /**
+     * Rows of one list that touch and look like a single card. Each stays its own lazy item. The
+     * content puts the given modifier first on its row: it draws that row's part of the card.
+     */
+    fun <T> rows(items: List<T>, key: ((T) -> Any)? = null, content: @Composable (T, Modifier) -> Unit)
 }
+
+/** The space below an item is part of the item: a lazy list spaces all its items alike, and grouped rows need none. */
+private val ItemGap = 12.dp
+
+@Composable
+private fun Spaced(content: @Composable () -> Unit) = Column(Modifier.padding(bottom = ItemGap)) { content() }
+
+@Composable
+private fun <T> GroupedRow(index: Int, item: T, count: Int, content: @Composable (T, Modifier) -> Unit) =
+    Column(Modifier.padding(bottom = if (index == count - 1) ItemGap else 0.dp)) { content(item, Modifier.groupedRow(index, count)) }
 
 private class ListScreenScope(private val scope: LazyListScope) : ScreenScope {
     override fun item(key: Any?, fullWidth: Boolean, content: @Composable () -> Unit) {
-        scope.item(key = key) { content() }
+        scope.item(key = key) { Spaced(content) }
     }
 
     override fun <T> items(items: List<T>, key: ((T) -> Any)?, content: @Composable (T) -> Unit) {
-        scope.items(items, key = key) { content(it) }
+        scope.items(items, key = key) { Spaced { content(it) } }
+    }
+
+    override fun <T> rows(items: List<T>, key: ((T) -> Any)?, content: @Composable (T, Modifier) -> Unit) {
+        scope.itemsIndexed(items, key = key?.let { k -> { _, t -> k(t) } }) { i, t -> GroupedRow(i, t, items.size, content) }
     }
 }
 
 private class GridScreenScope(private val scope: LazyStaggeredGridScope) : ScreenScope {
     override fun item(key: Any?, fullWidth: Boolean, content: @Composable () -> Unit) {
-        scope.item(key = key, span = if (fullWidth) StaggeredGridItemSpan.FullLine else StaggeredGridItemSpan.SingleLane) { content() }
+        scope.item(key = key, span = if (fullWidth) StaggeredGridItemSpan.FullLine else StaggeredGridItemSpan.SingleLane) { Spaced(content) }
     }
 
     // Rows of a ranked list (apps, findings) span both lanes: split into two lanes they would zigzag
     // left, right, left, and the order would be lost.
     override fun <T> items(items: List<T>, key: ((T) -> Any)?, content: @Composable (T) -> Unit) {
-        scope.items(items, key = key, span = { StaggeredGridItemSpan.FullLine }) { content(it) }
+        scope.items(items, key = key, span = { StaggeredGridItemSpan.FullLine }) { Spaced { content(it) } }
+    }
+
+    override fun <T> rows(items: List<T>, key: ((T) -> Any)?, content: @Composable (T, Modifier) -> Unit) {
+        scope.itemsIndexed(items, key = key?.let { k -> { _, t -> k(t) } }, span = { _, _ -> StaggeredGridItemSpan.FullLine }) { i, t ->
+            GroupedRow(i, t, items.size, content)
+        }
     }
 }
 
@@ -96,7 +125,7 @@ fun Screen(
         // The width the page really gets (after rail and insets), not the window's.
         val lanes = WindowLayout.lanes(maxWidth.value)
         val margin = WindowLayout.sideMarginDp(maxWidth.value, lanes).dp
-        val contentPadding = PaddingValues(start = 16.dp + margin, end = 16.dp + margin, top = 12.dp, bottom = 24.dp)
+        val contentPadding = PaddingValues(start = 16.dp + margin, end = 16.dp + margin, top = 12.dp, bottom = 24.dp - ItemGap)
         val header: @Composable () -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
                 Column(Modifier.weight(1f)) {
@@ -120,7 +149,6 @@ fun Screen(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = contentPadding,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val screen = ListScreenScope(this)
                 screen.item(content = header)
@@ -133,7 +161,6 @@ fun Screen(
                 columns = StaggeredGridCells.Fixed(lanes),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = contentPadding,
-                verticalItemSpacing = 12.dp,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val screen = GridScreenScope(this)

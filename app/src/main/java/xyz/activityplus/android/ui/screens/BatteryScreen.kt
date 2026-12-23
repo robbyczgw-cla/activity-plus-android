@@ -1,5 +1,8 @@
 package xyz.activityplus.android.ui.screens
 
+import xyz.activityplus.android.ui.theme.forGraphic
+import androidx.compose.foundation.layout.size
+import xyz.activityplus.android.ui.components.LevelRing
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +52,7 @@ import xyz.activityplus.android.core.PlugType
 import xyz.activityplus.android.core.Snapshot
 import xyz.activityplus.android.data.ChargingStore
 import xyz.activityplus.android.data.Monitor
+import xyz.activityplus.android.data.OsUpdateLoader
 import xyz.activityplus.android.pro.ProShell
 import xyz.activityplus.android.service.BackgroundSampler
 import xyz.activityplus.android.ui.AppIcon
@@ -74,7 +78,7 @@ import xyz.activityplus.android.ui.theme.Metric
 import kotlin.math.abs
 
 /**
- * Fourteen cards would be a wall, so the screen opens with "Today at a glance" and groups the rest
+ * Twenty cards would be a wall, so the screen opens with "Today at a glance" and groups the rest
  * under titles (see core/Glance). Cards with nothing to say fold into one line; cards the user hid
  * are listed at the bottom of their group.
  */
@@ -110,6 +114,7 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
     val profile = profileResult.valueOrNull
     val chargerTestsResult = rememberLoadedResult(refresh = minute.intValue) { ChargingStore.get(context).tests().isNotEmpty() }
     val chargerTests = chargerTestsResult.valueOrNull
+    val osUpdateResult = rememberLoadedResult(refresh = minute.intValue) { OsUpdateLoader.load(context) }
     // A reading that failed will not arrive: its cards say so in a line instead of waiting for it.
     val unreadable = buildSet {
         if (dataResult is Loaded.Failed) addAll(listOf(Glance.CardId.NOW_DRAWING, Glance.CardId.DRAIN))
@@ -118,6 +123,7 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
         if (chargerTestsResult is Loaded.Failed) add(Glance.CardId.CHARGER_TEST)
         if (sessionsResult is Loaded.Failed) add(Glance.CardId.SESSIONS)
         if (backgroundResult is Loaded.Failed) add(Glance.CardId.BACKGROUND)
+        if (osUpdateResult is Loaded.Failed) add(Glance.CardId.OS_UPDATE)
     }
     val wakeupAccess = remember(resumes) { ProShell.hasBatteryStats(context) }
     val computerGrant = remember(resumes) { ProShell.hasComputerGrant(context) }
@@ -149,6 +155,7 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
                 powerRails = powerRails, night = night?.result?.verdict, wakeupAccess = wakeupAccess,
                 drainApps = data?.let { energy.isNotEmpty() }, chargerTests = chargerTests, pastSessions = past?.isNotEmpty(),
                 scheduleAccess = scheduleAccess, computerGrant = computerGrant, backgroundOn = backgroundOn, backgroundLoaded = background != null,
+                osUpdate = osUpdateResult.valueOrNull?.let { it.verdict != null },
                 unreadable = unreadable,
             )
         )
@@ -199,6 +206,8 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
                 Glance.CardId.SESSIONS -> if (past != null) SessionsCard(past)
                 Glance.CardId.SCHEDULE -> ScheduleCard(onPro)
                 Glance.CardId.BACKGROUND -> if (background != null) BackgroundTodayCard(background, onPro, leftOut) else BackgroundUnavailableCard(onPro)
+                Glance.CardId.SYSTEM_UNPACK -> SystemUnpackCard(onPro)
+                Glance.CardId.OS_UPDATE -> OsUpdateCard(osUpdateResult)
                 Glance.CardId.PRO -> ProEntryCard(onPro)
             }
         }
@@ -211,10 +220,15 @@ private fun LiveCard(s: Snapshot, series: Monitor.Series, fahrenheit: Boolean) {
     Card {
         CardHeader(stringResource(R.string.card_battery), Metric.Energy, Icons.Outlined.BatteryChargingFull, statusLabel(b))
         Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            BigValue(Format.Scaled(Format.number(b.levelFraction * 100, 0), "%"))
-            Spacer(Modifier.weight(1f))
-            Column(horizontalAlignment = Alignment.End) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LevelRing(b.levelFraction, if (b.levelFraction < 0.15) Metric.Heat else Metric.Energy, stringResource(R.string.metric_level)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    BigValue(Format.Scaled(Format.number(b.levelFraction * 100, 0), "%"))
+                    if (b.charging) Icon(Icons.Outlined.ElectricBolt, null, tint = Metric.Energy.forGraphic(), modifier = Modifier.size(18.dp))
+                }
+            }
+            Spacer(Modifier.width(20.dp))
+            Column(Modifier.weight(1f)) {
                 BigValue(b.avgPowerMw?.let { Format.watts(abs(it)) })
                 Note(
                     when {
@@ -223,14 +237,14 @@ private fun LiveCard(s: Snapshot, series: Monitor.Series, fahrenheit: Boolean) {
                         else -> stringResource(R.string.battery_drawing)
                     }
                 )
+                b.timeLeftSeconds?.let {
+                    Spacer(Modifier.height(8.dp))
+                    Text(Format.duration(it), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Note(stringResource(if (b.charging) R.string.charging_time_to_full else R.string.battery_time_left))
+                }
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Meter(
-            b.levelFraction, if (b.levelFraction < 0.15) Metric.Heat else Metric.Energy, height = 10.dp,
-            label = stringResource(R.string.metric_level),
-        )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         Sparkline(
             series.power.map { it?.let(::abs) }, Metric.Energy, height = 56.dp,
             label = stringResource(R.string.a11y_series_power), format = { Format.watts(it).toString() },
@@ -247,9 +261,6 @@ private fun LiveCard(s: Snapshot, series: Monitor.Series, fahrenheit: Boolean) {
         )
         StatLine(stringResource(R.string.battery_voltage), Format.number(b.voltageV, 3) + " V")
         b.percentPerHour?.let { StatLine(stringResource(R.string.battery_rate), (if (it > 0) "+" else "") + Format.number(it, 1) + " %/h") }
-        b.timeLeftSeconds?.let {
-            StatLine(stringResource(if (b.charging) R.string.charging_time_to_full else R.string.battery_time_left), Format.duration(it))
-        }
         StatLine(stringResource(R.string.temp_battery), Format.temperature(b.temperatureC, fahrenheit).toString())
         b.chargeMah?.let { ch ->
             StatLine(stringResource(R.string.battery_charge_now), Format.number(ch, 0) + " mAh · " + Format.energy(ch * b.voltageV).toString())
@@ -369,10 +380,8 @@ private fun NowDrawingCard(s: Snapshot, data: AppsData) {
     val mw = s.battery.avgPowerMw?.takeIf { it < 0 } ?: return
     Card {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.ElectricBolt, null, tint = Metric.Energy)
-            Spacer(Modifier.width(8.dp))
-            AppIcon(pkg, 28.dp)
-            Spacer(Modifier.width(10.dp))
+            AppIcon(pkg, 36.dp)
+            Spacer(Modifier.width(12.dp))
             Text(
                 stringResource(R.string.now_drawing, appName(context, pkg, data.labels), Format.watts(-mw).toString()),
                 style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f),

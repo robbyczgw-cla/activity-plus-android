@@ -248,7 +248,7 @@
     <string name="set_fahrenheit">Temperatures in °F</string>
     <string name="set_bits">Network speed in bits</string>
     <string name="set_alerts">Alerts</string>
-    <string name="set_alerts_hint">Heat, full storage, a charger too weak, an app drawing a lot of power.</string>
+    <string name="set_alerts_hint">Heat, full storage, a charger too weak, an app drawing a lot of power, a new app that stands out, worse values after a system update.</string>
     <string name="set_data">Data</string>
     <string name="set_history_size">History: %1$s on this phone</string>
     <string name="set_history_hint">30 days, then the oldest day is removed.</string>

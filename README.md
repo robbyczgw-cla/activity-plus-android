@@ -28,7 +28,7 @@ everything on the phone. Native Kotlin and Jetpack Compose, Android 10 or later,
   <img src="docs/media/overview.png" alt="Overview with a verdict and live cards" width="200">&nbsp;
   <img src="docs/media/apps.png" alt="Apps: battery, screen time, data and storage per app" width="200">&nbsp;
   <img src="docs/media/battery.png" alt="Battery in watts, current and voltage" width="200">&nbsp;
-  <img src="docs/media/wakeups.png" alt="Who woke the phone: wakeups and wakelocks per app" width="200">
+  <img src="docs/media/history.png" alt="30 days of history" width="200">
 </p>
 
 ## Download
@@ -52,6 +52,9 @@ that stop apps in the background.
 - **Since the update**: what changed for an app after it was updated.
 - **Apps**: battery (measured while on screen), screen time, data with the background share, storage and **interrupting notifications**,
   one row per app, with "unusual for this app" and an **App report card (A–F)** in every app's details (shareable as image or text).
+- **Inside System & Play Services**: what really kept the phone awake behind "Android System" and "Google Play Services", in plain words (computer grant).
+- **System update**: battery, sleep and heat before and after an Android update or security patch.
+- **New apps check-in**: what a new app does in the background after its first three days.
 - **Who interrupts you**: notifications that made a sound, vibrated or popped up per app, and how often the screen came on right after (from Android's usage events, no notification access).
 - **Crashes and exemptions**: apps that crashed or froze recently, and apps allowed to skip battery saving.
 - **Why slow?** Plain-language findings, each with a button into the Android screen that fixes it, plus **"I did this"** before-and-after tracking.
@@ -72,7 +75,6 @@ that stop apps in the background.
 
 <p align="center">
   <img src="docs/media/storage.png" alt="Storage: breakdown, growth, caches" width="200">&nbsp;
-  <img src="docs/media/history.png" alt="30 days of history" width="200">&nbsp;
   <img src="docs/media/hardware.png" alt="Hardware: chip, clocks per core, memory" width="200">&nbsp;
   <img src="docs/media/diagnosis.png" alt="Why is my phone slow?" width="200">
 </p>

@@ -14,7 +14,7 @@ import xyz.activityplus.android.core.UpdateDetect.Installed
  * what changed next time) and mobile and Wi-Fi bytes per app per day, which NetworkStats only
  * hands out per range. 90 days for the updates, 30 for the bytes, like the stores they join.
  */
-class UpdateLog private constructor(context: Context) : SQLiteOpenHelper(context, FILE, null, 1) {
+class UpdateLog private constructor(context: Context) : SQLiteOpenHelper(context, FILE, null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -37,9 +37,18 @@ class UpdateLog private constructor(context: Context) : SQLiteOpenHelper(context
         // A day with a row here was read, so an app without a row in net that day used nothing.
         db.execSQL("CREATE TABLE net_days(day TEXT PRIMARY KEY)")
         db.execSQL("CREATE TABLE net(day TEXT NOT NULL, pkg TEXT NOT NULL, wifi INTEGER NOT NULL, mobile INTEGER NOT NULL, PRIMARY KEY(day, pkg))")
+        createScreen(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) createScreen(db)
+    }
+
+    /** Version 2 (0.8.0): seconds on screen per app and finished day, with its own list of days read. */
+    private fun createScreen(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE screen_days(day TEXT PRIMARY KEY)")
+        db.execSQL("CREATE TABLE screen(day TEXT NOT NULL, pkg TEXT NOT NULL, seconds INTEGER NOT NULL, PRIMARY KEY(day, pkg))")
+    }
 
     /** What the last scan saw, by package. Empty before the first scan. */
     fun known(): Map<String, Installed> {
@@ -106,6 +115,35 @@ class UpdateLog private constructor(context: Context) : SQLiteOpenHelper(context
         }
     }
 
+    /** Seconds on screen of one finished day per package; apps that were not opened get no row. */
+    fun saveScreenDay(day: String, seconds: Map<String, Long>) {
+        val db = writableDatabase
+        db.transaction {
+            db.delete("screen", "day = ?", arrayOf(day))
+            for ((pkg, s) in seconds) {
+                if (s <= 0) continue
+                db.insert("screen", null, ContentValues().apply { put("day", day); put("pkg", pkg); put("seconds", s) })
+            }
+            db.insertWithOnConflict("screen_days", null, ContentValues().apply { put("day", day) }, SQLiteDatabase.CONFLICT_REPLACE)
+        }
+    }
+
+    /** The days whose time on screen was read, in [fromDay]..[toDay]. */
+    fun screenDays(fromDay: String, toDay: String): Set<String> {
+        val out = HashSet<String>()
+        readableDatabase.rawQuery("SELECT day FROM screen_days WHERE day >= ? AND day <= ?", arrayOf(fromDay, toDay))
+            .use { c -> while (c.moveToNext()) out += c.getString(0) }
+        return out
+    }
+
+    /** Per package and day over [fromDay]..[toDay]: seconds on screen. */
+    fun screenByDay(fromDay: String, toDay: String): Map<String, Map<String, Long>> {
+        val out = HashMap<String, HashMap<String, Long>>()
+        readableDatabase.rawQuery("SELECT pkg, day, seconds FROM screen WHERE day >= ? AND day <= ?", arrayOf(fromDay, toDay))
+            .use { c -> while (c.moveToNext()) out.getOrPut(c.getString(0)) { HashMap() }[c.getString(1)] = c.getLong(2) }
+        return out
+    }
+
     /** The days already read, in [fromDay]..[toDay] (yyyy-MM-dd). */
     fun netDays(fromDay: String, toDay: String): Set<String> {
         val out = HashSet<String>()
@@ -128,11 +166,13 @@ class UpdateLog private constructor(context: Context) : SQLiteOpenHelper(context
         db.delete("updates", "ts < ?", arrayOf((nowMillis - 90 * 86_400_000L).toString()))
         db.delete("net", "day < ?", arrayOf(firstNetDay))
         db.delete("net_days", "day < ?", arrayOf(firstNetDay))
+        db.delete("screen", "day < ?", arrayOf(firstNetDay))
+        db.delete("screen_days", "day < ?", arrayOf(firstNetDay))
     }
 
     fun clear() {
         val db = writableDatabase
-        for (t in listOf("updates", "known", "net", "net_days")) db.delete(t, null, null)
+        for (t in listOf("updates", "known", "net", "net_days", "screen", "screen_days")) db.delete(t, null, null)
     }
 
     companion object {

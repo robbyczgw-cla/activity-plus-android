@@ -46,6 +46,7 @@ import xyz.activityplus.android.service.PowerRailSampler
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.BigValue
 import xyz.activityplus.android.ui.components.Card
+import xyz.activityplus.android.ui.components.Chips
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.SegmentBar

@@ -35,6 +35,7 @@ class MonitorService : Service() {
     private val sessions = SessionTracker()
     private lateinit var alerts: AlertEngine
     private lateinit var weekly: WeeklyNotifier
+    private lateinit var checkIns: CheckInNotifier
     private lateinit var chargeAlarm: ChargeAlarm
     private lateinit var chargeHealth: ChargeHealthRecorder
     private lateinit var chargeLive: ChargeLiveUpdate
@@ -108,6 +109,7 @@ class MonitorService : Service() {
         }
         alerts = AlertEngine(this, app.prefs)
         weekly = WeeklyNotifier(this, app.prefs, scope)
+        checkIns = CheckInNotifier(this, app.prefs, alerts, scope)
         chargeAlarm = ChargeAlarm(this, alerts)
         chargeHealth = ChargeHealthRecorder(ChargingStore.get(this))
         chargeLive = ChargeLiveUpdate(this)
@@ -164,6 +166,7 @@ class MonitorService : Service() {
             }
         if (settings.alerts) alerts.check(s, fgLabel)
         weekly.check(s.timeMillis)
+        checkIns.check(s.timeMillis, s.screenOn)
         chargeLive.onSample(s, settings)
         chargeAlarm.check(s, settings) // follows settings.alerts itself, but keeps its session state either way
         background.onTick(s.timeMillis, s.battery.plugged)

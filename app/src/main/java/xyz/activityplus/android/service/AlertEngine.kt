@@ -79,11 +79,12 @@ class AlertEngine(private val context: Context, private val prefs: Prefs) {
         }
     }
 
-    fun notify(key: String, now: Long, cooldown: Long, title: String, body: String) {
+    fun notify(key: String, now: Long, cooldown: Long, title: String, body: String, tab: String? = null) {
         if (now - prefs.lastAlert(key) < cooldown) return
         prefs.setLastAlert(key, now)
         val open = PendingIntent.getActivity(
-            context, key.hashCode(), Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+            context, key.hashCode(), Intent(context, MainActivity::class.java).apply { if (tab != null) putExtra("tab", tab) },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = Notification.Builder(context, ActivityPlusApp.CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_pulse)

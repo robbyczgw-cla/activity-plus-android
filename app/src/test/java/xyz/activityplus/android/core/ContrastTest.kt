@@ -5,9 +5,16 @@ import androidx.compose.ui.graphics.toArgb
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import xyz.activityplus.android.ui.components.TILE_ALPHA
 import xyz.activityplus.android.ui.theme.BannerEnd
 import xyz.activityplus.android.ui.theme.BannerStart
+import xyz.activityplus.android.ui.theme.DarkOnPrimary
+import xyz.activityplus.android.ui.theme.DarkOnSelected
+import xyz.activityplus.android.ui.theme.DarkPrimary
+import xyz.activityplus.android.ui.theme.DarkSelected
 import xyz.activityplus.android.ui.theme.DarkSurfaces
+import xyz.activityplus.android.ui.theme.LightOnSelected
+import xyz.activityplus.android.ui.theme.LightSelected
 import xyz.activityplus.android.ui.theme.LightPrimary
 import xyz.activityplus.android.ui.theme.LightSurfaces
 import xyz.activityplus.android.ui.theme.Metric
@@ -143,5 +150,22 @@ class ContrastTest {
     @Test fun whiteTextOnTheBannerGradientReadsAtBothEnds() {
         assertTrue(Contrast.ratio(white, BannerStart.argb()) >= Contrast.TEXT)
         assertTrue(Contrast.ratio(white, BannerEnd.argb()) >= Contrast.TEXT)
+    }
+
+    @Test fun whatIsSelectedReadsOnItsTintAndStandsOutAsAPill() {
+        // Navigation icon and time range: text on the tint.
+        assertTrue(Contrast.ratio(LightOnSelected.argb(), LightSelected.argb()) >= Contrast.TEXT)
+        assertTrue(Contrast.ratio(DarkOnSelected.argb(), DarkSelected.argb()) >= Contrast.TEXT)
+        // The filled pill: its text, and the pill itself against the page and the card behind it.
+        assertTrue(Contrast.ratio(DarkOnPrimary.argb(), DarkPrimary.argb()) >= Contrast.TEXT)
+        for (bg in listOf(LightSurfaces.background, LightSurfaces.card)) assertTrue(Contrast.ratio(LightPrimary.argb(), bg.argb()) >= Contrast.GRAPHIC)
+        for (bg in listOf(DarkSurfaces.background, DarkSurfaces.card)) assertTrue(Contrast.ratio(DarkPrimary.argb(), bg.argb()) >= Contrast.GRAPHIC)
+    }
+
+    @Test fun iconsReadOnTheirTile() {
+        for ((theme, s) in themes) for ((name, c) in metrics) {
+            val tile = Contrast.over(c.argb(), s.card.argb(), TILE_ALPHA)
+            assertTrue("$name tile on $theme", Contrast.ratio(Contrast.ensure(c.argb(), Contrast.GRAPHIC, tile), tile) >= Contrast.GRAPHIC)
+        }
     }
 }

@@ -11,6 +11,7 @@ import xyz.activityplus.android.core.Tables
 import xyz.activityplus.android.data.BackgroundStore
 import xyz.activityplus.android.data.ChargingStore
 import xyz.activityplus.android.data.NightStore
+import xyz.activityplus.android.data.OsUpdateStore
 import xyz.activityplus.android.data.PowerRailStore
 import xyz.activityplus.android.data.SensorLogStore
 import xyz.activityplus.android.data.StorageGrowthStore
@@ -109,6 +110,14 @@ object ExportData {
                 rows.sortedWith(compareBy<List<Any?>>({ it[0] as String }, { it[1] as String })).forEach(emit)
             }
             Tables.NET_DAYS -> UpdateLog.get(context).netDays(FIRST_DAY, LAST_DAY).sorted().forEach { emit(listOf(it)) }
+            Tables.SCREEN_TIME -> {
+                val rows = UpdateLog.get(context).screenByDay(FIRST_DAY, LAST_DAY).flatMap { (pkg, days) -> days.map { (day, s) -> Triple(day, pkg, s) } }
+                rows.sortedWith(compareBy({ it.first }, { it.second })).forEach { emit(listOf(it.first, it.second, it.third)) }
+            }
+            Tables.SCREEN_DAYS -> UpdateLog.get(context).screenDays(FIRST_DAY, LAST_DAY).sorted().forEach { emit(listOf(it)) }
+            Tables.OS_UPDATES -> OsUpdateStore.ifExists(context)?.between(0, Long.MAX_VALUE).orEmpty().forEach { e ->
+                emit(listOf(e.timeMillis, e.kind.name, e.oldValue, e.newValue, e.release, e.securityPatch, e.buildId))
+            }
             Tables.THERMAL_EVENTS -> ThermalStore.get(context).events(0).forEach { e ->
                 // -1 is the store's own mark for a gap (the monitor stopped there).
                 emit(listOf(e.timeMillis, e.status?.ordinal ?: -1, e.pkg, e.headroom, e.batteryTempC, e.sensor, e.sensorC, e.coolingActive))

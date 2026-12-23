@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Aufschlüsselung von Google Play-Diensten & Android-System (dumpsys batterystats -c) -->
+    <string name="sysunpack_title">In System &amp; Play-Diensten</string>
+    <string name="sysunpack_needs_grant">Schlüsselt auf, was die CPU in Android-System und Google Play-Diensten seit der letzten Ladung wach hielt. Braucht die Computer-Freigabe auf der Pro-Seite.</string>
+    <string name="sysunpack_failed">Androids Akkustatistik konnte gerade nicht gelesen werden.</string>
+    <string name="sysunpack_quiet">Android-System und Google Play-Dienste haben das Gerät seit der letzten Ladung kaum wach gehalten (insgesamt unter einer Minute).</string>
+    <string name="sysunpack_total">Wach gehalten seit letzter Ladung</string>
+    <string name="sysunpack_split">Google Play-Dienste %1$s · Android-System %2$s</string>
+    <string name="sysunpack_gms_only">Google Play-Dienste %1$s</string>
+    <string name="sysunpack_system_only">Android-System %1$s</string>
+    <string name="sysunpack_duration_share">%1$s · %2$s</string>
+    <plurals name="sysunpack_more">
+        <item quantity="one">+ %d kleinerer Bereich</item>
+        <item quantity="other">+ %d kleinere Bereiche</item>
+    </plurals>
+    <string name="sysunpack_note">Partielle Wakelocks seit der letzten Ladung aus Androids Akkustatistik, nach Tag-Namen gruppiert. Unbekannte Tags stehen so da, wie Android sie nennt. Activity+ ändert nie selbst Einstellungen.</string>
+
+    <!-- Bereiche -->
+    <string name="sysunpack_area_location">Standort &amp; Kontext</string>
+    <string name="sysunpack_area_sync">Konto- &amp; Cloud-Sync</string>
+    <string name="sysunpack_area_nearby">In der Nähe, Bluetooth &amp; Cast</string>
+    <string name="sysunpack_area_messaging">Push-Nachrichten</string>
+    <string name="sysunpack_area_backup">Backup, Updates &amp; Optimierung</string>
+    <string name="sysunpack_area_telephony">Mobilfunk &amp; Anrufe</string>
+    <string name="sysunpack_area_audio">Audio &amp; Medien</string>
+    <string name="sysunpack_area_other">Andere System-Tags</string>
+
+    <!-- Hinweise -->
+    <string name="sysunpack_hint_location">Standortabfragen, WLAN-/Bluetooth-Suche oder Aktivitätserkennung. Prüfe die Standortdienste und Apps mit dauerhaftem Zugriff.</string>
+    <string name="sysunpack_hint_sync">Hintergrund-Sync für Konten, Kontakte, Kalender, Fotos oder Drive. Prüfe Konten, die feststecken und ständig neu versuchen.</string>
+    <string name="sysunpack_hint_nearby">Gerätesuche in der Nähe, Quick Share, Fast Pair, Cast oder Wearables. Prüfe Bluetooth und Gerätesuche, falls ungenutzt.</string>
+    <string name="sysunpack_hint_messaging">Push-Zustellung für Chat- und Mail-Apps. Hohe Werte spiegeln meist viele Benachrichtigungen oder schwachen Empfang wider.</string>
+    <string name="sysunpack_hint_backup">Cloud-Backup, App-Optimierung oder Systemupdates. Läuft meist von selbst durch, besonders beim Laden.</string>
+    <string name="sysunpack_hint_telephony">Mobilfunk, Modem und Anrufdienste. Steigt bei schwachem Empfang oft spürbar an.</string>
+    <string name="sysunpack_hint_audio">Audiowiedergabe, Mediensuche oder Sprachaktivierung.</string>
+    <string name="sysunpack_hint_other">Tags, die keiner bekannten Kategorie entsprechen.</string>
+
+    <!-- Einstellungs-Links -->
+    <string name="sysunpack_open_location">Standorteinstellungen</string>
+    <string name="sysunpack_open_sync">Konto-Sync-Einstellungen</string>
+    <string name="sysunpack_open_nearby">Bluetooth- &amp; Geräteeinstellungen</string>
+
+    <string name="sysunpack_of_battery">Etwa %1$s der %2$s im Akkubetrieb. Mehrere Wakelocks können sich überlappen.</string>
+    <string name="sysunpack_started_by">Gestartet von: %1$s</string>
+    <string name="sysunpack_area_doze">Schlafpflege (Doze)</string>
+    <string name="sysunpack_hint_doze">Im Tiefschlaf wacht Android ab und zu kurz auf, damit Apps Sync und Jobs nachholen können, und prüft, ob das Handy still liegt. Das ist normal und spart meist Akku.</string>
+    <string name="sysunpack_area_security">Sicherheitsprüfungen</string>
+    <string name="sysunpack_hint_security">Google prüft die Integrität des Geräts, etwa für Banking-Apps. Hier gibt es nichts einzustellen.</string>
+    <string name="sysunpack_area_diagnostics">Statistik &amp; Google-Konfiguration</string>
+    <string name="sysunpack_hint_diagnostics">Android und Google sammeln Nutzungsstatistiken und laden Einstellungen für ihre Dienste. „Nutzung &amp; Diagnose“ lässt sich in den Google-Einstellungen abschalten.</string>
+    <string name="sysunpack_area_jobs">Jobs anderer Apps</string>
+    <string name="sysunpack_hint_jobs">Apps, die im Android-System mitlaufen, oft vom Hersteller vorinstalliert. Androids Akkuseite zählt sie zum System.</string>
+</resources>

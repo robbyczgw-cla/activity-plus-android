@@ -1,5 +1,6 @@
 package xyz.activityplus.android.ui.screens
 
+import xyz.activityplus.android.ui.components.Segmented
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,15 +50,20 @@ import xyz.activityplus.android.data.ColorMode
 import xyz.activityplus.android.data.ExitStore
 import xyz.activityplus.android.data.MAX_STATUS_ITEMS
 import xyz.activityplus.android.data.NightStore
+import xyz.activityplus.android.data.OsUpdateLoader
+import xyz.activityplus.android.data.OsUpdateStore
 import xyz.activityplus.android.data.PowerRailStore
+import xyz.activityplus.android.data.ProbationLoader
 import xyz.activityplus.android.data.SelfCostStore
 import xyz.activityplus.android.data.SensorLogStore
 import xyz.activityplus.android.data.SpeedTestStore
 import xyz.activityplus.android.data.StatusItem
 import xyz.activityplus.android.data.StorageGrowthStore
+import xyz.activityplus.android.data.SystemUnpackLoader
 import xyz.activityplus.android.data.ThermalStore
 import xyz.activityplus.android.data.UpdateLoader
 import xyz.activityplus.android.data.UpdateLog
+import xyz.activityplus.android.data.UsageBaseline
 import xyz.activityplus.android.data.WakeupStore
 import xyz.activityplus.android.data.WeeklyLoader
 import xyz.activityplus.android.pro.ProShell
@@ -66,6 +72,7 @@ import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.StatusText
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
+import xyz.activityplus.android.ui.components.Chips
 import xyz.activityplus.android.ui.components.MinTouch
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.SectionTitle
@@ -150,7 +157,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(stringResource(R.string.set_colors), style = MaterialTheme.typography.titleSmall)
-                Chips(ColorMode.entries, settings.colorMode, {
+                Segmented(ColorMode.entries, settings.colorMode, {
                     stringResource(
                         when (it) {
                             ColorMode.METRIC -> R.string.color_metric
@@ -169,7 +176,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
         item {
             Card {
                 Text(stringResource(R.string.set_interval), style = MaterialTheme.typography.titleSmall)
-                Chips(listOf(1, 2, 5, 10), settings.intervalSeconds, { "$it s" }) { sec -> app.prefs.update { it.copy(intervalSeconds = sec) } }
+                Segmented(listOf(1, 2, 5, 10), settings.intervalSeconds, { "$it s" }) { sec -> app.prefs.update { it.copy(intervalSeconds = sec) } }
                 Note(stringResource(R.string.set_interval_hint))
                 Spacer(Modifier.height(8.dp))
                 LanguageRow()
@@ -297,17 +304,22 @@ private fun clearAllHistory(context: android.content.Context) {
         { if (ExitStore.exists(context)) ExitStore.get(context).clear() },
         { NightStore.ifExists(context)?.clear() },
         { UpdateLog.ifExists(context)?.clear() },
+        { OsUpdateStore.ifExists(context)?.clear() },
         { ThermalStore.ifExists(context)?.clear() },
         { if (SelfCostStore.exists(context)) SelfCostStore.get(context).clear() },
         { if (SensorLogStore.exists(context)) SensorLogStore.get(context).clear() },
         { if (StorageGrowthStore.exists(context)) StorageGrowthStore.get(context).clear() },
         { if (PowerRailStore.exists(context)) PowerRailStore.get(context).clear() },
         { SpeedTestStore.clear(context) },
+        { ProbationLoader.clear(context) },
     )
     stores.forEach { runCatching { it() } }
     WeeklyLoader.forget()
     UpdateLoader.forget()
     AppReportLoader.forget()
+    OsUpdateLoader.forget()
+    SystemUnpackLoader.forget()
+    UsageBaseline.forget()
 }
 
 private fun <T> List<T>.swap(a: Int, b: Int): List<T> {

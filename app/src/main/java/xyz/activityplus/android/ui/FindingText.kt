@@ -35,6 +35,8 @@ object FindingText {
                 c.getString(R.string.f_service_body, dur("seconds"))
             Kind.BACKGROUND_DATA -> c.getString(R.string.f_data_title, app) to
                 c.getString(R.string.f_data_body, bytes("bytes"))
+            Kind.UNUSUAL_DATA -> c.getString(R.string.f_unusualdata_title, app) to
+                unusualData(c, v["bytes"] ?: 0.0, v["mobile"] ?: 0.0, v["usual"] ?: 0.0, (v["days"] ?: 0.0).toInt())
             Kind.WAKELOCK_LIMIT -> c.getString(R.string.f_wakelimit_title, app) to
                 c.getString(R.string.f_wakelimit_body, (v["days"] ?: 0.0).toInt(), (v["measured"] ?: 0.0).toInt(), dur("worst"))
             Kind.SINCE_UPDATE -> sinceUpdate(c, f)
@@ -73,6 +75,22 @@ object FindingText {
         }
         return Text(title, body, action)
     }
+
+    /** "1.2 GB today, more than on any of the last 13 days. 900 MB of it over mobile data. A normal day is 40 MB." */
+    fun unusualData(c: Context, today: Double, mobile: Double, usual: Double, days: Int): String {
+        fun size(b: Double) = Format.bytes(b.toLong()).toString()
+        return listOfNotNull(
+            c.resources.getQuantityString(R.plurals.unusual_data_today, days, size(today), days),
+            if (mobile >= 1_000_000) c.getString(R.string.unusual_mobile_part, size(mobile)) else null,
+            if (usual >= 1_000_000) c.getString(R.string.unusual_normal_day, size(usual)) else c.getString(R.string.unusual_normal_none),
+        ).joinToString(" ")
+    }
+
+    /** "3 h 10 min on screen today, more than on any of the last 13 days. A normal day is 25 min." */
+    fun unusualScreen(c: Context, today: Double, usual: Double, days: Int): String = listOf(
+        c.resources.getQuantityString(R.plurals.unusual_screen_today, days, Format.duration(today.toLong()), days),
+        if (usual >= 60) c.getString(R.string.unusual_normal_day, Format.duration(usual.toLong())) else c.getString(R.string.unusual_normal_none),
+    ).joinToString(" ")
 
     /** Only increases become findings, so the direction is always up; the new version name rides in [Diagnosis.Finding.apps]. */
     private fun sinceUpdate(c: Context, f: Diagnosis.Finding): Pair<String, String> {

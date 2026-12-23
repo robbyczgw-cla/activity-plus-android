@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Detalhamento de wakelocks do Google Play Services e Sistema Android (dumpsys batterystats -c) -->
+    <string name="sysunpack_title">Dentro do Sistema e Play Services</string>
+    <string name="sysunpack_needs_grant">Detalha o que manteve a CPU acordada dentro do Sistema Android e do Google Play Services desde a última carga. Precisa da permissão pelo computador na página pro.</string>
+    <string name="sysunpack_failed">Não foi possível ler o relatório de estatísticas de bateria do Android agora.</string>
+    <string name="sysunpack_quiet">O Sistema Android e o Google Play Services quase não mantiveram o celular acordado desde a última carga (menos de um minuto no total).</string>
+    <string name="sysunpack_total">Mantido acordado desde a última carga</string>
+    <string name="sysunpack_split">Google Play Services %1$s · Sistema Android %2$s</string>
+    <string name="sysunpack_gms_only">Google Play Services %1$s</string>
+    <string name="sysunpack_system_only">Sistema Android %1$s</string>
+    <string name="sysunpack_duration_share">%1$s · %2$s</string>
+    <plurals name="sysunpack_more">
+        <item quantity="one">+ %d área menor</item>
+        <item quantity="other">+ %d áreas menores</item>
+    </plurals>
+    <string name="sysunpack_note">Wakelocks parciais desde a última carga obtidos das estatísticas de bateria do Android, agrupados por nome de tag. Tags desconhecidas aparecem como o Android as nomeia. O Activity+ nunca altera configurações sozinho.</string>
+
+    <!-- Títulos das áreas -->
+    <string name="sysunpack_area_location">Localização e contexto</string>
+    <string name="sysunpack_area_sync">Sincronização de contas e nuvem</string>
+    <string name="sysunpack_area_nearby">Por perto, Bluetooth e Cast</string>
+    <string name="sysunpack_area_messaging">Mensagens push</string>
+    <string name="sysunpack_area_backup">Backup, atualizações e otimização</string>
+    <string name="sysunpack_area_telephony">Rede móvel e chamadas</string>
+    <string name="sysunpack_area_audio">Áudio e mídia</string>
+    <string name="sysunpack_area_other">Outras tags do sistema</string>
+
+    <!-- Dicas -->
+    <string name="sysunpack_hint_location">Pedidos de localização, busca de Wi-Fi/Bluetooth ou reconhecimento de atividade. Verifique os serviços de localização e os apps permitidos o tempo todo.</string>
+    <string name="sysunpack_hint_sync">Sincronização em segundo plano de contas, contatos, agenda, Fotos ou Drive. Verifique contas que estejam travadas tentando novamente.</string>
+    <string name="sysunpack_hint_nearby">Busca de dispositivos próximos, Quick Share, Fast Pair, Cast ou wearables. Verifique o Bluetooth e a busca por perto se não estiverem em uso.</string>
+    <string name="sysunpack_hint_messaging">Despertares de entrega push de apps de mensagens e e-mail. Totais altos geralmente refletem muitas notificações ou sinal fraco.</string>
+    <string name="sysunpack_hint_backup">Backup na nuvem, otimização de apps ou atualizações do sistema. Costuma terminar sozinho, especialmente durante o carregamento.</string>
+    <string name="sysunpack_hint_telephony">Rádio celular, modem e serviços de chamada. Tende a subir em locais com sinal fraco.</string>
+    <string name="sysunpack_hint_audio">Reprodução de áudio, varredura de mídia ou escuta de palavra de ativação por voz.</string>
+    <string name="sysunpack_hint_other">Tags que não correspondem a uma categoria conhecida.</string>
+
+    <!-- Atalhos de configurações -->
+    <string name="sysunpack_open_location">Configurações de localização</string>
+    <string name="sysunpack_open_sync">Configurações de sincronização</string>
+    <string name="sysunpack_open_nearby">Configurações de Bluetooth e proximidade</string>
+
+    <string name="sysunpack_of_battery">Cerca de %1$s das %2$s na bateria. Vários wakelocks podem se sobrepor.</string>
+    <string name="sysunpack_started_by">Iniciado por: %1$s</string>
+    <string name="sysunpack_area_doze">Manutenção do repouso (Doze)</string>
+    <string name="sysunpack_hint_doze">No repouso profundo, o Android acorda brevemente de vez em quando para os apps colocarem a sincronização e as tarefas em dia e verifica se o celular está parado. Isso é normal e costuma economizar bateria.</string>
+    <string name="sysunpack_area_security">Verificações de segurança</string>
+    <string name="sysunpack_hint_security">O Google verifica a integridade do aparelho para apps de banco e outros. Não há nada para ajustar aqui.</string>
+    <string name="sysunpack_area_diagnostics">Estatísticas e configuração do Google</string>
+    <string name="sysunpack_hint_diagnostics">O Android e o Google coletam estatísticas de uso e buscam configurações para seus serviços. O envio de uso e diagnóstico pode ser desativado nas configurações do Google.</string>
+    <string name="sysunpack_area_jobs">Tarefas de outros apps</string>
+    <string name="sysunpack_hint_jobs">Apps que rodam dentro do sistema Android, muitas vezes pré-instalados pelo fabricante. A página de bateria do Android os conta como sistema.</string>
+</resources>

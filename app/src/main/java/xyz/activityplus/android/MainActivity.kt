@@ -247,7 +247,11 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
                             onClick = { selectTopTab(t) },
                             icon = { Icon(icon, contentDescription = null) },
                             label = { Text(stringResource(label), maxLines = 1) },
-                            colors = NavigationRailItemDefaults.colors(indicatorColor = surfaces.cardRaised),
+                            colors = NavigationRailItemDefaults.colors(
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                            ),
                         )
                     }
                 }
@@ -267,7 +271,11 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
                         onClick = { selectTopTab(t) },
                         icon = { Icon(icon, contentDescription = null) },
                         label = { NavLabel(stringResource(label)) },
-                        colors = NavigationBarItemDefaults.colors(indicatorColor = surfaces.cardRaised),
+                        colors = NavigationBarItemDefaults.colors(
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                        ),
                     )
                 }
             }

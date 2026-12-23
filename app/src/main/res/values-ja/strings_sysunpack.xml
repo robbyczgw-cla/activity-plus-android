@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Google Play 開発者サービスおよび Android システムの wakelock 内訳 (dumpsys batterystats -c) -->
+    <string name="sysunpack_title">システムと Play 開発者サービスの内訳</string>
+    <string name="sysunpack_needs_grant">前回の充電以降、Android システムと Google Play 開発者サービスの中で何が CPU を起こし続けていたかを内訳表示します。プロページでパソコンからの許可が必要です。</string>
+    <string name="sysunpack_failed">現在、Android のバッテリー統計レポートを読み込めませんでした。</string>
+    <string name="sysunpack_quiet">前回の充電以降、Android システムと Google Play 開発者サービスは端末をほとんど起こし続けていません（合計 1 分未満）。</string>
+    <string name="sysunpack_total">前回の充電以降に起こし続けた時間</string>
+    <string name="sysunpack_split">Google Play 開発者サービス %1$s · Android システム %2$s</string>
+    <string name="sysunpack_gms_only">Google Play 開発者サービス %1$s</string>
+    <string name="sysunpack_system_only">Android システム %1$s</string>
+    <string name="sysunpack_duration_share">%1$s · %2$s</string>
+    <plurals name="sysunpack_more">
+        <item quantity="other">+ ほか %d 件の小さい項目</item>
+    </plurals>
+    <string name="sysunpack_note">Android のバッテリー統計にある前回の充電以降の部分 wakelock をタグ名ごとにまとめたものです。不明なタグは Android が付けた名前のまま表示します。Activity+ が自動で設定を変更することはありません。</string>
+
+    <!-- 項目タイトル -->
+    <string name="sysunpack_area_location">位置情報とコンテキスト</string>
+    <string name="sysunpack_area_sync">アカウントとクラウド同期</string>
+    <string name="sysunpack_area_nearby">ニアバイ・Bluetooth・Cast</string>
+    <string name="sysunpack_area_messaging">プッシュ通知・メッセージ</string>
+    <string name="sysunpack_area_backup">バックアップ・更新・最適化</string>
+    <string name="sysunpack_area_telephony">モバイル通信と通話</string>
+    <string name="sysunpack_area_audio">オーディオとメディア</string>
+    <string name="sysunpack_area_other">その他のシステムタグ</string>
+
+    <!-- ヒント -->
+    <string name="sysunpack_hint_location">位置情報のリクエスト、Wi-Fi/Bluetooth スキャン、アクティビティ認識などです。位置情報サービスや常時許可のアプリを確認してください。</string>
+    <string name="sysunpack_hint_sync">アカウント、連絡先、カレンダー、フォト、ドライブなどのバックグラウンド同期です。再試行が止まらないアカウントがないか確認してください。</string>
+    <string name="sysunpack_hint_nearby">付近のデバイススキャン、Quick Share、Fast Pair、Cast、ウェアラブルなどです。使っていない場合は Bluetooth や付近のスキャンを確認してください。</string>
+    <string name="sysunpack_hint_messaging">メッセージアプリやメールアプリのプッシュ受信による起動です。合計が大きい場合は、通知が多いか電波が弱いことがよくあります。</string>
+    <string name="sysunpack_hint_backup">クラウドバックアップ、アプリ最適化、システムアップデートです。通常は特に充電中に自動で完了します。</string>
+    <string name="sysunpack_hint_telephony">モバイル通信、モデム、通話サービスです。電波の弱い場所では増えやすくなります。</string>
+    <string name="sysunpack_hint_audio">音声再生、メディアスキャン、または音声ウェイクワードの待機です。</string>
+    <string name="sysunpack_hint_other">既知のカテゴリに一致しないタグです。</string>
+
+    <!-- 設定へのリンク -->
+    <string name="sysunpack_open_location">位置情報の設定</string>
+    <string name="sysunpack_open_sync">アカウント同期の設定</string>
+    <string name="sysunpack_open_nearby">Bluetooth と付近の設定</string>
+
+    <string name="sysunpack_of_battery">バッテリー駆動 %2$s のうち約 %1$s。複数の wakelock が重なる場合があります。</string>
+    <string name="sysunpack_started_by">開始元: %1$s</string>
+    <string name="sysunpack_area_doze">スリープ中のメンテナンス (Doze)</string>
+    <string name="sysunpack_hint_doze">ディープスリープ中も Android はときどき短時間起動し、アプリの同期やジョブをまとめて処理し、端末が静止しているかを確認します。これは正常な動作で、通常は電池の節約になります。</string>
+    <string name="sysunpack_area_security">セキュリティチェック</string>
+    <string name="sysunpack_hint_security">銀行アプリなどのために Google が端末の完全性を確認しています。設定する項目はありません。</string>
+    <string name="sysunpack_area_diagnostics">統計と Google の構成</string>
+    <string name="sysunpack_hint_diagnostics">Android と Google が使用統計を集め、サービスの設定を取得しています。使用状況と診断情報の送信は Google の設定でオフにできます。</string>
+    <string name="sysunpack_area_jobs">他のアプリのジョブ</string>
+    <string name="sysunpack_hint_jobs">Android システム内で動くアプリで、多くはメーカーがプリインストールしたものです。Android の電池画面ではシステムとして集計されます。</string>
+</resources>

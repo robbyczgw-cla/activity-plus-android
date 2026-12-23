@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 应用页面上的新应用 72 小时观察 -->
+    <string name="prob_title">新应用观察</string>
+    <string name="prob_caption">对新安装的应用观察 72 小时。第 1 天的初始设置会单独区分，让检查结果反映第 2 天起稳定后的表现。</string>
+
+    <string name="prob_badge_checkin">值得注意</string>
+    <string name="prob_badge_quiet">表现平稳</string>
+    <string name="prob_badge_day">第 %1$d / 3 天</string>
+
+    <string name="prob_watching_summary">第 1 天观察初始设置，之后观察稳定表现；满 72 小时后开启检查。</string>
+    <string name="prob_quiet_summary">第 1 天之后测得的各项指标均无异常。</string>
+
+    <string name="prob_done">完成</string>
+    <string name="prob_done_a11y">将 %1$s 的检查标记为完成</string>
+
+    <plurals name="prob_more">
+        <item quantity="other">以及另外 %1$d 个新应用</item>
+    </plurals>
+
+    <string name="prob_pro_note">后台唤醒、wakelock、后台耗电和传感器访问需要完成专业设置。未设置时，仅检查通知和后台流量。</string>
+    <string name="prob_pro_action">设置专业功能</string>
+
+    <plurals name="prob_flag_wakeups">
+        <item quantity="other">每天唤醒 %1$d 次</item>
+    </plurals>
+    <string name="prob_flag_wakelock">每天让手机保持唤醒 %1$s</string>
+    <string name="prob_flag_battery">后台每天 %1$s mAh</string>
+    <plurals name="prob_flag_sensor">
+        <item quantity="other">%1$d 次后台传感器访问</item>
+    </plurals>
+    <plurals name="prob_flag_crashes">
+        <item quantity="other">%1$d 次崩溃或卡死</item>
+    </plurals>
+    <plurals name="prob_flag_notifications">
+        <item quantity="other">每天 %1$d 条打扰性通知</item>
+    </plurals>
+    <string name="prob_flag_data">后台每天 %1$s</string>
+
+    <string name="prob_badge_unmeasured">未测量</string>
+    <string name="prob_unmeasured_summary">3 天已过，但未能测量到此应用的任何数据。开启使用情况访问权限或完成专业版设置后即可测量。</string>
+    <string name="prob_checked">已检查：%1$s。</string>
+    <string name="prob_sig_wakeups">唤醒</string>
+    <string name="prob_sig_battery">后台耗电</string>
+    <string name="prob_sig_sensors">位置、相机和麦克风</string>
+    <string name="prob_sig_crashes">崩溃</string>
+    <string name="prob_sig_notifications">通知</string>
+    <string name="prob_sig_data">后台流量</string>
+    <string name="prob_notify_title">安装 %1$s 已 3 天：值得注意</string>
+    <plurals name="prob_notify_many">
+        <item quantity="other">%1$d 个新应用值得注意</item>
+    </plurals>
+</resources>

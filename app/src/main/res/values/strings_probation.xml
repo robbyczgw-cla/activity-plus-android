@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 72-hour new-app probation ("First-Week Behavior Check-in") on the Apps screen -->
+    <string name="prob_title">New apps check-in</string>
+    <string name="prob_caption">Watches newly installed apps for 72 hours. Day 1 setup is kept separate so the check-in reflects settled behavior from Day 2 on.</string>
+
+    <string name="prob_badge_checkin">Stands out</string>
+    <string name="prob_badge_quiet">Quiet</string>
+    <string name="prob_badge_day">Day %1$d of 3</string>
+
+    <string name="prob_watching_summary">Observing setup on Day 1 and settled behavior after; check-in opens at 72 hours.</string>
+    <string name="prob_quiet_summary">Nothing stood out in the measured signals after Day 1.</string>
+
+    <string name="prob_done">Done</string>
+    <string name="prob_done_a11y">Mark check-in for %1$s as done</string>
+
+    <plurals name="prob_more">
+        <item quantity="one">and %1$d more new app</item>
+        <item quantity="other">and %1$d more new apps</item>
+    </plurals>
+
+    <string name="prob_pro_note">Background wakeups, wakelocks, background battery and sensor accesses need Pro setup. Without it, only notifications and background data are checked.</string>
+    <string name="prob_pro_action">Set up Pro</string>
+
+    <plurals name="prob_flag_wakeups">
+        <item quantity="one">%1$d wakeup/day</item>
+        <item quantity="other">%1$d wakeups/day</item>
+    </plurals>
+    <string name="prob_flag_wakelock">kept phone awake %1$s/day</string>
+    <string name="prob_flag_battery">%1$s mAh/day in background</string>
+    <plurals name="prob_flag_sensor">
+        <item quantity="one">%1$d background sensor access</item>
+        <item quantity="other">%1$d background sensor accesses</item>
+    </plurals>
+    <plurals name="prob_flag_crashes">
+        <item quantity="one">%1$d crash or freeze</item>
+        <item quantity="other">%1$d crashes or freezes</item>
+    </plurals>
+    <plurals name="prob_flag_notifications">
+        <item quantity="one">%1$d interrupting notification/day</item>
+        <item quantity="other">%1$d interrupting notifications/day</item>
+    </plurals>
+    <string name="prob_flag_data">%1$s/day in background</string>
+
+    <string name="prob_badge_unmeasured">Not measured</string>
+    <string name="prob_unmeasured_summary">The 3 days are over, but nothing could be measured for this app. Usage access or the Pro setup changes that.</string>
+    <string name="prob_checked">Checked: %1$s.</string>
+    <string name="prob_sig_wakeups">wakeups</string>
+    <string name="prob_sig_battery">background battery</string>
+    <string name="prob_sig_sensors">location, camera and microphone</string>
+    <string name="prob_sig_crashes">crashes</string>
+    <string name="prob_sig_notifications">notifications</string>
+    <string name="prob_sig_data">background data</string>
+    <string name="prob_notify_title">3 days with %1$s: this stands out</string>
+    <plurals name="prob_notify_many">
+        <item quantity="one">%1$d new app stands out</item>
+        <item quantity="other">%1$d new apps stand out</item>
+    </plurals>
+</resources>

@@ -1,8 +1,8 @@
 package xyz.activityplus.android.ui.screens
 
+import xyz.activityplus.android.ui.components.LinkCard
 import android.content.Context
 import android.text.format.DateUtils
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -51,6 +51,7 @@ import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.AppIcon
 import xyz.activityplus.android.ui.components.Badge
 import xyz.activityplus.android.ui.components.Card
+import xyz.activityplus.android.ui.components.Chevron
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.tapRow
@@ -213,17 +214,7 @@ fun SensorLogScreen(onPro: () -> Unit) {
 
 @Composable
 internal fun SensorLogHint(onPro: () -> Unit) {
-    Card(onClick = onPro) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.LocationOn, null, tint = Metric.Energy)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.sl_title), style = MaterialTheme.typography.titleMedium)
-                Note(stringResource(R.string.sl_hint))
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
-        }
-    }
+    LinkCard(Icons.Outlined.LocationOn, Metric.Energy, stringResource(R.string.sl_title), stringResource(R.string.sl_hint), onPro)
 }
 
 @Composable
@@ -306,7 +297,7 @@ internal fun DayCard(day: List<SensorLog.AppUse>, d: SensorLogData) {
                     SensorLog.ORDER.forEach { s -> a.sensors[s]?.let { Note(summary(context, s, it)) } }
                 }
                 Spacer(Modifier.width(8.dp))
-                Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
+                Chevron()
             }
         }
         Spacer(Modifier.height(4.dp))
@@ -329,23 +320,14 @@ fun SensorLogEntryCard(onOpen: (Tab) -> Unit, hint: Boolean) {
         if (storeIfThere(context) == null) -1
         else SensorLog.backgroundUses(lastDay(context, System.currentTimeMillis()).filter { isUserApp(context, it.pkg) }, Sensor.LOCATION).size
     }
-    Card(onClick = { onOpen(Tab.SENSORS) }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.LocationOn, null, tint = Metric.Energy)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.sl_title), style = MaterialTheme.typography.titleMedium)
-                Note(
-                    when {
-                        apps == null || apps < 0 -> stringResource(R.string.sl_entry_empty)
-                        apps == 0 -> stringResource(R.string.sl_entry_quiet)
-                        else -> context.resources.getQuantityString(R.plurals.sl_entry_apps, apps, apps)
-                    }
-                )
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
-        }
-    }
+    LinkCard(
+        Icons.Outlined.LocationOn, Metric.Energy, stringResource(R.string.sl_title),
+        when {
+            apps == null || apps < 0 -> stringResource(R.string.sl_entry_empty)
+            apps == 0 -> stringResource(R.string.sl_entry_quiet)
+            else -> context.resources.getQuantityString(R.plurals.sl_entry_apps, apps, apps)
+        },
+    ) { onOpen(Tab.SENSORS) }
 }
 
 /** App detail: "Location: 14 times in the background in the last 24 hours"; nothing when the app used no sensor. */

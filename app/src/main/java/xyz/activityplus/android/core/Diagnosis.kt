@@ -10,7 +10,7 @@ object Diagnosis {
 
     enum class Kind {
         STORAGE_FULL, LOW_MEMORY, HOT, POWER_SAVE, TOP_DRAIN_APP, BACKGROUND_SERVICE,
-        BACKGROUND_DATA, SCREEN_OFF_DRAIN, BATTERY_WORN, LONG_UPTIME, SLOW_ANIMATIONS, UNUSED_APPS, WAKELOCK_LIMIT,
+        BACKGROUND_DATA, UNUSUAL_DATA, SCREEN_OFF_DRAIN, BATTERY_WORN, LONG_UPTIME, SLOW_ANIMATIONS, UNUSED_APPS, WAKELOCK_LIMIT,
         SINCE_UPDATE,
         THROTTLING_APP,
         BACKGROUND_LOCATION,
@@ -70,6 +70,8 @@ object Diagnosis {
         val dozeAlarms: List<Pair<Schedule.Costly, String>> = emptyList(),
         /** Apps whose notifications interrupted very often today ([Interrupters.noisy]) with the name to show. */
         val noisyApps: List<Pair<Interrupters.Count, String>> = emptyList(),
+        /** What is normal per app for data on one day (see [Unusual]). */
+        val usualData: Map<String, Unusual.Usual> = emptyMap(),
     )
 
     private const val GB = 1_000_000_000L
@@ -136,7 +138,21 @@ object Diagnosis {
                 )
             }
 
-        i.apps.filter { it.backgroundBytes >= 300_000_000 && it.pkg != SYSTEM_ROW }
+        // Much more data than ever measured. Over Wi-Fi that is often a download the user started, so only
+        // mobile data, which costs money and battery, makes it a warning.
+        val unusualData = i.apps.filter { it.pkg != i.ownPackage }
+            .mapNotNull { a -> Unusual.data(a.totalBytes, i.usualData[a.pkg])?.let { a to it } }
+            .sortedByDescending { it.first.mobileBytes }.take(2)
+        unusualData.forEach { (a, hit) ->
+            out += Finding(
+                Kind.UNUSUAL_DATA, if (a.mobileBytes >= 200_000_000) Severity.WARN else Severity.INFO, Fix.APP_INFO, a.pkg, a.label,
+                values = mapOf("bytes" to hit.today, "mobile" to a.mobileBytes.toDouble(), "usual" to hit.usual.median, "days" to hit.usual.days.toDouble()),
+            )
+        }
+
+        // The same app is not told twice.
+        val told = out.filter { it.kind == Kind.UNUSUAL_DATA && it.severity == Severity.WARN }.map { it.pkg }
+        i.apps.filter { it.backgroundBytes >= 300_000_000 && it.pkg != SYSTEM_ROW && it.pkg !in told }
             .maxByOrNull { it.backgroundBytes }
             ?.let {
                 out += Finding(

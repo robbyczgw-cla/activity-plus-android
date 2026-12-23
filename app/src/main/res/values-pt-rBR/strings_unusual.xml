@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Unusual today" for data and time on screen (core/Unusual) -->
+
+    <string name="f_unusualdata_title">%1$s usou muito mais dados que o normal</string>
+    <plurals name="unusual_data_today">
+        <item quantity="one">%1$s hoje, mais que no último dia medido.</item>
+        <item quantity="other">%1$s hoje, mais que em qualquer um dos últimos %2$d dias medidos.</item>
+    </plurals>
+    <plurals name="unusual_screen_today">
+        <item quantity="one">%1$s na tela hoje, mais que no último dia medido.</item>
+        <item quantity="other">%1$s na tela hoje, mais que em qualquer um dos últimos %2$d dias medidos.</item>
+    </plurals>
+    <string name="unusual_normal_day">Um dia normal fica em %1$s.</string>
+    <string name="unusual_normal_none">Em um dia normal é quase nada.</string>
+    <string name="unusual_mobile_part">Desse total, %1$s em dados móveis.</string>
+</resources>

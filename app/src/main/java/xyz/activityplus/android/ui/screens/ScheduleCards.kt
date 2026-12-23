@@ -1,9 +1,9 @@
 package xyz.activityplus.android.ui.screens
 
+import xyz.activityplus.android.ui.components.LinkCard
 import android.content.Context
 import android.os.Build
 import android.text.format.DateUtils
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -48,6 +47,7 @@ import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.AppIcon
 import xyz.activityplus.android.ui.components.Badge
 import xyz.activityplus.android.ui.components.Card
+import xyz.activityplus.android.ui.components.Chevron
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.StatLine
@@ -212,17 +212,7 @@ private fun PlanBody(plan: Schedule.Plan, onSelect: (String) -> Unit) {
 
 @Composable
 internal fun ScheduleHintCard(onPro: () -> Unit) {
-    Card(onClick = onPro) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Schedule, null, tint = Metric.Energy)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.sc_title), style = MaterialTheme.typography.titleMedium)
-                Note(stringResource(R.string.sc_hint))
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
-        }
-    }
+    LinkCard(Icons.Outlined.Schedule, Metric.Energy, stringResource(R.string.sc_title), stringResource(R.string.sc_hint), onPro)
 }
 
 @Composable
@@ -250,7 +240,7 @@ private fun PlanRow(a: Schedule.AppPlan, onClick: () -> Unit) {
             Note(summary(context, a))
         }
         Spacer(Modifier.width(8.dp))
-        Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
+        Chevron()
     }
 }
 

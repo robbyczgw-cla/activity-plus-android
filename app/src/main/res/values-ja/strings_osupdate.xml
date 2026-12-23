@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- システムアップデート前後比較: Android バージョン、セキュリティパッチ、システムアップデート -->
+    <string name="osu_title">システムアップデート</string>
+    <string name="osu_android">Android %1$s</string>
+    <string name="osu_current_label">現在のシステム</string>
+    <string name="osu_current_version_patch">Android %1$s · %2$s</string>
+    <string name="osu_watching">次のシステムアップデートを監視しています。Activity+ が更新前後のバッテリー、スリープ、発熱を比較します。</string>
+
+    <string name="osu_kind_android">Android %1$s に更新</string>
+    <string name="osu_kind_android_from">Android %1$s → %2$s</string>
+    <string name="osu_kind_patch">セキュリティパッチ %1$s</string>
+    <string name="osu_kind_build">システムビルド %1$s</string>
+    <string name="osu_kind_play">Google Play システムアップデート</string>
+
+    <string name="osu_settling">まだ安定していません。システムアップデート後の約 3 日間、Android はアプリの最適化とインデックスの再構築を行います。この期間は比較に含めません。</string>
+    <string name="osu_too_little_before">この更新前の計測が 3 日未満（計測 %1$d 日）のため、比較する基準がありません。</string>
+    <string name="osu_days_compared">標準的な 1 日の値 (前 %1$d 日間と後 %2$d 日間から算出)</string>
+    <string name="osu_no_change">この更新以降、明確な変化はありません。</string>
+    <string name="osu_note">更新以降の変化を示すもので、原因を証明するものではありません。使い方の違い、電波状況、アプリの更新でも数値は変わります。</string>
+
+    <string name="osu_metric_screen_power">画面オン時の電力</string>
+    <string name="osu_metric_screen_off">画面オフ時の消費</string>
+    <string name="osu_metric_night_drain">夜間の消費</string>
+    <string name="osu_metric_night_deep">夜間のディープスリープ</string>
+    <string name="osu_metric_heat">熱による性能制限</string>
+    <string name="osu_min_per_day">%1$s 分/日</string>
+
+    <string name="osu_too_little_after">公平に比較できるだけの測定日数がまだありません。安定後の日が 2 日以上測定されると、ここに表示されます。</string>
+    <string name="osu_steady">明確な変化なし: %1$s</string>
+    <string name="osu_notify_title">システムアップデート後に悪化</string>
+    <string name="osu_notify_body">%1$s。以前より明らかに悪化: %2$s</string>
+</resources>

@@ -235,7 +235,7 @@
     <string name="set_fahrenheit">Températures en °F</string>
     <string name="set_bits">Débit réseau en bits</string>
     <string name="set_alerts">Alertes</string>
-    <string name="set_alerts_hint">Chaleur, stockage plein, chargeur trop faible, app qui consomme beaucoup d\'énergie.</string>
+    <string name="set_alerts_hint">Chaleur, stockage plein, chargeur trop faible, app qui consomme beaucoup d\'énergie, nouvelle app qui se démarque, valeurs moins bonnes après une mise à jour système.</string>
     <string name="set_data">Données</string>
     <string name="set_history_size">Historique : %1$s sur ce téléphone</string>
     <string name="set_history_hint">30 jours, puis le jour le plus ancien est supprimé.</string>

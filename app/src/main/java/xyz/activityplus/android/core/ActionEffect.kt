@@ -24,7 +24,7 @@ object ActionEffect {
     private val PRO_ONLY = setOf(Metric.BACKGROUND, Metric.WAKEUPS, Metric.WAKELOCK)
 
     private fun allMetrics(kind: String): List<Metric> = when (kind) {
-        "BACKGROUND_DATA" -> listOf(Metric.MOBILE, Metric.WIFI)
+        "BACKGROUND_DATA", "UNUSUAL_DATA" -> listOf(Metric.MOBILE, Metric.WIFI)
         "WAKELOCK_LIMIT", "DOZE_ALARM" -> listOf(Metric.WAKEUPS, Metric.WAKELOCK)
         "NIGHT" -> listOf(Metric.DRAIN, Metric.DEEP_SLEEP, Metric.WAKEUPS, Metric.WAKELOCK)
         "BACKGROUND_SERVICE", "TOP_DRAIN_APP", "SCREEN_OFF_DRAIN", "BACKGROUND_LOCATION", "SINCE_UPDATE" ->

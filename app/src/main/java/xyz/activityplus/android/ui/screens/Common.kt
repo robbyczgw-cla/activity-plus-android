@@ -1,26 +1,17 @@
 package xyz.activityplus.android.ui.screens
 
 import android.content.Context
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.core.AppUsage
@@ -30,11 +21,11 @@ import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.core.Interrupters
 import xyz.activityplus.android.core.SYSTEM_ROW
 import xyz.activityplus.android.core.UsageCost
+import xyz.activityplus.android.data.UsageBaseline
 import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
 import xyz.activityplus.android.ui.components.Note
-import xyz.activityplus.android.ui.theme.LocalSurfaces
 import java.time.Instant
 import java.time.ZoneId
 
@@ -50,24 +41,6 @@ fun UsageAccessCard() {
             modifier = Modifier.padding(top = 10.dp),
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
         ) { Text(stringResource(R.string.access_button)) }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun <T> Chips(options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { o ->
-            FilterChip(
-                selected = o == selected,
-                onClick = { onSelect(o) },
-                label = { Text(label(o), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = LocalSurfaces.current.cardRaised,
-                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                ),
-            )
-        }
     }
 }
 
@@ -88,6 +61,8 @@ data class AppsData(
     val usualEnergy: Map<String, Double>,
     /** Notification interruptions in the range, counted in the same pass over the usage events. */
     val interruptions: Interrupters.Tally = Interrupters.Tally.EMPTY,
+    /** What a normal day looks like for data and time on screen; empty for longer ranges. */
+    val usual: UsageBaseline.Baseline = UsageBaseline.Baseline(emptyMap(), emptyMap()),
 ) {
     val labels: Map<String, String> = apps.associate { it.pkg to it.label }
 }
@@ -107,7 +82,8 @@ fun loadApps(days: Int, withStorage: Boolean): AppsData {
     val usual = if (days == 1) {
         UsageCost.usualDay(app.history.energyByDay(today.minusDays(7).toString()), today.toString())
     } else emptyMap()
-    return AppsData(apps, energy, usual, interruptions.result())
+    val baseline = if (days == 1) UsageBaseline.load(app, today, now) else UsageBaseline.Baseline(emptyMap(), emptyMap())
+    return AppsData(apps, energy, usual, interruptions.result(), baseline)
 }
 
 const val DAY = 86_400_000L

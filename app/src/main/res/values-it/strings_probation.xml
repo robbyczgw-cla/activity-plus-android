@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Periodo di osservazione di 72 ore per le nuove app nella schermata App -->
+    <string name="prob_title">Controllo nuove app</string>
+    <string name="prob_caption">Osserva le app appena installate per 72 ore. Il giorno 1 (configurazione) viene tenuto separato così che il controllo rifletta il comportamento stabile dal giorno 2 in poi.</string>
+
+    <string name="prob_badge_checkin">Da notare</string>
+    <string name="prob_badge_quiet">Tranquilla</string>
+    <string name="prob_badge_day">Giorno %1$d di 3</string>
+
+    <string name="prob_watching_summary">Osservazione della configurazione il giorno 1 e del comportamento stabile dopo; il controllo si apre dopo 72 ore.</string>
+    <string name="prob_quiet_summary">Nulla di rilevante nei segnali misurati dopo il giorno 1.</string>
+
+    <string name="prob_done">Fatto</string>
+    <string name="prob_done_a11y">Segna come completato il controllo per %1$s</string>
+
+    <plurals name="prob_more">
+        <item quantity="one">e %1$d altra nuova app</item>
+        <item quantity="other">e %1$d altre nuove app</item>
+    </plurals>
+
+    <string name="prob_pro_note">Risvegli in background, wakelock, batteria in background e accessi ai sensori richiedono la configurazione Pro. Senza di essa vengono controllati solo notifiche e dati in background.</string>
+    <string name="prob_pro_action">Configura Pro</string>
+
+    <plurals name="prob_flag_wakeups">
+        <item quantity="one">%1$d risveglio/giorno</item>
+        <item quantity="other">%1$d risvegli/giorno</item>
+    </plurals>
+    <string name="prob_flag_wakelock">ha tenuto sveglio il telefono %1$s/giorno</string>
+    <string name="prob_flag_battery">%1$s mAh/giorno in background</string>
+    <plurals name="prob_flag_sensor">
+        <item quantity="one">%1$d accesso ai sensori in background</item>
+        <item quantity="other">%1$d accessi ai sensori in background</item>
+    </plurals>
+    <plurals name="prob_flag_crashes">
+        <item quantity="one">%1$d crash o blocco</item>
+        <item quantity="other">%1$d crash o blocchi</item>
+    </plurals>
+    <plurals name="prob_flag_notifications">
+        <item quantity="one">%1$d notifica che disturba/giorno</item>
+        <item quantity="other">%1$d notifiche che disturbano/giorno</item>
+    </plurals>
+    <string name="prob_flag_data">%1$s/giorno in background</string>
+
+    <string name="prob_badge_unmeasured">Non misurata</string>
+    <string name="prob_unmeasured_summary">I 3 giorni sono passati, ma per questa app non è stato possibile misurare nulla. Serve l\'accesso ai dati di utilizzo o la configurazione Pro.</string>
+    <string name="prob_checked">Controllato: %1$s.</string>
+    <string name="prob_sig_wakeups">risvegli</string>
+    <string name="prob_sig_battery">batteria in background</string>
+    <string name="prob_sig_sensors">posizione, fotocamera e microfono</string>
+    <string name="prob_sig_crashes">arresti anomali</string>
+    <string name="prob_sig_notifications">notifiche</string>
+    <string name="prob_sig_data">dati in background</string>
+    <string name="prob_notify_title">3 giorni con %1$s: ecco cosa risalta</string>
+    <plurals name="prob_notify_many">
+        <item quantity="one">%1$d nuova app risalta</item>
+        <item quantity="other">%1$d nuove app risaltano</item>
+    </plurals>
+</resources>

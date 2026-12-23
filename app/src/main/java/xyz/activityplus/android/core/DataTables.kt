@@ -7,7 +7,7 @@ import java.time.ZoneId
 enum class Db(val file: String) {
     HISTORY("history.db"), CHARGING("charging.db"), BACKGROUND("background.db"), WAKEUPS("wakeups.db"),
     NIGHTS("nights.db"), STORAGE("storage.db"), SENSORS("sensors.db"), UPDATES("updates.db"),
-    THERMAL("thermal.db"), POWER("power.db"),
+    THERMAL("thermal.db"), POWER("power.db"), OS_UPDATES("os_updates.db"),
 }
 
 /**
@@ -269,6 +269,29 @@ object Tables {
         key = listOf("day"), listed = false,
     )
 
+    val SCREEN_TIME = Table(
+        "screen_time.csv", Db.UPDATES, "screen",
+        listOf(day(), text("package", "pkg"), int("seconds")),
+        key = listOf("day", "package"), listed = false,
+    )
+
+    /** The days SCREEN_TIME was read for, as with NET_DAYS. */
+    val SCREEN_DAYS = Table(
+        "screen_days.csv", Db.UPDATES, "screen_days",
+        listOf(day()),
+        key = listOf("day"), listed = false,
+    )
+
+    /** Android versions and patches the phone got. For reading only: the new phone has a system of its own. */
+    val OS_UPDATES = Table(
+        "system_updates.csv", Db.OS_UPDATES, "events",
+        listOf(
+            time(), at("epoch_ms", "ts"), text("kind"), text("old_value", "old_val", nullable = true), text("new_value", "new_val"),
+            text("android_version", "release"), text("security_patch", "patch"), text("build_id"),
+        ),
+        key = listOf("epoch_ms"), importable = false,
+    )
+
     val THERMAL_EVENTS = Table(
         "thermal_events.csv", Db.THERMAL, "events",
         listOf(
@@ -296,7 +319,7 @@ object Tables {
     val ALL = listOf(
         SAMPLES, APP_ENERGY, SESSIONS, PRO_REPORTS, CHARGER_TESTS, CHARGE_CAPACITY, BACKGROUND_DAYS, WAKEUP_DAYS,
         NIGHT_SPANS, NIGHTS, STORAGE_DEVICE, STORAGE_APPS, SENSOR_EVENTS, APP_UPDATES, NET_USAGE, NET_DAYS,
-        THERMAL_EVENTS, POWER_RAILS,
+        SCREEN_TIME, SCREEN_DAYS, THERMAL_EVENTS, POWER_RAILS, OS_UPDATES,
     )
 
     fun byFile(name: String) = ALL.find { it.file == name }

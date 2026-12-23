@@ -233,7 +233,7 @@
     <string name="set_fahrenheit">以 °F 显示温度</string>
     <string name="set_bits">以比特显示网速</string>
     <string name="set_alerts">提醒</string>
-    <string name="set_alerts_hint">发热、存储空间已满、充电器功率不足、应用耗电量大。</string>
+    <string name="set_alerts_hint">发热、存储空间已满、充电器功率不足、应用耗电量大、值得注意的新应用、系统更新后数值变差。</string>
     <string name="set_data">数据</string>
     <string name="set_history_size">历史记录：此手机上 %1$s</string>
     <string name="set_history_hint">保留 30 天，之后自动删除最旧的一天。</string>

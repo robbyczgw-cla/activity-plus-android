@@ -1,5 +1,6 @@
 package xyz.activityplus.android.ui.screens
 
+import xyz.activityplus.android.ui.components.IconTile
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,8 +56,8 @@ fun InterruptionCard(i: Interruption, onDismiss: () -> Unit) {
     val context = LocalContext.current
     Card {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Warning, null, tint = Metric.Warn)
-            Spacer(Modifier.width(10.dp))
+            IconTile(Icons.Outlined.Warning, Metric.Warn)
+            Spacer(Modifier.width(12.dp))
             Text(
                 stringResource(R.string.interruption_title, i.count),
                 style = MaterialTheme.typography.titleMedium,

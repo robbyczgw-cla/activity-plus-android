@@ -30,8 +30,11 @@
 ## 0.7.0 (10.12.2026)
 - Events on the history chart (updates, heat, crashes, tracked actions), "Who interrupts you" (interrupting notifications), App report card (A–F, shareable as image or text), permanent Pro setup through Shizuku, app crashes and battery-saving exemptions, "Did it help?" action tracking, on-demand self-test, and a broad accuracy and reliability cleanup
 
+## 0.8.0 (23.12.2026)
+- Inside System & Play Services, system update before/after, 72-hour check-in for new apps with a notification, "unusual today" for data and screen time
+- Visual overhaul: charge ring, clearer overview, grouped app list with bars, one-line filters, readable chart scale
+
 ## Next
 - [ ] Test on real phones (fuel gauge sign and units differ per vendor; per-core clocks; thermal headroom)
-- [ ] "Unusual for this app" for data and screen time
 - [ ] Publish: IzzyOnDroid, F-Droid (draft metadata in docs/fdroid)
 - [ ] Real-device check of the maker settings texts (vivo, Xiaomi, Samsung, OnePlus) in all languages

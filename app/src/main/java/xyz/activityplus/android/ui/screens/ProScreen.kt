@@ -1,9 +1,9 @@
 package xyz.activityplus.android.ui.screens
 
+import xyz.activityplus.android.ui.components.LinkCard
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.text.format.DateUtils
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -53,6 +53,7 @@ import xyz.activityplus.android.ui.Actions
 import xyz.activityplus.android.ui.AppIcon
 import xyz.activityplus.android.ui.app
 import xyz.activityplus.android.ui.components.Card
+import xyz.activityplus.android.ui.components.Chips
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Meter
 import xyz.activityplus.android.ui.components.Note
@@ -338,20 +339,12 @@ private fun CpuReportCard(r: ProReport) {
 fun ProEntryCard(onOpen: () -> Unit) {
     val context = LocalContext.current
     val latest = rememberLoaded(Unit) { app.history.proReports(1, knownUnitScale(context)).firstOrNull() }
-    Card(onClick = onOpen) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.material3.Icon(Icons.Outlined.Science, null, tint = Metric.Cpu)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.pro_entry_title), style = MaterialTheme.typography.titleMedium)
-                Note(
-                    latest?.let { stringResource(R.string.pro_entry_last, DateUtils.getRelativeTimeSpanString(it.timeMillis).toString()) }
-                        ?: stringResource(R.string.pro_entry_body)
-                )
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = LocalSurfaces.current.muted)
-        }
-    }
+    LinkCard(
+        Icons.Outlined.Science, Metric.Cpu, stringResource(R.string.pro_entry_title),
+        latest?.let { stringResource(R.string.pro_entry_last, DateUtils.getRelativeTimeSpanString(it.timeMillis).toString()) }
+            ?: stringResource(R.string.pro_entry_body),
+        onOpen,
+    )
 }
 
 /** Units per mAh of this phone's battery report, as the background measurement found out (see ChargeUnit). */
