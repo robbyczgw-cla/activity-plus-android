@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0 (in testing)
+## 0.8.0
 
 - **A fresher look:** the charge level as a ring on the Battery page, a clearer verdict on the overview, icons on coloured tiles, app lists as one card with a bar that compares the apps, filters on a single line, and a time range switch where the choice is easy to see. The history chart now has a readable scale. Light and dark theme, contrast checked
 - **Inside System & Play Services:** breaks down what kept the phone awake inside "Android System" and "Google Play Services" since the last charge: sleep upkeep (Doze), push messages, location, sync, security checks, diagnostics, and jobs of other apps that hide inside the system, with the app's name. Shown as a share of the time on battery; tap an area for the longest wakelocks and the matching settings page. Account names in sync tags are cut off (computer grant)

@@ -28,7 +28,7 @@ everything on the phone. Native Kotlin and Jetpack Compose, Android 10 or later,
   <img src="docs/media/overview.png" alt="Overview with a verdict and live cards" width="200">&nbsp;
   <img src="docs/media/apps.png" alt="Apps: battery, screen time, data and storage per app" width="200">&nbsp;
   <img src="docs/media/battery.png" alt="Battery in watts, current and voltage" width="200">&nbsp;
-  <img src="docs/media/wakeups.png" alt="Who woke the phone: wakeups and wakelocks per app" width="200">
+  <img src="docs/media/history.png" alt="30 days of history" width="200">
 </p>
 
 ## Download
@@ -75,7 +75,6 @@ that stop apps in the background.
 
 <p align="center">
   <img src="docs/media/storage.png" alt="Storage: breakdown, growth, caches" width="200">&nbsp;
-  <img src="docs/media/history.png" alt="30 days of history" width="200">&nbsp;
   <img src="docs/media/hardware.png" alt="Hardware: chip, clocks per core, memory" width="200">&nbsp;
   <img src="docs/media/diagnosis.png" alt="Why is my phone slow?" width="200">
 </p>
