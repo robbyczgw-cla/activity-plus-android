@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_search">Nombre o paquete</string>
+    <string name="apps_clear_search">Borrar búsqueda</string>
+    <string name="apps_favorites_only">Solo favoritas</string>
+    <string name="apps_favorite">Favorita</string>
+    <string name="apps_no_favorites">Toca la estrella junto al buscador para ver todas las apps. Abre los detalles de una app y toca la estrella para añadirla a favoritas.</string>
+    <string name="apps_no_matches">Sin resultados. Revisa el nombre o el filtro de favoritas.</string>
+    <string name="apps_no_activity">No se registró actividad en este periodo. También puedes buscar apps sin uso.</string>
+    <string name="apps_show_all">Ver todas (%d)</string>
+    <string name="apps_show_top">Ver las primeras %d</string>
+    <string name="apps_service">Tiempo de servicios</string>
+    <string name="apps_background_data">Datos en segundo plano</string>
+    <string name="apps_data_total">%s de datos en total</string>
+    <string name="apps_battery_hint">Energía que usó el teléfono con cada app en pantalla. El guion indica que falta la medición.</string>
+    <string name="apps_screen_hint">Tiempo que cada app estuvo en pantalla.</string>
+    <string name="apps_data_hint">Datos enviados y recibidos por Wi-Fi y redes móviles.</string>
+    <string name="apps_mobile_hint">Datos enviados y recibidos por redes móviles.</string>
+    <string name="apps_background_data_hint">Datos Wi-Fi y móviles que Android atribuye al segundo plano.</string>
+    <string name="apps_service_hint">Tiempo que Android registró un servicio en primer plano, como reproducir música.</string>
+    <string name="apps_storage_hint">Tamaño actual de cada app y sus datos, sin importar el periodo. El guion indica que se desconoce.</string>
+    <string name="apps_interruptions_hint">Notificaciones que Android contó como interrupciones, por ejemplo por sonido o vibración.</string>
+</resources>

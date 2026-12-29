@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_screen">Schermo oggi</string>
+    <string name="today_data">Dati oggi</string>
+    <string name="today_access">Vedi utilizzo per app</string>
+    <string name="today_check">Stato del telefono</string>
+    <string name="today_quiet">Tocca per la diagnosi completa.</string>
+    <string name="today_paused">La registrazione in background è disattivata.</string>
+</resources>

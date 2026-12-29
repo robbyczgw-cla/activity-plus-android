@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_intro">Check battery level, temperature and storage right away, even without any permissions.</string>
+    <string name="welcome_record">Record in the background</string>
+    <string name="welcome_record_on">Keep up to 30 days of history on this phone, even when Activity+ is closed.</string>
+    <string name="welcome_record_off">Live readings stay available. Minute-by-minute history and alerts are paused.</string>
+    <string name="welcome_optional">Optional permissions</string>
+    <string name="welcome_usage">Activity+ can see which app is on screen and compare screen time, data and storage by app.</string>
+    <string name="welcome_granted">Allowed</string>
+</resources>

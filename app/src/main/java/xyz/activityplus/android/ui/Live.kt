@@ -28,6 +28,9 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.activityplus.android.ActivityPlusApp
@@ -58,14 +61,13 @@ fun rememberLive(fastMillis: Long = 2000L): Pair<Snapshot?, Monitor.Series> {
             }
         }
         owner.lifecycle.addObserver(observer)
-        if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) app.monitor.register("ui", interval)
         onDispose {
             owner.lifecycle.removeObserver(observer)
             app.monitor.unregister("ui")
         }
     }
-    val s by app.monitor.latest.collectAsState()
-    val series by app.monitor.series.collectAsState()
+    val s by app.monitor.latest.collectAsStateWithLifecycle()
+    val series by app.monitor.series.collectAsStateWithLifecycle()
     return s to series
 }
 
@@ -89,7 +91,8 @@ fun rememberUsageAccess(): Boolean {
 }
 
 /** Read and written on the main thread only: a plain map, and many rows load their icon at once. */
-private val iconCache = HashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
+// 96 × 96 ARGB icons. Keep roughly 3.4 MiB even after browsing hundreds of packages.
+private val iconCache = android.util.LruCache<String, androidx.compose.ui.graphics.ImageBitmap>(96)
 
 @Composable
 fun AppIcon(pkg: String, size: Dp = 36.dp) {
@@ -101,7 +104,7 @@ fun AppIcon(pkg: String, size: Dp = 36.dp) {
                 val loaded = withContext(Dispatchers.IO) {
                     app.usage.icon(pkg)?.let { d: Drawable -> d.toBitmap(96, 96).asImageBitmap() }
                 }
-                if (loaded != null) iconCache[pkg] = loaded
+                if (loaded != null) iconCache.put(pkg, loaded)
                 value = loaded
             }
         }
@@ -178,6 +181,27 @@ fun <T> rememberLoadedResult(vararg keys: Any?, refresh: Any? = null, block: sus
 @Composable
 fun <T> rememberLoaded(vararg keys: Any?, refresh: Any? = null, block: suspend () -> T): T? =
     rememberLoadedResult(*keys, refresh = refresh, block = block).valueOrNull
+
+/** Refresh expensive reports only while visible, including after a long time in the background. */
+@Composable
+fun rememberReportMinute(): Int {
+    val owner = LocalLifecycleOwner.current
+    val token = remember { mutableStateOf(0) }
+    LaunchedEffect(owner) {
+        var last = android.os.SystemClock.elapsedRealtime()
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (now - last >= 60_000L) {
+                    token.value++
+                    last = now
+                }
+                delay(60_000L - (now - last))
+            }
+        }
+    }
+    return token.value
+}
 
 /** Counts returns to the screen, as a key for data the user may have just changed in system settings. */
 @Composable

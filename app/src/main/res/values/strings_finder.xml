@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_tools">Find a tool</string>
+    <string name="finder_hint">Try heat, cable, export…</string>
+    <string name="finder_quick">Quick access</string>
+    <string name="finder_browse">More tools</string>
+    <string name="finder_privacy">Privacy</string>
+    <string name="finder_none">No match. Try a shorter word.</string>
+    <string name="finder_clear">Clear search</string>
+
+    <string name="finder_unplug">Unplug the phone to use the battery planner.</string>
+
+    <!-- Search terms only. Keep related words separated by spaces. -->
+    <string name="finder_slow">slow lag stutter phone diagnose sluggish freezing lagging</string>
+    <string name="finder_heat">hot heat overheating warm throttle throttling phone temperature temperatures</string>
+    <string name="finder_battery">drain draining fast battery dies power usage runs out quickly</string>
+    <string name="finder_night">overnight night deep sleep screen off standby idle</string>
+    <string name="finder_charge">charger charging test cable plug USB watts adapter</string>
+    <string name="finder_storage">space full storage clean up free disk cache</string>
+    <string name="finder_media">photos videos duplicate duplicates files pictures images large</string>
+    <string name="finder_data">data traffic transfer megabytes wifi internet</string>
+    <string name="finder_chip">CPU GPU SoC</string>
+    <string name="finder_plan">will it last until evening forecast remaining time planner battery reserve how long</string>
+    <string name="finder_health">lifespan wear capacity cycles health battery aging ageing</string>
+    <string name="finder_wake">wakelocks awake wakeups wakes phone</string>
+    <string name="finder_irq">notifications noisy apps interruptions alerts</string>
+    <string name="finder_sensors">location camera microphone mic gps privacy</string>
+    <string name="finder_alarms">charging alert limit alarm 80 full</string>
+    <string name="finder_export">export import backup csv zip share restore transfer</string>
+    <string name="finder_permissions">permissions grant setup adb access enable</string>
+    <string name="finder_network">wi-fi wifi internet speed signal network connection</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hist_zoom_title">選択した期間</string>
+    <string name="hist_zoom_hint">両端のつまみを動かすと、指定した期間を詳しく確認できます。</string>
+    <string name="hist_zoom_reset">すべて表示</string>
+    <string name="hist_zoom_empty">この期間には測定値がありません。つまみの間隔を広げてください。</string>
+    <string name="hist_zoom_battery">バッテリー残量</string>
+    <string name="hist_zoom_levels">%1$s → %2$s</string>
+    <string name="hist_zoom_top">最もよく表示されたアプリ</string>
+    <string name="hist_zoom_hot">バッテリーの最高温度</string>
+    <string name="hist_zoom_gaps">測定の空白時間</string>
+    <string name="hist_zoom_basis">最初と最後のバッテリー残量には途中の充電も反映されます。時間は1分ごとの測定値に基づく推定で、未測定の時間は除きます。</string>
+    <string name="hist_zoom_days">暦日ごとの合計 · %1$s</string>
+    <string name="hist_zoom_chart">グラフをタップまたはドラッグすると、測定値と画面上のアプリを確認できます。空白部分はスリープ中などで測定値がない期間です。</string>
+</resources>

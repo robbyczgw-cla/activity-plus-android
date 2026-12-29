@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_screen">App-Zeit heute</string>
+    <string name="today_data">Daten heute</string>
+    <string name="today_access">Nutzung pro App ansehen</string>
+    <string name="today_check">Systemcheck</string>
+    <string name="today_quiet">Tippe hier für die ganze Diagnose.</string>
+    <string name="today_paused">Die Aufzeichnung im Hintergrund ist aus.</string>
+</resources>

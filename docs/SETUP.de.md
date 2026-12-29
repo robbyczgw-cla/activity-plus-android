@@ -2,7 +2,8 @@
 
 [English](SETUP.md)
 
-Alles außer dem Profi-Modus funktioniert direkt nach dem ersten Start. Der Profi-Modus ist optional.
+Akkustand, Temperatur und Speicher siehst du sofort. Nutzungszugriff, Benachrichtigungen und
+Profi-Modus sind optional. Für den Verlauf und persönliche Prognosen muss Activity+ erst Messwerte sammeln.
 
 ## 1. Installieren
 
@@ -17,11 +18,29 @@ demselben Schlüssel signiert (Zertifikat SHA-256 `07:38:FA:A1:25:50:6A:DD:65:72
 
 ## 2. Erster Start
 
-1. **Sprache**: die erste Zeile auf dem Begrüßungsbildschirm (ab Android 13). Standard ist die Handysprache.
-2. **Nutzungszugriff**: *Nutzungszugriff öffnen* antippen und Activity+ einschalten. Ohne ihn sieht
-   Activity+ nicht, welche App auf dem Bildschirm ist und wie viele Daten und wie viel Speicher jede App nutzt.
-3. **Benachrichtigungen**: für den Live-Wert in der Statusleiste und für Warnungen.
-4. *Los geht's* antippen.
+Mit **Los geht's** kommst du direkt zur Übersicht. Auf dem Begrüßungsbildschirm kannst du vorher
+festlegen, wie Activity+ arbeiten soll.
+
+- Unter **Sprache** kannst du ab Android 13 die App-Sprache ändern. Standard ist die Handysprache.
+- **Im Hintergrund aufzeichnen** ist anfangs eingeschaltet. Activity+ speichert bis zu 30 Tage
+  Messwerte auf diesem Handy. Schalte die Option aus, wenn Activity+ nur bei geöffneter App messen
+  soll. Minutenverlauf und Warnungen pausieren dann. Beim Öffnen einzelner Ansichten speichert die App
+  weiterhin Vergleichswerte, etwa den täglichen Speicherstand. Du kannst die Aufzeichnung unter
+  **Einstellungen → Live-Status** wieder einschalten.
+- Um Apps zu vergleichen, tippe auf **Nutzungszugriff öffnen** und erlaube Activity+ den Zugriff in Android.
+  So sieht Activity+, welche App gerade offen ist und wie viele Daten und wie viel Speicher jede App nutzt.
+- Wenn du im Hintergrund aufzeichnest, tippe ab Android 13 auf **Benachrichtigungen erlauben**.
+  Damit siehst du Live-Werte in der Statusleiste und erhältst Warnungen. Hast du schon abgelehnt,
+  kannst du die Freigabe über **Benachrichtigungseinstellungen öffnen** nachholen.
+
+### Zum Ausprobieren
+
+| Deine Frage | So findest du die Antwort |
+|---|---|
+| Wo ist der Kabeltest? | Tippe in der **Übersicht** auf die Lupe, gib *Kabel* ein und öffne den Treffer. Das klappt auch mit *Hitze* oder *Export*. |
+| Reicht der Akku bis 20 Uhr? | Zieh das Ladekabel ab. Öffne über die Lupe den **Akkuplaner**, tippe auf die Uhrzeit und wähle 20 Uhr. Stelle zum Beispiel 15 % Reserve ein. Der Planer zeigt, wie viel du pro Stunde verbrauchen darfst. Sobald genug Daten vorliegen, schätzt er den verbleibenden Akkustand. |
+| Welche App hat so viele Daten verbraucht? | Mit Nutzungszugriff kannst du in der **Übersicht** auf **Daten heute** tippen. Wähle unter **Apps** den Filter **Hintergrunddaten** oder gib den Namen der App oder des Pakets ein. Der Stern in den App-Details speichert einen Favoriten. Der Stern neben der Suche zeigt nur deine Favoriten. |
+| Was war heute Vormittag los? | Öffne nach ein paar Minuten Aufzeichnung den **Verlauf**. Ziehe die beiden Regler unter dem Diagramm auf den gewünschten Zeitraum. Du siehst Akkustand, höchste Akkutemperatur und Bildschirmzeit. Der Akkustand berücksichtigt auch das Laden. Bei den Zeitschätzungen bleiben Messlücken außen vor. Mit **Alles zeigen** setzt du die Auswahl zurück. |
 
 ## 3. Damit im Hintergrund weiter gemessen wird
 

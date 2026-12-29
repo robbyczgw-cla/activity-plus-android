@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_tools">Werkzeug finden</string>
+    <string name="finder_hint">Z. B. Hitze, Kabel, Export…</string>
+    <string name="finder_quick">Schnellzugriff</string>
+    <string name="finder_browse">Weitere Werkzeuge</string>
+    <string name="finder_privacy">Datenschutz</string>
+    <string name="finder_none">Kein Treffer. Versuch es mit einem kürzeren Wort.</string>
+    <string name="finder_clear">Suche löschen</string>
+
+    <string name="finder_unplug">Zieh das Ladekabel ab, um den Akkuplaner zu nutzen.</string>
+
+    <!-- Search terms only. Keep related words separated by spaces. -->
+    <string name="finder_slow">langsam träge ruckelt hängt stockt Handy Diagnose verzögert</string>
+    <string name="finder_heat">Handy heiß heiss wird warm Hitze überhitzt Überhitzung Drosselung Temperatur Temperaturen</string>
+    <string name="finder_battery">Akku schnell leer entlädt sich Verbrauch Stromfresser Batterie frisst zieht</string>
+    <string name="finder_night">Nacht nachts über Schlaf Tiefschlaf Bildschirm aus Display Standby Ruhezustand</string>
+    <string name="finder_charge">Ladegerät laden Test Kabel Ladekabel Stecker USB Watt Netzteil Schnellladen</string>
+    <string name="finder_storage">Speicher Speicherplatz voll aufräumen freigeben frei Platz Cache</string>
+    <string name="finder_media">Fotos Videos doppelte doppelt Duplikate Dateien Bilder große</string>
+    <string name="finder_data">Daten Datenverbrauch Datenvolumen WLAN Wifi Internet</string>
+    <string name="finder_chip">CPU GPU SoC</string>
+    <string name="finder_plan">reicht der Akku bis heute Abend noch Reserve Prognose Restzeit Laufzeit Planer wie lange hält mein</string>
+    <string name="finder_health">Lebensdauer Verschleiß Kapazität Ladezyklen Gesundheit Zustand Alterung</string>
+    <string name="finder_wake">Wakelocks wach weckt Aufwachen Weckvorgänge Wachhaltezeiten</string>
+    <string name="finder_irq">Benachrichtigungen laute Apps Unterbrechungen nervt Meldungen</string>
+    <string name="finder_sensors">Standort Kamera Mikrofon GPS Datenschutz</string>
+    <string name="finder_alarms">Laden Hinweis Warnung Limit Ladegrenze Alarm Ladealarm 80 voll</string>
+    <string name="finder_export">Export Import Sicherung Backup CSV ZIP teilen wiederherstellen übertragen</string>
+    <string name="finder_permissions">Berechtigungen Freigabe Einrichtung einrichten ADB Zugriff erlauben</string>
+    <string name="finder_network">WLAN Wi-Fi Wifi Internet Geschwindigkeit Signal Empfang Netzwerk Verbindung</string>
+</resources>

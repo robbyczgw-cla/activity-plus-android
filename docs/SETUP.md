@@ -2,7 +2,8 @@
 
 [Deutsch](SETUP.de.md)
 
-Everything except the pro mode works right after the first start. The pro mode is optional.
+You can check battery level, temperature and storage immediately. Usage access, notifications and
+pro mode are optional. History and personal forecasts need time to build up.
 
 ## 1. Install
 
@@ -17,11 +18,26 @@ with the same key (certificate SHA-256 `07:38:FA:A1:25:50:6A:DD:65:72:8D:08:7D:D
 
 ## 2. First start
 
-1. **Language**: the first line on the welcome screen (Android 13 and later). The phone's language is the default.
-2. **Usage access**: tap *Open usage access* and switch Activity+ on. Without it Activity+ cannot see which
-   app is on screen or how much data and storage each app uses.
-3. **Notifications**: for the live value in the status bar and for alerts.
-4. Tap *Start*.
+Tap **Start** to go straight to the overview. The welcome screen also lets you choose how Activity+ works.
+
+- Tap **Language** to change the app language on Android 13 or later. It follows the phone's language by default.
+- **Record in the background** is on by default. Activity+ stores up to 30 days of readings on this phone.
+  Turn it off to measure only while the app is open. This pauses minute-by-minute history and alerts.
+  Opening a screen may still save a comparison value such as daily storage usage. You can change the setting
+  later in **Settings → Live status**.
+- To compare apps, tap **Open usage access** and enable Activity+ in Android. This lets Activity+
+  see which app is on screen and how much data and storage each app uses.
+- With background recording on, tap **Allow notifications** on Android 13 or later for live values in
+  the status bar and alerts. If you already declined, tap **Open notification settings** to change your choice.
+
+### Try these first
+
+| What you want to know | Where to look |
+|---|---|
+| Where is the cable test? | Tap the magnifying glass in **Overview**, type *cable* and tap the result. Try *heat* or *export* the same way. |
+| Will the battery last until 8 pm? | Unplug the phone. Open **Battery planner** from the magnifying glass, tap the time and pick 8 pm. Choose a reserve such as 15%. The planner shows how much you can use per hour and estimates the charge left once it has enough data. |
+| Which app used all that data? | With usage access, tap **Data today** in **Overview**. In **Apps**, choose **Background data** to narrow it down. Search by app or package name. Tap the star in an app's details to save it, then use the star beside search to show only favorites. |
+| What happened this morning? | After a few minutes of recording, open **History** and drag the handles under the chart to select a period. Check battery level, peak temperature and screen time. The levels include any charging. The time estimates skip gaps in recording. Tap **Show all** to reset. |
 
 ## 3. Keep it measuring in the background
 

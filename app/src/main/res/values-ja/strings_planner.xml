@@ -1,0 +1,12 @@
+<resources>
+    <string name="planner_title">バッテリープラン</string>
+    <string name="planner_until">%1$s までもつ？</string>
+    <string name="planner_reserve">残したい電池残量</string>
+    <string name="planner_empty">それまでに電池が切れる可能性があります</string>
+    <string name="planner_enough">残り約 %1$s · 目標を達成できそうです</string>
+    <string name="planner_low">残り約 %1$s · 目標を下回る見込みです</string>
+    <string name="planner_pattern">この時間帯の普段の使い方に基づく予測です。</string>
+    <string name="planner_current">現在の消費ペースが続く場合の目安です。</string>
+    <string name="planner_charge">目標の残量を確保するには充電してください。</string>
+    <string name="planner_budget">目標を達成するには平均消費ペースを %1$s 以下に抑えてください。</string>
+</resources>

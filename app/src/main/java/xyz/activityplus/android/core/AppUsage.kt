@@ -6,6 +6,7 @@ import android.app.usage.StorageStatsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.net.ConnectivityManager
 import android.os.Process
@@ -30,7 +31,7 @@ data class AppUsage(
     val installedMillis: Long,
 ) {
     val totalBytes get() = wifiBytes + mobileBytes
-    val storageBytes get() = listOfNotNull(appBytes, dataBytes).sum()
+    val storageBytes get() = (appBytes ?: 0L) + (dataBytes ?: 0L)
 }
 
 /** Shared uids (android, phone, bluetooth ...) are folded into one "Android system" row, like "macOS" on the Mac. */
@@ -60,6 +61,7 @@ class AppUsageReader(private val context: Context) {
         val net = networkByUid(fromMillis, toMillis)
 
         val installed = pm.getInstalledApplications(0)
+        val launchable = launchablePackages()
         val byUid = installed.groupBy { it.uid }
         val rows = HashMap<String, AppUsage>()
 
@@ -70,9 +72,10 @@ class AppUsageReader(private val context: Context) {
             // Data is per uid; apps sharing a uid get it once, on the system row.
             val n = if (shared) null else net[app.uid]
             val used = (sc?.first ?: 0) > 0 || (s?.totalTimeForegroundServiceUsed ?: 0) > 0 || (n?.total ?: 0) > 0
-            val isSystem = app.flags and ApplicationInfo.FLAG_SYSTEM != 0 && pm.getLaunchIntentForPackage(app.packageName) == null
+            val isSystem = app.flags and ApplicationInfo.FLAG_SYSTEM != 0 &&
+                !(launchable?.contains(app.packageName) ?: (pm.getLaunchIntentForPackage(app.packageName) != null))
             if (!used && isSystem) continue
-            val storage = if (withStorage) storage(app) else null
+            val storage = if (withStorage) storage(app.packageName) else null
             rows[app.packageName] = AppUsage(
                 pkg = app.packageName,
                 label = pm.getApplicationLabel(app).toString(),
@@ -107,6 +110,23 @@ class AppUsageReader(private val context: Context) {
             )
         }
         return rows.values.toList()
+    }
+
+    /**
+     * getLaunchIntentForPackage tries INFO and then LAUNCHER. Query both sets once per scan
+     * instead of once per system package. If a vendor filters out even Activity+ itself, fall
+     * back to targeted queries so preinstalled apps do not disappear from the list.
+     */
+    private fun launchablePackages(): Set<String>? = try {
+        val packages = HashSet<String>()
+        for (category in listOf(Intent.CATEGORY_INFO, Intent.CATEGORY_LAUNCHER)) {
+            for (match in pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(category), 0)) {
+                match.activityInfo?.packageName?.let { packages.add(it) }
+            }
+        }
+        packages.takeIf { context.packageName in it }
+    } catch (_: Exception) {
+        null
     }
 
     /** Foreground time and launches from RESUMED/PAUSED pairs; more exact than the aggregated stats. */
@@ -185,8 +205,15 @@ class AppUsageReader(private val context: Context) {
 
     private data class Storage(val appBytes: Long, val dataBytes: Long, val cacheBytes: Long)
 
-    private fun storage(app: ApplicationInfo): Storage? = try {
-        val s = storageStats.queryStatsForPackage(StorageManager.UUID_DEFAULT, app.packageName, Process.myUserHandle())
+    /** A size snapshot for a row that was read without storage. Run off the main thread. */
+    fun withStorage(app: AppUsage): AppUsage {
+        if (app.pkg.startsWith("#") || app.appBytes != null) return app
+        val s = storage(app.pkg) ?: return app
+        return app.copy(appBytes = s.appBytes, dataBytes = s.dataBytes, cacheBytes = s.cacheBytes)
+    }
+
+    private fun storage(pkg: String): Storage? = try {
+        val s = storageStats.queryStatsForPackage(StorageManager.UUID_DEFAULT, pkg, Process.myUserHandle())
         Storage(s.appBytes, s.dataBytes, s.cacheBytes)
     } catch (_: Exception) {
         null

@@ -6,12 +6,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
+import xyz.activityplus.android.core.SampleDetail
 import xyz.activityplus.android.core.Snapshot
 import xyz.activityplus.android.core.SystemSampler
 
@@ -23,7 +28,10 @@ import xyz.activityplus.android.core.SystemSampler
 class Monitor(context: Context) {
     private val sampler = SystemSampler(context.applicationContext)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val clients = HashMap<String, Long>()
+    private class Request(val interval: Long, val detail: (Long) -> SampleDetail)
+    private val clients = HashMap<String, Request>()
+    // A restart while a blocking read finishes must not run two samplers against the same counters.
+    private val sampling = Mutex()
     private var loop: Job? = null
     /** Ends the wait between two samples early. */
     private val wake = Channel<Unit>(Channel.CONFLATED)
@@ -35,14 +43,13 @@ class Monitor(context: Context) {
     val series: StateFlow<Series> = _series.asStateFlow()
 
     @Synchronized
-    fun register(client: String, intervalMillis: Long) {
-        val shortest = clients.values.minOrNull()
-        clients[client] = intervalMillis
+    fun register(client: String, intervalMillis: Long, detail: (Long) -> SampleDetail = { SampleDetail.FULL }) {
+        val shortest = clients.values.minOfOrNull { it.interval }
+        val added = clients.put(client, Request(intervalMillis, detail)) == null
         if (loop?.isActive != true) {
             loop = scope.launch { run() }
-        } else if (shortest != null && intervalMillis < shortest) {
-            // The loop may be in the middle of a screen-off minute: without this the first values
-            // after the screen comes on would be up to a minute old.
+        } else if (added || shortest != null && intervalMillis < shortest) {
+            // The screen came on, or a new client wants details absent from the last service tick.
             wake.trySend(Unit)
         }
     }
@@ -65,7 +72,10 @@ class Monitor(context: Context) {
     fun batteryNow() = runCatching { sampler.battery() }.getOrNull()
 
     @Synchronized
-    private fun interval(): Long = clients.values.minOrNull() ?: 5_000L
+    private fun interval(): Long = clients.values.minOfOrNull { it.interval } ?: 5_000L
+
+    @Synchronized
+    private fun detail(now: Long): SampleDetail = clients.values.maxOfOrNull { it.detail(now) } ?: SampleDetail.LIVE
 
     private val recentCurrent = ArrayDeque<Pair<Long, Double>>()
 
@@ -76,16 +86,21 @@ class Monitor(context: Context) {
         if (recentCurrent.isNotEmpty() && (recentCurrent.last().second >= 0) != sign) recentCurrent.clear()
         recentCurrent.addLast(s.timeMillis to ma)
         while (recentCurrent.isNotEmpty() && s.timeMillis - recentCurrent.first().first > 30_000) recentCurrent.removeFirst()
-        return s.copy(battery = s.battery.copy(avgCurrentMa = recentCurrent.map { it.second }.average()))
+        return s.copy(battery = s.battery.copy(avgCurrentMa = recentCurrent.sumOf { it.second } / recentCurrent.size))
     }
 
     private suspend fun run() {
-        while (scope.isActive) {
-            wake.tryReceive() // a request from before this sample is answered by it
-            val snapshot = runCatching { smoothed(sampler.sample()) }.getOrNull()
-            if (snapshot != null) {
-                _latest.value = snapshot
-                _series.value = _series.value.adding(snapshot)
+        while (currentCoroutineContext().isActive) {
+            sampling.withLock {
+                currentCoroutineContext().ensureActive()
+                wake.tryReceive() // a request from before this sample is answered by it
+                val now = System.currentTimeMillis()
+                val snapshot = runCatching { sampler.sample(now, detail(now)) }.getOrNull()
+                currentCoroutineContext().ensureActive()
+                if (snapshot != null) {
+                    _latest.value = smoothed(snapshot)
+                    _series.value = _series.value.adding(snapshot)
+                }
             }
             withTimeoutOrNull(interval()) { wake.receive() }
         }
@@ -98,10 +113,19 @@ class Monitor(context: Context) {
         val rx: List<Double> = emptyList(),
     ) {
         fun adding(s: Snapshot) = Series(
-            power = (power + s.battery.powerMw).takeLast(CAPACITY),
-            memory = (memory + s.memory.usedFraction).takeLast(CAPACITY),
-            rx = (rx + s.network.rxBytesPerSecond).takeLast(CAPACITY),
+            power = power.appendPoint(s.battery.powerMw),
+            memory = memory.appendPoint(s.memory.usedFraction),
+            rx = rx.appendPoint(s.network.rxBytesPerSecond),
         )
+
+        // Each published list is immutable. Copy the retained points only once per tick.
+        private fun <T> List<T>.appendPoint(point: T): List<T> {
+            val start = (size + 1 - CAPACITY).coerceAtLeast(0)
+            return buildList(size - start + 1) {
+                for (i in start until this@appendPoint.size) add(this@appendPoint[i])
+                add(point)
+            }
+        }
 
         companion object {
             const val CAPACITY = 150

@@ -102,6 +102,21 @@ class HistoryStore(context: Context) : SQLiteOpenHelper(context, "history.db", n
         return out
     }
 
+    /** One disk commit for the sample, running session and all packages, including across midnight. */
+    fun saveMinute(
+        snapshot: Snapshot,
+        avgPowerMw: Double?,
+        session: BatterySession?,
+        measured: Map<String, Map<String, Pair<Double, Double>>>,
+    ) {
+        val db = writableDatabase
+        db.transaction {
+            insert(snapshot, avgPowerMw)
+            if (session != null) saveSession(session)
+            for ((day, entries) in measured) addEnergy(db, day, entries)
+        }
+    }
+
     /** One row per minute: [snapshot] with [avgPowerMw] averaged over that minute. */
     fun insert(snapshot: Snapshot, avgPowerMw: Double?) {
         val v = ContentValues().apply {
@@ -124,16 +139,19 @@ class HistoryStore(context: Context) : SQLiteOpenHelper(context, "history.db", n
     /** Adds energy to an app's total for the day. No UPSERT: Android 10 ships SQLite 3.22. */
     fun addEnergy(day: String, entries: Map<String, Pair<Double, Double>>) {
         val db = writableDatabase
-        db.transaction {
+        db.transaction { addEnergy(db, day, entries) }
+    }
+
+    private fun addEnergy(db: SQLiteDatabase, day: String, entries: Map<String, Pair<Double, Double>>) {
+        db.compileStatement("UPDATE app_energy SET mwh = mwh + ?, seconds = seconds + ? WHERE day = ? AND pkg = ?").use { update ->
             for ((pkg, value) in entries) {
                 val (mwh, seconds) = value
-                db.execSQL(
-                    "UPDATE app_energy SET mwh = mwh + ?, seconds = seconds + ? WHERE day = ? AND pkg = ?",
-                    arrayOf<Any>(mwh, seconds, day, pkg)
-                )
-                val changed = db.compileStatement("SELECT changes()").use { it.simpleQueryForLong() }
-                if (changed == 0L) {
-                    db.insert("app_energy", null, ContentValues().apply {
+                update.bindDouble(1, mwh)
+                update.bindDouble(2, seconds)
+                update.bindString(3, day)
+                update.bindString(4, pkg)
+                if (update.executeUpdateDelete() == 0) {
+                    db.insertOrThrow("app_energy", null, ContentValues().apply {
                         put("day", day); put("pkg", pkg); put("mwh", mwh); put("seconds", seconds)
                     })
                 }

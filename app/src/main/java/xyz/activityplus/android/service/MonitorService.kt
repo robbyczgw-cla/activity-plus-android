@@ -18,7 +18,10 @@ import kotlinx.coroutines.launch
 import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.core.DrainTracker
 import xyz.activityplus.android.data.ChargingStore
+import xyz.activityplus.android.core.SampleDetail
 import xyz.activityplus.android.core.SessionTracker
+import xyz.activityplus.android.data.Settings
+import xyz.activityplus.android.data.StatusItem
 import xyz.activityplus.android.widget.WidgetUpdater
 import xyz.activityplus.android.core.Snapshot
 import xyz.activityplus.android.core.appLabel
@@ -49,9 +52,9 @@ class MonitorService : Service() {
     private var powerSum = 0.0
     private var powerCount = 0
     private var lastPrune = 0L
-    private var lastWidgets = 0L
-    private var screenOn = true
-    @Volatile private var lastShown: String? = null
+    @Volatile private var lastWidgets = 0L
+    @Volatile private var screenOn = true
+    @Volatile private var lastShown: StatusNotification.Content? = null
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -94,7 +97,7 @@ class MonitorService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        val n = StatusNotification.build(this, null, app.prefs.current, null)
+        val n = StatusNotification.build(this, null)
         // A sticky restart in the background on Android 12+ may be refused by the OS.
         val started = runCatching {
             if (Build.VERSION.SDK_INT >= 34) {
@@ -141,7 +144,9 @@ class MonitorService : Service() {
 
     private fun register() {
         val interval = if (screenOn) app.prefs.current.intervalSeconds * 1000L else 60_000L
-        app.monitor.register(CLIENT, interval)
+        app.monitor.register(CLIENT, interval) { now ->
+            recordingDetail(app.prefs.current, widgetsDue = now - lastWidgets >= WIDGET_INTERVAL)
+        }
     }
 
     private fun onSample(s: Snapshot) {
@@ -154,7 +159,7 @@ class MonitorService : Service() {
             if (shown != lastShown) {
                 lastShown = shown
                 getSystemService(android.app.NotificationManager::class.java)
-                    .notify(StatusNotification.ID, StatusNotification.build(this, s, settings, fgLabel))
+                    .notify(StatusNotification.ID, StatusNotification.build(this, shown))
             }
         }
         drain.onTick(s.timeMillis, s.screenOn, !s.battery.plugged, s.battery.powerMw, s.foregroundPackage)
@@ -179,7 +184,7 @@ class MonitorService : Service() {
         thermal.onSample(s)
         SensorLogSampler.onTick(this, scope, s.timeMillis)
         // Widgets every 30 s while someone can see them; launchers ignore faster updates anyway.
-        if (s.screenOn && s.timeMillis - lastWidgets >= 30_000) {
+        if (s.screenOn && s.timeMillis - lastWidgets >= WIDGET_INTERVAL) {
             lastWidgets = s.timeMillis
             runCatching { if (WidgetUpdater.hasWidgets(this)) WidgetUpdater.updateAll(this, s) }
         }
@@ -190,15 +195,12 @@ class MonitorService : Service() {
             minuteStart = minute
             val avg = if (powerCount > 0) powerSum / powerCount else null
             powerSum = 0.0; powerCount = 0
-            runCatching {
-                app.history.insert(s, avg)
-                sessions.current?.let { app.history.saveSession(it) }
-                val measured = drain.drainByDay()
-                for ((day, values) in measured) app.history.addEnergy(day, values)
-                if (s.timeMillis - lastPrune > 3_600_000) {
-                    app.history.prune(s.timeMillis)
-                    lastPrune = s.timeMillis
-                }
+            val measured = drain.drainByDay()
+            runCatching { app.history.saveMinute(s, avg, sessions.current, measured) }
+                .onFailure { drain.restore(measured) }
+            if (s.timeMillis - lastPrune > 3_600_000) {
+                runCatching { app.history.prune(s.timeMillis) }
+                lastPrune = s.timeMillis
             }
         }
     }
@@ -230,6 +232,7 @@ class MonitorService : Service() {
 
     companion object {
         private const val CLIENT = "service"
+        private const val WIDGET_INTERVAL = 30_000L
 
         /**
          * Android refuses a foreground service started from the background (12 and later), and some vendors
@@ -246,3 +249,9 @@ class MonitorService : Service() {
         }
     }
 }
+
+/** Minute samples always refresh the clocks. Between them only a visible clock needs new readings. */
+internal fun recordingDetail(settings: Settings, widgetsDue: Boolean): SampleDetail =
+    if (widgetsDue || settings.iconItem == StatusItem.CLOCK || StatusItem.CLOCK in settings.items) {
+        SampleDetail.CLOCKS
+    } else SampleDetail.LIVE

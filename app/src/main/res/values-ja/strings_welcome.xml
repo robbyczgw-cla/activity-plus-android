@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_intro">権限を許可しなくても、バッテリー残量、温度、ストレージをすぐに確認できます。</string>
+    <string name="welcome_record">バックグラウンドで記録</string>
+    <string name="welcome_record_on">Activity+ を閉じていても記録を続け、この端末に最大30日分の履歴を保存します。</string>
+    <string name="welcome_record_off">リアルタイムの値は引き続き確認できます。1 分ごとの記録とアラートは一時停止します。</string>
+    <string name="welcome_optional">任意の権限</string>
+    <string name="welcome_usage">Activity+ が画面に表示中のアプリを認識し、アプリごとの使用時間、データ通信量、ストレージ使用量を比較できます。</string>
+    <string name="welcome_granted">許可済み</string>
+</resources>

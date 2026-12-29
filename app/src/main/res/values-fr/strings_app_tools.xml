@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_search">Nom ou nom du paquet</string>
+    <string name="apps_clear_search">Effacer la recherche</string>
+    <string name="apps_favorites_only">Favoris uniquement</string>
+    <string name="apps_favorite">Favori</string>
+    <string name="apps_no_favorites">Touchez l’étoile près de la recherche pour afficher toutes les apps. Ouvrez la fiche d’une app et touchez son étoile pour l’ajouter aux favoris.</string>
+    <string name="apps_no_matches">Aucun résultat. Vérifiez le nom ou le filtre des favoris.</string>
+    <string name="apps_no_activity">Aucune activité enregistrée sur cette période. La recherche inclut aussi les apps inutilisées.</string>
+    <string name="apps_show_all">Tout afficher (%d)</string>
+    <string name="apps_show_top">Afficher les %d premières</string>
+    <string name="apps_service">Durée des services</string>
+    <string name="apps_background_data">Données en arrière-plan</string>
+    <string name="apps_data_total">%s de données au total</string>
+    <string name="apps_battery_hint">Énergie utilisée par le téléphone quand l’app était à l’écran. Un tiret indique une mesure absente.</string>
+    <string name="apps_screen_hint">Temps passé à l’écran pour chaque app.</string>
+    <string name="apps_data_hint">Données envoyées et reçues en Wi-Fi et sur le réseau mobile.</string>
+    <string name="apps_mobile_hint">Données envoyées et reçues sur le réseau mobile.</string>
+    <string name="apps_background_data_hint">Données Wi-Fi et mobiles comptées par Android en arrière-plan.</string>
+    <string name="apps_service_hint">Durée des services de premier plan relevée par Android, par exemple pour la lecture de musique.</string>
+    <string name="apps_storage_hint">Taille actuelle de l’app et de ses données, quelle que soit la période. Un tiret indique une taille inconnue.</string>
+    <string name="apps_interruptions_hint">Notifications signalées comme interruptions par Android, par exemple avec un son ou une vibration.</string>
+</resources>

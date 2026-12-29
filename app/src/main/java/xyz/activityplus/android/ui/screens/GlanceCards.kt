@@ -28,7 +28,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,7 +60,8 @@ import xyz.activityplus.android.ui.components.Chevron
 import xyz.activityplus.android.ui.components.CardHeader
 import xyz.activityplus.android.ui.components.Note
 import xyz.activityplus.android.ui.components.SectionTitle
-import xyz.activityplus.android.ui.rememberLoaded
+import xyz.activityplus.android.ui.Loaded
+import xyz.activityplus.android.ui.rememberLoadedResult
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
 import xyz.activityplus.android.ui.theme.forText
@@ -156,17 +156,29 @@ fun Glance.Target.tab(): Tab = when (this) {
  * themselves are re-run every ten seconds, not on every sample: they read settings and the VPN list.
  */
 @Composable
-fun rememberFindings(s: Snapshot?, data: AppsData?, minute: Int): List<Diagnosis.Finding> {
+fun rememberFindings(s: Snapshot?, data: AppsData?, minute: Int): Loaded<List<Diagnosis.Finding>> {
     val context = LocalContext.current
-    val wakeLimit = rememberLoaded(refresh = minute) { loadWakeLimit(context) }.orEmpty()
-    val sinceUpdate = rememberLoaded(refresh = minute) { loadSinceUpdate(context) }.orEmpty()
-    val throttlers = rememberLoaded(refresh = minute) { loadThrottlers(context, emptyMap()) }.orEmpty()
-    val repeated = rememberLoaded(refresh = minute) { loadRepeatedExits(context, System.currentTimeMillis()) }.orEmpty()
-    val backgroundLocation = rememberLoaded(refresh = minute) { loadBackgroundLocation(context) }.orEmpty()
-    if (s == null || data == null) return emptyList()
-    return remember(s.timeMillis / 10_000, data, wakeLimit, sinceUpdate, throttlers, backgroundLocation, repeated) {
-        diagnose(context, s, data, wakeLimit, sinceUpdate = sinceUpdate, throttlers = throttlers, backgroundLocation = backgroundLocation, repeated = repeated)
+    val wake = rememberLoadedResult(refresh = minute) { loadWakeLimit(context) }
+    val updates = rememberLoadedResult(refresh = minute) { loadSinceUpdate(context) }
+    val heat = rememberLoadedResult(refresh = minute) { loadThrottlers(context, emptyMap()) }
+    val exits = rememberLoadedResult(refresh = minute) { loadRepeatedExits(context, System.currentTimeMillis()) }
+    val location = rememberLoadedResult(refresh = minute) { loadBackgroundLocation(context) }
+    // Never give an all-clear before the checks finish. Missing optional sources can still
+    // leave useful warnings from the other checks. PackageManager and settings belong on IO.
+    if (s == null || data == null || wake is Loaded.Loading || updates is Loaded.Loading ||
+        heat is Loaded.Loading || exits is Loaded.Loading || location is Loaded.Loading
+    ) return Loaded.Loading
+    val result = rememberLoadedResult(refresh = s.timeMillis / 10_000 to data) {
+        diagnose(
+            context, s, data, wake.valueOrNull.orEmpty(), sinceUpdate = updates.valueOrNull.orEmpty(),
+            throttlers = heat.valueOrNull.orEmpty(), backgroundLocation = location.valueOrNull.orEmpty(),
+            repeated = exits.valueOrNull.orEmpty(),
+        )
     }
+    if (result is Loaded.Value && result.value.isEmpty() &&
+        (wake is Loaded.Failed || updates is Loaded.Failed || heat is Loaded.Failed || exits is Loaded.Failed || location is Loaded.Failed)
+    ) return Loaded.Failed
+    return result
 }
 
 /** The app that used the most today, if it is an app of the user's (not Activity+, not the screen-off row). */

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_intro">Akkustand, Temperatur und Speicher siehst du sofort, auch ohne Freigaben.</string>
+    <string name="welcome_record">Im Hintergrund aufzeichnen</string>
+    <string name="welcome_record_on">Activity+ speichert bis zu 30 Tage Verlauf auf diesem Handy, auch wenn die App geschlossen ist.</string>
+    <string name="welcome_record_off">Live-Werte siehst du weiterhin. Minutenverlauf und Warnungen pausieren.</string>
+    <string name="welcome_optional">Optionale Freigaben</string>
+    <string name="welcome_usage">Activity+ erkennt, welche App gerade offen ist, und vergleicht Bildschirmzeit, Datenverbrauch und Speicher pro App.</string>
+    <string name="welcome_granted">Erlaubt</string>
+</resources>

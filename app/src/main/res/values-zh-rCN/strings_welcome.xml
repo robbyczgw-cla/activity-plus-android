@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_intro">无需授予权限，即可查看电池电量、温度和存储空间。</string>
+    <string name="welcome_record">在后台记录</string>
+    <string name="welcome_record_on">关闭 Activity+ 后仍会继续记录，在本机最多保留 30 天的历史记录。</string>
+    <string name="welcome_record_off">仍可查看实时数据。暂停每分钟的记录和提醒。</string>
+    <string name="welcome_optional">可选权限</string>
+    <string name="welcome_usage">Activity+ 可识别屏幕上正在使用的应用，并比较各个应用的使用时长、流量和存储空间占用情况。</string>
+    <string name="welcome_granted">已允许</string>
+</resources>

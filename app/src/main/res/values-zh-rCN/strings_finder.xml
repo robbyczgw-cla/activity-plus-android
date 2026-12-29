@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_tools">查找工具</string>
+    <string name="finder_hint">试试发热、充电线、导出…</string>
+    <string name="finder_quick">快捷访问</string>
+    <string name="finder_browse">更多工具</string>
+    <string name="finder_privacy">隐私</string>
+    <string name="finder_none">没有匹配项。请试试更短的词。</string>
+    <string name="finder_clear">清空搜索</string>
+
+    <string name="finder_unplug">请断开充电器以使用电量规划器。</string>
+
+    <!-- Search terms only. Keep related words separated by spaces. -->
+    <string name="finder_slow">手机很慢 手机卡顿 延迟 变慢 卡死 诊断</string>
+    <string name="finder_heat">发热 手机发烫 过热 降频 温度 发热严重</string>
+    <string name="finder_battery">耗电 掉电快 电池不耐用 电量消耗 电池消耗快</string>
+    <string name="finder_night">夜间 昨晚 睡眠 深度休眠 熄屏 关屏 待机</string>
+    <string name="finder_charge">充电器 测试 充电线 数据线 插头 USB 瓦数 功率</string>
+    <string name="finder_storage">空间不足 存储已满 清理 释放空间 磁盘 缓存</string>
+    <string name="finder_media">照片 视频 重复文件 重复照片 图片 大文件</string>
+    <string name="finder_data">数据 流量 数据使用量 wifi 网络</string>
+    <string name="finder_chip">CPU GPU SoC</string>
+    <string name="finder_plan">能撑到晚上吗 电量够用吗 续航预测 剩余时间 还能用多久 计划 预留电量</string>
+    <string name="finder_health">寿命 损耗 容量 循环次数 电池健康 老化</string>
+    <string name="finder_wake">wakelocks 唤醒锁 唤醒 保持唤醒</string>
+    <string name="finder_irq">通知 吵闹 应用 打扰 提醒</string>
+    <string name="finder_sensors">位置 定位 摄像头 相机 麦克风 录音 gps 隐私</string>
+    <string name="finder_alarms">充电提醒 上限 闹钟 警报 80 充满</string>
+    <string name="finder_export">导出 导入 备份 csv zip 分享 恢复 迁移</string>
+    <string name="finder_permissions">权限 授权 设置 adb 访问 允许</string>
+    <string name="finder_network">wi-fi wifi 无线网络 网速 信号 连接</string>
+</resources>

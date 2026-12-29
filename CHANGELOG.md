@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0
+
+- **Overview** now waits for the system check, then shows the result or a read error. Tap today's screen time or data total for the matching app ranking. Memory and network open the corresponding history charts.
+- **Find tools** from Overview by typing a symptom or a feature name in any of the eight app languages. The index is local. Tab switches retain filters and search text.
+- **Battery planner** estimates the charge left at a chosen time and the average drain allowed to keep a reserve. It says when it uses a learned pattern or assumes that current use continues.
+- **History** lets you zoom in on a period, see events, peak battery temperature, screen and charging times, and check for gaps in the minute samples. Statistics use the recorded minutes, including brief peaks. Calendar-day energy totals stay separate.
+- **Apps** adds favorites, name and package search, separate mobile and background data rankings, and a separate ranking for service time. The old 80-app cutoff is gone.
+- **First run** explains optional permissions and lets you choose foreground-only operation. Start stays visible even on short screens.
+- **Performance** improvements include on-demand package sizes, less frequent hardware detail queries while recording in the background, a bounded app icon cache, batched history writes and a shared battery forecast profile.
+
 ## 0.8.0
 
 - **A fresher look:** the charge level as a ring on the Battery page, a clearer verdict on the overview, icons on coloured tiles, app lists as one card with a bar that compares the apps, filters on a single line, and a time range switch where the choice is easy to see. The history chart now has a readable scale. Light and dark theme, contrast checked

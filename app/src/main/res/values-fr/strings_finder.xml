@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_tools">Trouver un outil</string>
+    <string name="finder_hint">Essayez chaleur, câble, export…</string>
+    <string name="finder_quick">Accès rapide</string>
+    <string name="finder_browse">Autres outils</string>
+    <string name="finder_privacy">Confidentialité</string>
+    <string name="finder_none">Aucun résultat. Essayez un mot plus court.</string>
+    <string name="finder_clear">Effacer la recherche</string>
+
+    <string name="finder_unplug">Débranchez le téléphone pour utiliser le planificateur de batterie.</string>
+
+    <!-- Search terms only. Keep related words separated by spaces. -->
+    <string name="finder_slow">lent lenteur ralentit saccades téléphone diagnostiquer diagnostic rame</string>
+    <string name="finder_heat">chaud chaleur chauffe surchauffe ralentissement téléphone températures</string>
+    <string name="finder_battery">batterie décharge vite vide rapidement consommation énergie</string>
+    <string name="finder_night">nuit nocturne sommeil profond veille écran éteint repos</string>
+    <string name="finder_charge">chargeur charge test câble prise USB watts adaptateur</string>
+    <string name="finder_storage">espace plein saturé stockage nettoyer libérer disque cache</string>
+    <string name="finder_media">photos vidéos doublons fichiers images volumineux</string>
+    <string name="finder_data">données consommation trafic wifi internet</string>
+    <string name="finder_chip">CPU GPU SoC</string>
+    <string name="finder_plan">la batterie tiendra jusqu’au soir autonomie prévision temps restant planificateur réserve combien de arrivera tenir ce</string>
+    <string name="finder_health">durée vie usure capacité cycles santé état vieillissement</string>
+    <string name="finder_wake">wakelocks éveillé réveils réveille veille</string>
+    <string name="finder_irq">notifications bruyantes applis interruptions alertes</string>
+    <string name="finder_sensors">localisation position caméra appareil photo micro microphone gps confidentialité</string>
+    <string name="finder_alarms">charge alerte limite alarme 80 complète</string>
+    <string name="finder_export">export exporter importer sauvegarde csv zip partager restaurer transférer</string>
+    <string name="finder_permissions">autorisations accorder configuration configurer adb accès autoriser</string>
+    <string name="finder_network">wi-fi wifi internet débit vitesse signal réseau connexion</string>
+</resources>

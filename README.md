@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/media/banner.png" alt="Activity+ for Android: which app is responsible, and what to do about it" width="900"></p>
+<p align="center"><img src="docs/media/banner.png" alt="Activity+ for Android. Which apps were active when your battery dropped?" width="900"></p>
 
 <p align="center">
   <a href="https://activityplus.xyz/#android"><b>Download</b></a> &nbsp;·&nbsp;
@@ -17,18 +17,18 @@
 
 # Activity+ for Android
 
-**A system monitor for Android that tells you which app is responsible, and what to do about it.**
+**Find out what was running when your phone got hot, your battery dropped or your data usage spiked.**
 
-The Android sibling of [Activity+ for Mac](https://github.com/robbyczgw-cla/activity-plus). Your battery drains
-overnight, the phone gets warm, storage is full: Activity+ names the app behind it and takes you to the Android
-screen that fixes it. It never closes apps or deletes anything on its own, has no internet permission, and keeps
-everything on the phone. Native Kotlin and Jetpack Compose, Android 10 or later, in eight languages.
+Activity+ connects the readings on your phone with app activity and takes you to the relevant Android
+settings. It never closes apps or deletes anything on its own. Measurements stay on your phone and
+the app has no internet permission. The Android sibling of [Activity+ for Mac](https://github.com/robbyczgw-cla/activity-plus)
+is built with Kotlin and Jetpack Compose for Android 10 or later, in eight languages.
 
 <p align="center">
   <img src="docs/media/overview.png" alt="Overview with a verdict and live cards" width="200">&nbsp;
-  <img src="docs/media/apps.png" alt="Apps: battery, screen time, data and storage per app" width="200">&nbsp;
+  <img src="docs/media/apps.png" alt="Searchable app list ranked by energy used while each app was visible" width="200">&nbsp;
   <img src="docs/media/battery.png" alt="Battery in watts, current and voltage" width="200">&nbsp;
-  <img src="docs/media/history.png" alt="30 days of history" width="200">
+  <img src="docs/media/history.png" alt="Selected time range and summary in History" width="200">
 </p>
 
 ## Download
@@ -39,19 +39,28 @@ everything on the phone. Native Kotlin and Jetpack Compose, Android 10 or later,
   straight from the GitHub releases.
 - Signing certificate SHA-256: `07:38:FA:A1:25:50:6A:DD:65:72:8D:08:7D:DB:AE:79:CB:A8:C2:AD:87:B3:96:C0:CC:8D:15:03:32:51:C3:C1`
 
-After installing, Activity+ asks for usage access (to see apps) and notifications (for the live status).
-The [setup guide](docs/SETUP.md) explains everything else, including how to keep it measuring on phones
-that stop apps in the background.
+You can start without granting any permissions. Enable usage access to compare apps and
+notifications to see live values and alerts. Choose whether Activity+ should keep measuring while
+closed. The [setup guide](docs/SETUP.md) covers these options and phone-specific settings.
+
+## Try it in 1.0
+
+| Question | Where to start |
+|---|---|
+| Will my battery last until 10 pm? | Unplug, tap the magnifier on Overview and search for **Battery planner**. Pick a time and the charge you want in reserve. |
+| What happened this morning? | Under **History**, drag the handles below the chart. The summary shows recorded battery levels, screen time, peak temperature and gaps. |
+| Which app used my data? | Tap **Data today** and switch to **Mobile data** or **Background data**. Search by app or package name. Star an app in its details to follow it. |
+| Why is my phone hot? | Search for **heat** to open the thermal history. Try **cable**, **night** or **export** to jump to other tools. |
 
 ## What it does
 
-### Which app is responsible
-- **Overview** with a verdict that names one app and the next step, and live cards in the Mac colors.
-- **Night check** every morning: did the phone sleep well? Deep sleep, Doze and drain against your usual nights,
-  and who is to blame: an app, Android itself, or a weak signal.
+### Which apps were active?
+- **Overview** shows a system check, today's screen time and data usage, and live readings. Search for a symptom to open the matching tool.
+- **Night check** compares deep sleep, Doze and battery drain with your usual nights. Look for wakeups, Android services and weak signal.
 - **Since the update**: what changed for an app after it was updated.
-- **Apps**: battery (measured while on screen), screen time, data with the background share, storage and **interrupting notifications**,
-  one row per app, with "unusual for this app" and an **App report card (A–F)** in every app's details (shareable as image or text).
+- **Apps** lets you search, star favorites and rank by screen time, traffic, storage, service time or **interrupting notifications**.
+  The on-screen energy ranking measures what the whole phone used while each app was visible. Background work can contribute to that total.
+  Share an **App report card (A–F)** as an image or text.
 - **Inside System & Play Services**: what really kept the phone awake behind "Android System" and "Google Play Services", in plain words (computer grant).
 - **System update**: battery, sleep and heat before and after an Android update or security patch.
 - **New apps check-in**: what a new app does in the background after its first three days.
@@ -61,6 +70,7 @@ that stop apps in the background.
 - **Weekly report** every Monday: the apps with the most battery, screen time and data against the week before.
 
 ### Battery, precisely
+- The **battery planner** estimates the charge left at your chosen time and shows the hourly budget to keep a reserve.
 - Power in watts, averaged and live, current next to voltage, percent per hour, time to full or empty.
 - Sessions from plug to unplug, a 30-second **charger and cable test**, the measured capacity as a trend.
 - **Charge alarms** at a limit such as 80 %, when full and when the battery gets warm while charging.
@@ -86,7 +96,7 @@ that stop apps in the background.
 - **Landscape, tablets and foldables**: navigation on the side and two columns. **Accessible**: TalkBack reads
   charts and values, large text does not clip.
 - **Alerts** that name the cause: heat, full storage, a charger too weak for the load, an app drawing a lot of power.
-- **History**: 30 days on the phone, one point per minute, with **event markers** (updates, heat, crashes, your changes); tap a point or event to see what happened.
+- **History** keeps up to 30 days on the phone, one point per minute. Drag the handles to inspect a time range, including gaps in recording. Tap an event marker for updates, heat, crashes or your own changes.
 - **Hardware**: chip with live clock per core, GPU, memory split, display modes, cameras, sensors.
 - **Self-test**: on-demand check of every data source your phone provides.
 
@@ -127,7 +137,7 @@ scripts/emu.sh start && scripts/emu.sh install && scripts/emu.sh smoke   # emula
 
 Release signing reads `activityplus.storeFile`, `activityplus.storePassword`, `activityplus.keyAlias` and
 `activityplus.keyPassword` from `~/.gradle/gradle.properties`, so no key or password lives in the repo.
-Research behind the design choices: [`docs/research/`](docs/research/).
+See the [1.0 product review](docs/research/1.0.md) for design choices, sources and performance checks.
 
 ## License
 

@@ -1,0 +1,12 @@
+<resources>
+    <string name="planner_title">Autonomie cible</string>
+    <string name="planner_until">La batterie tiendra-t-elle jusqu’à %1$s ?</string>
+    <string name="planner_reserve">Réserve souhaitée</string>
+    <string name="planner_empty">La batterie risque de se vider d’ici là</string>
+    <string name="planner_enough">Environ %1$s restants · réserve assurée</string>
+    <string name="planner_low">Environ %1$s restants · sous la réserve</string>
+    <string name="planner_pattern">Selon votre utilisation habituelle à ces heures.</string>
+    <string name="planner_current">Estimation approximative si la consommation reste la même.</string>
+    <string name="planner_charge">Rechargez la batterie pour garder cette réserve.</string>
+    <string name="planner_budget">Pour garder votre réserve, limitez la consommation moyenne à %1$s.</string>
+</resources>

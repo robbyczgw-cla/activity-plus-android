@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_screen">Pantalla hoy</string>
+    <string name="today_data">Datos hoy</string>
+    <string name="today_access">Ver uso por aplicación</string>
+    <string name="today_check">Estado del teléfono</string>
+    <string name="today_quiet">Toca para ver el diagnóstico completo.</string>
+    <string name="today_paused">El registro en segundo plano está desactivado.</string>
+</resources>

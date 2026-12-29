@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -64,7 +65,7 @@ import xyz.activityplus.android.ui.theme.Metric
 private var cached: HardwareInfo? = null
 
 @Composable
-fun HardwareScreen(onOpen: (Tab) -> Unit = {}) {
+fun HardwareScreen(onOpen: (Tab) -> Unit = {}, jumpTo: String? = null) {
     val onPro = { onOpen(Tab.PRO) }
     val context = LocalContext.current
     val (s, _) = rememberLive()
@@ -75,6 +76,7 @@ fun HardwareScreen(onOpen: (Tab) -> Unit = {}) {
 
     Screen(
         title = stringResource(R.string.hw_title),
+        jumpTo = jumpTo,
         subtitle = hw?.let { "${it.manufacturer} ${it.model}" },
     ) {
         if (hw == null) {
@@ -82,18 +84,18 @@ fun HardwareScreen(onOpen: (Tab) -> Unit = {}) {
             return@Screen
         }
         item { DeviceCard(hw) }
-        item { CpuCard(hw, s) }
+        item(key = "cpu") { CpuCard(hw, s) }
         item { GpuCard(hw) }
-        if (s != null) item { RamCard(s) }
+        if (s != null) item(key = "ram") { RamCard(s) }
         if (s != null) item { MemoryStorageCard(hw, s) }
         hw.display?.let { d -> item { DisplayCard(d) } }
         if (s != null) item { BatteryHwCard(s) }
-        if (s != null) item { NetworkHwCard(hw, s, settings.bits) }
+        if (s != null) item(key = "networkhw") { NetworkHwCard(hw, s, settings.bits) }
         if (hw.cameras.isNotEmpty()) item { CamerasCard(hw.cameras) }
         item { MediaCard(hw) }
         item { FeaturesCard(hw) }
         if (s != null) item { ThermalHwCard(s, settings.fahrenheit) }
-        item { HeatCard(onPro) }
+        item(key = "heat") { HeatCard(onPro) }
         if (hw.sensors.isNotEmpty()) item { SensorsCard(hw.sensors) }
         item { SensorLogEntryCard(onOpen, hint = true) }
         if (powerRails == false) item { PowerRailUnavailable() }
@@ -289,7 +291,7 @@ private fun NetworkHwCard(hw: HardwareInfo, s: Snapshot, bits: Boolean) {
         StatLine(stringResource(R.string.hw_vpn), stringResource(if (n.vpn) R.string.hw_yes else R.string.hw_no))
         hw.operator?.let { StatLine(stringResource(R.string.hw_operator), it) }
         hw.simSlots?.takeIf { it > 0 }?.let { StatLine(stringResource(R.string.hw_sim_slots), it.toString()) }
-        var showIps by rememberSaveable { mutableStateOf(false) }
+        var showIps by remember { mutableStateOf(false) }
         if (n.addresses.isNotEmpty()) {
             // Addresses are hidden until asked for, so screenshots of this page stay shareable.
             Text(

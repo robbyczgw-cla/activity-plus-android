@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_intro">Confira o nível da bateria, a temperatura e o armazenamento na hora, mesmo sem permissões.</string>
+    <string name="welcome_record">Registrar em segundo plano</string>
+    <string name="welcome_record_on">Guarde até 30 dias de histórico neste celular, mesmo com o Activity+ fechado.</string>
+    <string name="welcome_record_off">Os valores em tempo real continuam disponíveis. O histórico minuto a minuto e os alertas ficam pausados.</string>
+    <string name="welcome_optional">Permissões opcionais</string>
+    <string name="welcome_usage">O Activity+ vê qual app está na tela e compara o tempo de uso, os dados e o espaço ocupado por cada app.</string>
+    <string name="welcome_granted">Permitido</string>
+</resources>

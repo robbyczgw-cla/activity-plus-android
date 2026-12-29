@@ -18,6 +18,7 @@ import xyz.activityplus.android.R
 import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.core.Snapshot
 import xyz.activityplus.android.data.Settings
+import xyz.activityplus.android.data.StatusItem
 import xyz.activityplus.android.ui.StatusText
 import kotlin.math.abs
 
@@ -39,23 +40,32 @@ object StatusNotification {
         Triple(R.id.cell7, R.id.label7, R.id.value7),
     )
 
-    /**
-     * Everything [build] shows, as one string. The service posts only when it changes: a sample every
-     * few seconds often shows the same rounded values, and a post costs two RemoteViews, an icon bitmap and a binder call.
-     */
-    fun signature(s: Snapshot, settings: Settings, foregroundLabel: String?): String = buildString {
-        append(StatusText.iconText(settings.iconItem, s, settings)).append('#')
-        settings.items.take(cells.size).forEach { append(it.name).append('=').append(StatusText.value(it, s, settings)).append(StatusText.color(it, s, settings.colorMode)).append(';') }
-        if (settings.appLine) {
-            append(foregroundLabel).append('|')
-            s.battery.avgPowerMw?.let { mw ->
-                val drawing = mw < 0 || (!s.battery.plugged && mw == 0.0)
-                append(drawing).append(Format.watts(abs(mw)))
-            }
-        }
-    }
+    data class Cell(val item: StatusItem, val text: String, val color: Int?)
+    data class Power(val drawing: Boolean, val text: String)
+    data class Content(
+        val icon: Pair<String, String>?,
+        val values: List<Cell>,
+        val foregroundLabel: String?,
+        val power: Power?,
+    )
 
-    fun build(context: Context, s: Snapshot?, settings: Settings, foregroundLabel: String?): Notification {
+    /**
+     * Compare only the rounded values that can appear in the notification. Both layouts then
+     * reuse this content, so changing a value costs one formatting pass across the cells.
+     */
+    fun signature(s: Snapshot, settings: Settings, foregroundLabel: String?) = Content(
+        icon = StatusText.iconText(settings.iconItem, s, settings),
+        values = List(minOf(settings.items.size, cells.size)) { i ->
+            val item = settings.items[i]
+            Cell(item, StatusText.value(item, s, settings)?.toString() ?: "–", StatusText.color(item, s, settings.colorMode))
+        },
+        foregroundLabel = if (settings.appLine) foregroundLabel else null,
+        power = if (!settings.appLine) null else s.battery.avgPowerMw?.let { mw ->
+            Power(mw < 0 || (!s.battery.plugged && mw == 0.0), Format.watts(abs(mw)).toString())
+        },
+    )
+
+    fun build(context: Context, content: Content?): Notification {
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -68,28 +78,28 @@ object StatusNotification {
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(open)
 
-        if (s == null) {
+        if (content == null) {
             return builder.setSmallIcon(R.drawable.ic_pulse).setContentTitle(context.getString(R.string.app_name)).build()
         }
 
-        val icon = StatusText.iconText(settings.iconItem, s, settings)
+        val icon = content.icon
         builder.setSmallIcon(if (icon != null) textIcon(context, icon.first, icon.second) else Icon.createWithResource(context, R.drawable.ic_pulse))
 
         val small = RemoteViews(context.packageName, R.layout.notification_status)
-        fill(context, small, s, settings, 4)
         val big = RemoteViews(context.packageName, R.layout.notification_status_big)
-        fill(context, big, s, settings, 8)
+        cells.forEachIndexed { i, ids ->
+            val cell = content.values.getOrNull(i)
+            val label = cell?.let { StatusText.label(context, it.item) }
+            if (i < 4) fill(small, ids, cell, label)
+            fill(big, ids, cell, label)
+        }
         // Second row only when there is something to show in it.
-        big.setViewVisibility(R.id.row2, if (settings.items.size > 4) View.VISIBLE else View.GONE)
-        val footer = if (!settings.appLine) "" else buildString {
-            if (foregroundLabel != null) append(context.getString(R.string.notif_on_screen, foregroundLabel))
-            s.battery.avgPowerMw?.let { mw ->
+        big.setViewVisibility(R.id.row2, if (content.values.size > 4) View.VISIBLE else View.GONE)
+        val footer = buildString {
+            content.foregroundLabel?.let { append(context.getString(R.string.notif_on_screen, it)) }
+            content.power?.let { power ->
                 if (isNotEmpty()) append(" · ")
-                val drawing = mw < 0 || (!s.battery.plugged && mw == 0.0)
-                append(
-                    if (drawing) context.getString(R.string.notif_drawing, Format.watts(abs(mw)).toString())
-                    else context.getString(R.string.notif_charging, Format.watts(mw).toString())
-                )
+                append(context.getString(if (power.drawing) R.string.notif_drawing else R.string.notif_charging, power.text))
             }
         }
         big.setTextViewText(R.id.footer, footer)
@@ -102,18 +112,13 @@ object StatusNotification {
             .build()
     }
 
-    private fun fill(context: Context, views: RemoteViews, s: Snapshot, settings: Settings, count: Int) {
-        cells.take(count).forEachIndexed { i, (cell, label, value) ->
-            val item = settings.items.getOrNull(i)
-            if (item == null) {
-                views.setViewVisibility(cell, View.GONE)
-                return@forEachIndexed
-            }
-            views.setViewVisibility(cell, View.VISIBLE)
-            views.setTextViewText(label, StatusText.label(context, item))
-            StatusText.color(item, s, settings.colorMode)?.let { views.setTextColor(label, it) }
-            views.setTextViewText(value, StatusText.value(item, s, settings)?.toString() ?: "–")
-        }
+    private fun fill(views: RemoteViews, ids: Triple<Int, Int, Int>, cell: Cell?, label: String?) {
+        val (root, title, value) = ids
+        views.setViewVisibility(root, if (cell == null) View.GONE else View.VISIBLE)
+        if (cell == null) return
+        views.setTextViewText(title, label)
+        cell.color?.let { views.setTextColor(title, it) }
+        views.setTextViewText(value, cell.text)
     }
 
     /** Draws the value as a monochrome status bar icon; the system tints it. */

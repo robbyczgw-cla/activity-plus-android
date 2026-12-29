@@ -23,9 +23,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import xyz.activityplus.android.ui.rememberReportMinute
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -36,7 +35,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import xyz.activityplus.android.R
 import xyz.activityplus.android.Tab
 import xyz.activityplus.android.core.BatteryHealth
@@ -45,7 +43,6 @@ import xyz.activityplus.android.core.BatterySession
 import xyz.activityplus.android.core.BatteryState
 import xyz.activityplus.android.core.ChargeStatus
 import xyz.activityplus.android.core.DrainTracker
-import xyz.activityplus.android.core.Forecast
 import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.core.Glance
 import xyz.activityplus.android.core.PlugType
@@ -83,38 +80,33 @@ import kotlin.math.abs
  * are listed at the bottom of their group.
  */
 @Composable
-fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (Tab) -> Unit = {}) {
+fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (Tab) -> Unit = {}, jumpTo: String? = null) {
     // One sample per second while this screen is open: charging power changes fast.
     val (s, series) = rememberLive(fastMillis = 1000L)
     val settings = rememberSettings()
     val access = rememberUsageAccess()
-    val minute = remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(60_000); minute.intValue++
-        }
-    }
-    val dataResult = rememberLoadedResult(access, refresh = minute.intValue) { loadApps(1, withStorage = false) }
+    val minute = rememberReportMinute()
+    val dataResult = rememberLoadedResult(access, refresh = minute) { loadApps(1, withStorage = false) }
     val data = dataResult.valueOrNull
-    val sessionsResult = rememberLoadedResult(refresh = minute.intValue) { app.history.sessions(12) }
+    val sessionsResult = rememberLoadedResult(refresh = minute) { app.history.sessions(12) }
     val sessions = sessionsResult.valueOrNull
     val context = LocalContext.current
-    val backgroundResult = rememberLoadedResult(refresh = minute.intValue) { loadBackgroundToday(context) }
+    val backgroundResult = rememberLoadedResult(refresh = minute) { loadBackgroundToday(context) }
     val background = backgroundResult.valueOrNull
-    val leftOut = rememberLoaded(refresh = minute.intValue) { loadBackgroundLeftOut(context) } ?: 0
+    val leftOut = rememberLoaded(refresh = minute) { loadBackgroundLeftOut(context) } ?: 0
     val powerRails = rememberPowerRailsSupport()
     val nightResult = rememberNightCheck(morningOnly = false)
     val night = nightResult.valueOrNull
 
     // What the structure needs to know; each is loaded once, the cards load their own details.
     val resumes = rememberResumes()
-    val findings = rememberFindings(s, data, minute.intValue)
-    val wakeups = rememberLoaded(refresh = minute.intValue) { loadWakeups(context) }
+    val findings = rememberFindings(s, data, minute).valueOrNull.orEmpty()
+    val wakeups = rememberLoaded(refresh = minute) { loadWakeups(context) }
     val profileResult = rememberLoadedResult(Unit) { loadForecastProfile() }
-    val profile = profileResult.valueOrNull
-    val chargerTestsResult = rememberLoadedResult(refresh = minute.intValue) { ChargingStore.get(context).tests().isNotEmpty() }
+    val outlook = s?.let { rememberOutlook(profileResult.valueOrNull, it.timeMillis, it.battery, 0.0) }
+    val chargerTestsResult = rememberLoadedResult(refresh = minute) { ChargingStore.get(context).tests().isNotEmpty() }
     val chargerTests = chargerTestsResult.valueOrNull
-    val osUpdateResult = rememberLoadedResult(refresh = minute.intValue) { OsUpdateLoader.load(context) }
+    val osUpdateResult = rememberLoadedResult(refresh = minute) { OsUpdateLoader.load(context) }
     // A reading that failed will not arrive: its cards say so in a line instead of waiting for it.
     val unreadable = buildSet {
         if (dataResult is Loaded.Failed) addAll(listOf(Glance.CardId.NOW_DRAWING, Glance.CardId.DRAIN))
@@ -132,10 +124,18 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
     }
     val backgroundOn = remember(resumes) { BackgroundSampler.enabled(context) }
     // Folded cards the user opened.
-    var expanded by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var expanded by rememberSaveable { mutableStateOf(listOfNotNull(jumpTo)) }
+    // A deliberate search can show a hidden card on this visit without changing the saved layout.
+    val hidden = if (jumpTo == null) settings.hiddenCards else settings.hiddenCards - jumpTo
 
-    Screen(title = stringResource(R.string.tab_battery), action = { ShareReportIconButton() }) {
-        if (s == null) {
+    val waitingForUnplug = jumpTo == Glance.CardId.FORECAST.key && s?.battery?.plugged == true
+    Screen(
+        jumpTo = jumpTo.takeUnless { waitingForUnplug },
+        title = stringResource(R.string.tab_battery),
+        subtitle = if (waitingForUnplug) stringResource(R.string.finder_unplug) else null,
+        action = { ShareReportIconButton() },
+    ) {
+        if (s == null || outlook == null) {
             item { Note(stringResource(R.string.loading)) }
             return@Screen
         }
@@ -144,12 +144,11 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
         // Plug-in blips (a loose cable) say nothing; keep sessions that lasted and moved something.
         val past = sessions?.filter { it !== running && it.seconds >= 300 && (it.energyMwh > 0 || it.levelChange != 0.0) }
         val energy = data?.energy.orEmpty()
-        val outlook = Forecast.outcome(profile, s.timeMillis, b.levelFraction, 0.0, b.percentPerHour)
 
         val status = Glance.statuses(
             Glance.Inputs(
                 plugged = b.plugged, charging = b.charging,
-                forecast = if (outlook.patternReady || outlook.current != null) true else if (profile == null) null else false,
+                forecast = true, // The planner can show a budget while the pattern is still learning.
                 sessionSinceUnplug = running != null && running.seconds >= 60,
                 nowDrawing = data?.let { s.foregroundPackage != null && (b.avgPowerMw ?: 0.0) < 0 },
                 powerRails = powerRails, night = night?.result?.verdict, wakeupAccess = wakeupAccess,
@@ -159,7 +158,7 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
                 unreadable = unreadable,
             )
         )
-        val sections = Glance.layout(b.plugged, status, settings.hiddenCards)
+        val sections = Glance.layout(b.plugged, status, hidden)
         val index = Glance.itemIndexes(sections, first = SCREEN_HEADER_ITEMS + 2)
         val facts = Glance.Facts(
             level = Glance.LevelFact(
@@ -173,7 +172,7 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
 
         item(key = "glance", fullWidth = true) {
             val scrollTo = LocalScreenScroll.current
-            GlanceCard(Glance.glance(facts, Glance.CardId.hidden(settings.hiddenCards)), settings.fahrenheit) { target ->
+            GlanceCard(Glance.glance(facts, Glance.CardId.hidden(hidden)), settings.fahrenheit) { target ->
                 when (target) {
                     is Glance.Target.OnScreen -> {
                         // A folded card opens first, so there is something to arrive at.
@@ -188,7 +187,7 @@ fun BatteryScreen(onPro: () -> Unit = {}, onSelfCost: () -> Unit = {}, onOpen: (
         glanceSections(sections, expanded, onToggle = { c -> expanded = if (c.key in expanded) expanded - c.key else expanded + c.key }) { id ->
             when (id) {
                 Glance.CardId.LIVE -> LiveCard(s, series, settings.fahrenheit)
-                Glance.CardId.FORECAST -> ForecastCard(b)
+                Glance.CardId.FORECAST -> ForecastContent(b, profileResult, s.timeMillis, outlook)
                 Glance.CardId.SESSION -> if (b.plugged) ChargingCard(b, running) else SinceUnplugCard(sessionsResult.map { running })
                 // Which app is drawing the power right now.
                 Glance.CardId.NOW_DRAWING -> if (data != null) NowDrawingCard(s, data)

@@ -1,0 +1,12 @@
+<resources>
+    <string name="planner_title">电量规划</string>
+    <string name="planner_until">能用到 %1$s 吗？</string>
+    <string name="planner_reserve">希望保留的电量</string>
+    <string name="planner_empty">届时电量可能已耗尽</string>
+    <string name="planner_enough">预计剩余约 %1$s · 达到目标</string>
+    <string name="planner_low">预计剩余约 %1$s · 低于目标</string>
+    <string name="planner_pattern">根据你平时在这些时段的使用习惯估算。</string>
+    <string name="planner_current">假设目前的耗电速度保持不变，仅供参考。</string>
+    <string name="planner_charge">若要保留这些电量，请充电。</string>
+    <string name="planner_budget">要达到目标，请将平均耗电速度控制在 %1$s 以内。</string>
+</resources>

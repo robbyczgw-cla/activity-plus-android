@@ -12,8 +12,8 @@ android {
         applicationId = "xyz.activityplus.android"
         minSdk = 29
         targetSdk = 36
-        versionCode = 26
-        versionName = "0.8.0"
+        versionCode = 27
+        versionName = "1.0.0"
     }
 
     // Release key from ~/.gradle/gradle.properties; without it the release build stays unsigned

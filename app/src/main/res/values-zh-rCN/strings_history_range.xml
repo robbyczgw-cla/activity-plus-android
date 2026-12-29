@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hist_zoom_title">所选时段</string>
+    <string name="hist_zoom_hint">拖动两端，放大查看这段时间发生了什么。</string>
+    <string name="hist_zoom_reset">显示全部</string>
+    <string name="hist_zoom_empty">此时段没有测量数据。请向两侧拖动滑块，扩大时间范围。</string>
+    <string name="hist_zoom_battery">电量</string>
+    <string name="hist_zoom_levels">%1$s → %2$s</string>
+    <string name="hist_zoom_top">最常出现在屏幕上</string>
+    <string name="hist_zoom_hot">电池最高温度</string>
+    <string name="hist_zoom_gaps">未测量时长</string>
+    <string name="hist_zoom_basis">首末两次电量读数包含期间的充电。时长根据每分钟的读数估算，不计入缺失数据的时间。</string>
+    <string name="hist_zoom_days">按自然日汇总 · %1$s</string>
+    <string name="hist_zoom_chart">点按或拖动图表，查看读数和当时显示的应用。空白表示缺少读数，例如手机处于休眠状态。</string>
+</resources>

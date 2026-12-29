@@ -9,8 +9,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -83,7 +87,7 @@ object AppLanguage {
 
 /** One row ("Language: Deutsch ▾") that opens the list. Below Android 13 a line why there is none. */
 @Composable
-fun LanguageRow(modifier: Modifier = Modifier) {
+fun LanguageRow(modifier: Modifier = Modifier, compact: Boolean = false) {
     if (!AppLanguage.supported) {
         Note(stringResource(R.string.es_lang_needs_android13), modifier.padding(vertical = 6.dp))
         return
@@ -91,12 +95,19 @@ fun LanguageRow(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var open by remember { mutableStateOf(false) }
     val current = remember { AppLanguage.current(context) }
-    Column(modifier.fillMaxWidth().tapRow(stringResource(R.string.a11y_choose_language)) { open = true }.padding(vertical = 6.dp)) {
-        Text(
-            stringResource(R.string.set_language) + ": " + AppLanguage.label(context, current) + "  ▾",
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Note(stringResource(R.string.set_language_hint))
+    if (compact) {
+        TextButton(onClick = { open = true }, modifier = modifier.heightIn(min = MinTouch)) {
+            Icon(Icons.Outlined.Language, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(stringResource(R.string.set_language), Modifier.padding(start = 6.dp))
+        }
+    } else {
+        Column(modifier.fillMaxWidth().tapRow(stringResource(R.string.a11y_choose_language)) { open = true }.padding(vertical = 6.dp)) {
+            Text(
+                stringResource(R.string.set_language) + ": " + AppLanguage.label(context, current) + "  ▾",
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Note(stringResource(R.string.set_language_hint))
+        }
     }
     if (open) {
         AlertDialog(

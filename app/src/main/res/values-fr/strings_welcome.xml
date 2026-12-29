@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_intro">Consultez le niveau de batterie, la température et le stockage dès maintenant, même sans autorisation.</string>
+    <string name="welcome_record">Enregistrer en arrière-plan</string>
+    <string name="welcome_record_on">Conservez jusqu’à 30 jours d’historique sur ce téléphone, même si Activity+ est fermée.</string>
+    <string name="welcome_record_off">Les mesures en direct restent disponibles. L’historique minute par minute et les alertes sont en pause.</string>
+    <string name="welcome_optional">Autorisations facultatives</string>
+    <string name="welcome_usage">Activity+ voit quelle appli est à l’écran et compare le temps d’écran, les données et le stockage par appli.</string>
+    <string name="welcome_granted">Autorisé</string>
+</resources>

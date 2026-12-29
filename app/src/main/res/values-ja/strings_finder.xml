@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_tools">ツールを探す</string>
+    <string name="finder_hint">発熱、ケーブル、エクスポートなど</string>
+    <string name="finder_quick">クイックアクセス</string>
+    <string name="finder_browse">その他のツール</string>
+    <string name="finder_privacy">プライバシー</string>
+    <string name="finder_none">見つかりません。短い言葉で検索してみてください。</string>
+    <string name="finder_clear">検索をクリア</string>
+
+    <string name="finder_unplug">バッテリープランナーを使うには、充電器を外してください。</string>
+
+    <!-- Search terms only. Keep related words separated by spaces. -->
+    <string name="finder_slow">遅い 重い スマホが遅い ラグ カクつく もたつく 診断 フリーズ</string>
+    <string name="finder_heat">発熱 熱い スマホが熱い 過熱 高温 速度制限 温度 スロットリング</string>
+    <string name="finder_battery">消費 電池の減りが早い バッテリーの減りが早い 電池切れ 消耗</string>
+    <string name="finder_night">夜間 昨夜 スリープ ディープスリープ 画面オフ 待機中</string>
+    <string name="finder_charge">充電器 充電テスト ケーブル コード プラグ USB ワット アダプター</string>
+    <string name="finder_storage">容量不足 ストレージ 空き容量 整理 空ける ディスク キャッシュ</string>
+    <string name="finder_media">写真 動画 重複 ファイル 画像 大きい</string>
+    <string name="finder_data">データ 通信量 データ使用量 wifi インターネット</string>
+    <string name="finder_chip">CPU GPU SoC</string>
+    <string name="finder_plan">夜まで持つ 夜までもつ いつまでもつ 夕方まで バッテリー予測 残り時間 電池持ち 計画 予備 残量</string>
+    <string name="finder_health">寿命 劣化 容量 サイクル 健康状態 充電回数</string>
+    <string name="finder_wake">wakelocks ウェイクロック スリープ解除 起動</string>
+    <string name="finder_irq">通知 うるさい アプリ 割り込み お知らせ</string>
+    <string name="finder_sensors">位置情報 カメラ マイク gps プライバシー</string>
+    <string name="finder_alarms">充電通知 上限 アラーム 80 満充電</string>
+    <string name="finder_export">エクスポート インポート バックアップ csv zip 共有 復元 移行</string>
+    <string name="finder_permissions">権限 許可 設定 adb アクセス</string>
+    <string name="finder_network">wi-fi wifi インターネット 通信速度 電波 強度 ネットワーク 接続</string>
+</resources>

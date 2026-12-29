@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_search">Nome ou pacote</string>
+    <string name="apps_clear_search">Limpar pesquisa</string>
+    <string name="apps_favorites_only">Só favoritos</string>
+    <string name="apps_favorite">Favorito</string>
+    <string name="apps_no_favorites">Toque na estrela ao lado da pesquisa para ver todos os apps. Abra os detalhes de um app e toque na estrela para adicioná-lo aos favoritos.</string>
+    <string name="apps_no_matches">Nenhum resultado. Confira o nome ou o filtro de favoritos.</string>
+    <string name="apps_no_activity">Nenhuma atividade registrada no período. A pesquisa também inclui apps que você não usou.</string>
+    <string name="apps_show_all">Mostrar todos (%d)</string>
+    <string name="apps_show_top">Mostrar os %d primeiros</string>
+    <string name="apps_service">Tempo dos serviços</string>
+    <string name="apps_background_data">Dados em segundo plano</string>
+    <string name="apps_data_total">%s de dados no total</string>
+    <string name="apps_battery_hint">Energia usada pelo celular com cada app na tela. Um traço indica que não houve medição.</string>
+    <string name="apps_screen_hint">Tempo em que cada app ficou na tela.</string>
+    <string name="apps_data_hint">Dados enviados e recebidos por Wi-Fi e redes móveis.</string>
+    <string name="apps_mobile_hint">Dados enviados e recebidos por redes móveis.</string>
+    <string name="apps_background_data_hint">Dados móveis e de Wi-Fi que o Android conta como tráfego em segundo plano.</string>
+    <string name="apps_service_hint">Tempo que o Android registrou um serviço em primeiro plano, como reprodução de música.</string>
+    <string name="apps_storage_hint">Tamanho atual de cada app e seus dados, independente do período. Um traço indica valor indisponível.</string>
+    <string name="apps_interruptions_hint">Notificações que o Android contou como interrupções, por exemplo com som ou vibração.</string>
+</resources>

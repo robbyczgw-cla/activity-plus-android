@@ -14,22 +14,22 @@ import xyz.activityplus.android.ui.rememberUsageAccess
  * one item here, in this order.
  */
 @Composable
-fun StorageScreen() {
+fun StorageScreen(jumpTo: String? = null) {
     val access = rememberUsageAccess()
-    Screen(title = stringResource(R.string.storage_title), subtitle = stringResource(R.string.storage_subtitle)) {
+    Screen(jumpTo = jumpTo, title = stringResource(R.string.storage_title), subtitle = stringResource(R.string.storage_subtitle)) {
         if (!access) item { UsageAccessCard() }
         // 1. Breakdown by category (apps, images, videos, audio, system, free)
         item { StorageBreakdownSection() }
         // 2. Growth per app over time and the "full in N days" forecast
-        item { StorageGrowthSection() }
+        item(key = "growth") { StorageGrowthSection() }
         // 3. Caches
-        item { StorageCachesSection() }
+        item(key = "caches") { StorageCachesSection() }
         // 4. Unused apps
-        item { StorageUnusedSection() }
+        item(key = "unused") { StorageUnusedSection() }
         // 5–6. Media check: large and old media, duplicates (asks for media access)
         item { MediaCheckCard() }
         // 7. Speed test
-        item { SpeedTestCard() }
+        item(key = "speed") { SpeedTestCard() }
         item { Note(stringResource(R.string.storage_note), Modifier.padding(horizontal = 4.dp)) }
     }
 }

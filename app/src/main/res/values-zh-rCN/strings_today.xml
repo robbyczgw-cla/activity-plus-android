@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_screen">今日屏幕时间</string>
+    <string name="today_data">今日流量</string>
+    <string name="today_access">按应用查看使用情况</string>
+    <string name="today_check">系统检查</string>
+    <string name="today_quiet">轻触查看完整诊断结果。</string>
+    <string name="today_paused">后台记录已关闭。</string>
+</resources>

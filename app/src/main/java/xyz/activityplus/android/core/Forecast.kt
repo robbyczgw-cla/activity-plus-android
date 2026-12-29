@@ -2,6 +2,7 @@ package xyz.activityplus.android.core
 
 import java.time.DayOfWeek
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
@@ -91,24 +92,36 @@ object Forecast {
         val everything = List(24) { Bucket() }
         var seconds = 0.0
         var points = 0.0
+        // History is chronological, while plug sessions arrive newest first. Walk both
+        // timelines once, instead of testing up to 500 sessions for every recorded minute.
+        val sessions = plugged.sortedBy { it.first }
+        var session = 0
+        // Adjacent minutes share both hour buckets. Refresh on an actual hour or
+        // zone transition, and jump straight to the new local hour after a gap.
+        var boundary = Long.MIN_VALUE
+        lateinit var own: Bucket
+        lateinit var any: Bucket
         for (i in 1 until samples.size) {
             val a = samples[i - 1]
             val b = samples[i]
             val dt = b.ts - a.ts
             if (dt <= 0 || dt > MAX_GAP_MS || a.charging || b.charging) continue
-            if (plugged.any { a.ts <= it.last && b.ts >= it.first }) continue
+            while (session < sessions.size && sessions[session].last < a.ts) session++
+            if (session < sessions.size && sessions[session].first <= b.ts) continue
             val drop = (a.level - b.level) * 100
             if (drop < -MAX_RISE) continue
             val pointsPerMs = drop / dt
             var from = a.ts
             while (from < b.ts) {
-                val start = Instant.ofEpochMilli(from).atZone(zone)
-                val boundary = start.truncatedTo(ChronoUnit.HOURS).plusHours(1).toInstant().toEpochMilli()
+                if (from >= boundary) {
+                    val start = Instant.ofEpochMilli(from).atZone(zone)
+                    boundary = hourEnd(start)
+                    own = (if (isWeekend(start)) weekend else weekday)[start.hour]
+                    any = everything[start.hour]
+                }
                 val to = minOf(b.ts, boundary)
                 val s = (to - from) / 1000.0
                 val p = pointsPerMs * (to - from)
-                val own = (if (isWeekend(start)) weekend else weekday)[start.hour]
-                val any = everything[start.hour]
                 own.seconds += s; own.points += p
                 any.seconds += s; any.points += p
                 seconds += s
@@ -124,6 +137,62 @@ object Forecast {
 
     private fun isWeekend(t: ZonedDateTime) = t.dayOfWeek == DayOfWeek.SATURDAY || t.dayOfWeek == DayOfWeek.SUNDAY
 
+    /** A clock change can skip or repeat part of an hour (e.g. Lord Howe Island). */
+    private fun hourEnd(t: ZonedDateTime): Long {
+        val next = t.toLocalDateTime().truncatedTo(ChronoUnit.HOURS).plusHours(1).toInstant(t.offset)
+        val change = t.zone.rules.nextTransition(t.toInstant())?.instant
+        return minOf(next, change ?: next).toEpochMilli()
+    }
+
+    /**
+     * Next occurrence of a local wall time. In a repeated hour choose the earliest
+     * future occurrence. A nonexistent time moves forward by the daylight-saving
+     * gap, and the UI shows the adjusted time. A calendar day can be 23 or 25 hours.
+     */
+    fun nextTarget(now: Long, time: LocalTime, zone: ZoneId = ZoneId.systemDefault()): Long {
+        val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val target = today.atTime(time).atZone(zone)
+        val first = target.toInstant().toEpochMilli()
+        if (first > now) return first
+        val second = target.withLaterOffsetAtOverlap().toInstant().toEpochMilli()
+        if (second > now) return second
+        return today.plusDays(1).atTime(time).atZone(zone).toInstant().toEpochMilli()
+    }
+
+    data class Plan(
+        val target: Long,
+        /** Maximum mean drain in percentage points per hour to keep the chosen reserve. */
+        val budget: Double,
+        /** Fraction left, or null if neither the profile nor the present drain is reliable. */
+        val remaining: Double?,
+        val byPattern: Boolean,
+    )
+
+    /** A budget only needs a battery level and a deadline. An estimate also needs a rate. */
+    fun plan(
+        profile: Profile?, now: Long, time: LocalTime, level: Double, reserve: Double,
+        percentPerHour: Double?, zone: ZoneId = ZoneId.systemDefault(),
+    ): Plan {
+        val target = nextTarget(now, time, zone)
+        val hours = (target - now) / 3_600_000.0
+        val budget = ((level - reserve) * 100 / hours).coerceAtLeast(0.0)
+        val byPattern = profile != null && profile.ready
+        val drain = if (profile != null && byPattern) {
+            var cursor = now
+            var drop = 0.0
+            while (cursor < target) {
+                val t = Instant.ofEpochMilli(cursor).atZone(zone)
+                val end = minOf(target, hourEnd(t))
+                drop += profile.rate(t.hour, isWeekend(t)) * ((end - cursor) / 3_600_000.0)
+                cursor = end
+            }
+            drop
+        } else {
+            percentPerHour?.takeIf { it.isFinite() && it <= -0.2 }?.let { -it * hours }
+        }
+        return Plan(target, budget, drain?.let { (level - it / 100).coerceIn(0.0, 1.0) }, byPattern)
+    }
+
     /**
      * When the level reaches [target] (a fraction) if the phone is used as [profile] says, starting
      * at [nowMillis] with [level]; [nowMillis] itself if it is there already, null beyond [HORIZON_HOURS].
@@ -135,7 +204,7 @@ object Forecast {
         var cursor = nowMillis
         while (cursor < end) {
             val t = Instant.ofEpochMilli(cursor).atZone(zone)
-            val boundary = minOf(end, t.truncatedTo(ChronoUnit.HOURS).plusHours(1).toInstant().toEpochMilli())
+            val boundary = minOf(end, hourEnd(t))
             val rate = profile.rate(t.hour, isWeekend(t))
             val hours = (boundary - cursor) / 3_600_000.0
             if (rate * hours >= remaining) return cursor + (remaining / rate * 3_600_000.0).toLong()

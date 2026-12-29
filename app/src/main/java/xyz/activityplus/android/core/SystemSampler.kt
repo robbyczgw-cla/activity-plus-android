@@ -40,6 +40,15 @@ fun possibleCpus(): Int = maxOf(
     runCatching { File("/sys/devices/system/cpu/possible").readText().trim().split(",").last().split("-").last().toInt() + 1 }.getOrDefault(0),
 )
 
+/** Higher levels also include all readings of the lower ones. */
+enum class SampleDetail {
+    LIVE, CLOCKS, FULL;
+
+    /** First sample of a minute always refreshes history, including after sleep or a clock change. */
+    internal fun canReuse(previous: Long, now: Long) =
+        this != FULL && previous <= now && previous / 60_000 == now / 60_000
+}
+
 /**
  * Builds one [Snapshot] per call. Keeps the previous counters for rates, so call it from one
  * coroutine only (the [Monitor] loop).
@@ -64,31 +73,38 @@ class SystemSampler(private val context: Context) {
     private val maxFreq = HashMap<Int, Double?>()
 
     private var sensorCache: List<Sensor> = emptyList()
-    private var sensorTick = 0
+    private var sensorTime: Long? = null
+    private var headroomTime: Long? = null
+    private var headroom: Double? = null
+    private var last: Snapshot? = null
     private var storageCache: StorageState? = null
     private var storageTime = 0L
 
-    fun sample(): Snapshot {
-        val now = System.currentTimeMillis()
+    /**
+     * A service-only tick reuses screen details between minute readings. The live rates, available
+     * memory, Android's thermal status, battery and foreground app are measured every time.
+     */
+    fun sample(now: Long = System.currentTimeMillis(), detail: SampleDetail = SampleDetail.FULL): Snapshot {
         val screenOn = powerManager.isInteractive
+        val cached = last?.takeIf { detail.canReuse(it.timeMillis, now) }
         return Snapshot(
             timeMillis = now,
-            battery = battery(),
-            memory = memory(),
-            storage = storage(now),
-            network = network(),
-            cpu = cpu(),
-            thermal = thermal(),
+            battery = battery(screenOn),
+            memory = memory(cached?.memory),
+            storage = storage(SystemClock.elapsedRealtime()),
+            network = network(cached?.network),
+            cpu = if (cached != null && detail == SampleDetail.LIVE) cached.cpu else cpu(),
+            thermal = thermal(screenOn && detail == SampleDetail.FULL),
             screenOn = screenOn,
             powerSave = powerManager.isPowerSaveMode,
             uptimeSeconds = SystemClock.elapsedRealtime() / 1000,
             foregroundPackage = if (screenOn) foreground.current() else null,
-        )
+        ).also { last = it }
     }
 
     // Battery
 
-    fun battery(): BatteryState {
+    fun battery(screenOn: Boolean = powerManager.isInteractive): BatteryState {
         val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
@@ -127,7 +143,7 @@ class SystemSampler(private val context: Context) {
         val rawCurrent = batteryManager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
         val rawCounter = batteryManager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
         // The phone's units, learned once (see GaugeUnits); saved the moment one is decided.
-        if (units.observe(rawCurrent, rawCounter, powerManager.isInteractive && plug == PlugType.NONE, levelFraction, designMah)) {
+        if (units.observe(rawCurrent, rawCounter, screenOn && plug == PlugType.NONE, levelFraction, designMah)) {
             unitPrefs.edit().apply {
                 units.currentMicro?.let { putBoolean(KEY_CURRENT_MICRO, it) }
                 units.counterMicro?.let { putBoolean(KEY_COUNTER_MICRO, it) }
@@ -143,7 +159,9 @@ class SystemSampler(private val context: Context) {
         val adapterWatts = if (maxCurrentUa > 0 && maxVoltageUv > 0) {
             maxCurrentUa / 1_000_000.0 * (maxVoltageUv / 1_000_000.0)
         } else null
-        val remaining = batteryManager.computeChargeTimeRemaining().takeIf { it > 0 }?.div(1000)
+        val remaining = if (status == ChargeStatus.CHARGING) {
+            batteryManager.computeChargeTimeRemaining().takeIf { it > 0 }?.div(1000)
+        } else null
         return BatteryState(
             levelFraction = levelFraction,
             status = status,
@@ -173,10 +191,15 @@ class SystemSampler(private val context: Context) {
 
     // Memory
 
-    fun memory(): MemoryState {
+    private fun memory(cached: MemoryState?): MemoryState {
         val info = ActivityManager.MemoryInfo()
         activityManager.getMemoryInfo(info)
+        if (cached != null) return cached.copy(
+            totalBytes = info.totalMem, availableBytes = info.availMem,
+            thresholdBytes = info.threshold, lowMemory = info.lowMemory,
+        )
         val meminfo = readMeminfo()
+        val sizes = zram
         return MemoryState(
             totalBytes = info.totalMem,
             availableBytes = info.availMem,
@@ -187,8 +210,8 @@ class SystemSampler(private val context: Context) {
             cachedBytes = (meminfo["Cached"] ?: 0) * 1024,
             freeBytes = (meminfo["MemFree"] ?: 0) * 1024,
             buffersBytes = (meminfo["Buffers"] ?: 0) * 1024,
-            zramOriginalBytes = zram?.first,
-            zramCompressedBytes = zram?.second,
+            zramOriginalBytes = sizes?.first,
+            zramCompressedBytes = sizes?.second,
         )
     }
 
@@ -199,7 +222,7 @@ class SystemSampler(private val context: Context) {
             f[0].toLong() to f[1].toLong()
         }.getOrNull()
 
-    /** Only the lines [memory] uses, read as they come: this runs at every tick, a regex built per line was most of its cost. */
+    /** Only the lines [memory] uses, read as they come without a regex per line. */
     private fun readMeminfo(): Map<String, Long> = try {
         val out = HashMap<String, Long>()
         File("/proc/meminfo").bufferedReader().useLines { lines ->
@@ -228,7 +251,7 @@ class SystemSampler(private val context: Context) {
 
     // Network
 
-    private fun network(): NetworkState {
+    private fun network(cached: NetworkState?): NetworkState {
         val now = SystemClock.elapsedRealtime()
         val rx = TrafficStats.getTotalRxBytes()
         val tx = TrafficStats.getTotalTxBytes()
@@ -240,6 +263,7 @@ class SystemSampler(private val context: Context) {
             txRate = (tx - lastTx) / seconds
         }
         lastRx = rx; lastTx = tx; lastNetTime = now
+        if (cached != null) return cached.copy(rxBytesPerSecond = rxRate, txBytesPerSecond = txRate)
 
         val active = connectivity.activeNetwork
         val caps = active?.let { connectivity.getNetworkCapabilities(it) }
@@ -296,13 +320,18 @@ class SystemSampler(private val context: Context) {
 
     // Thermal
 
-    private fun thermal(): ThermalState {
+    private fun thermal(readSensors: Boolean): ThermalState {
         val status = ThermalStatus.entries.getOrElse(powerManager.currentThermalStatus) { ThermalStatus.NONE }
-        val headroom = if (Build.VERSION.SDK_INT >= 30) {
-            powerManager.getThermalHeadroom(10).toDouble().takeIf { !it.isNaN() && it > 0 }
-        } else null
-        // The sensor list is for the screens; with the screen off the minute samples keep the last one.
-        if (powerManager.isInteractive && sensorTick++ % 15 == 0) sensorCache = readThermalZones()
+        val now = SystemClock.elapsedRealtime()
+        // Android can return NaN if headroom is polled faster than every ten seconds.
+        if (Build.VERSION.SDK_INT >= 30 && headroomTime?.let { now - it < 10_000 } != true) {
+            headroom = powerManager.getThermalHeadroom(10).toDouble().takeIf { it.isFinite() && it > 0 }
+            headroomTime = now
+        }
+        if (readSensors && sensorTime?.let { now - it < 30_000 } != true) {
+            sensorCache = readThermalZones()
+            sensorTime = now
+        }
         return ThermalState(status, headroom, sensorCache)
     }
 
