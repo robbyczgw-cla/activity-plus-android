@@ -1,15 +1,16 @@
-<p>Activity+ is the Android sibling of the Mac system monitor <a href="https://activityplus.xyz">Activity+</a>. It tells you which app is responsible, and what to do about it.</p>
+<p>Activity+ helps you find out what was running when your phone got hot or your battery dropped. Search for a symptom, check the readings and open the relevant Android settings. Start without permissions and choose whether to record in the background.</p>
 
-<p><b>Which app is responsible</b></p>
+<p><b>Which apps were active?</b></p>
 <ul>
-<li>Battery, screen time, data (with the background share), storage and interrupting notifications per app, on one row</li>
+<li>Find apps by name or package, star favorites and compare screen time, mobile data, background traffic, service time, storage and interruptions.</li>
 <li>App report card (A–F) in every app's details comparing it against your other apps over 7 days, shareable as an image or text</li>
-<li>Battery measured while an app is on screen, and "unusual for this app" when it uses far more than on a normal day</li>
+<li>See the energy used by the whole phone while each app was visible and spot changes from a typical day.</li>
 <li>Why is my phone slow? Plain-language findings, each with a button into the Android screen that fixes it, plus "I did this" before-and-after tracking. Activity+ never closes apps or deletes files.</li>
 </ul>
 
 <p><b>Precise battery</b></p>
 <ul>
+<li>Choose a time and battery reserve. See the estimated charge left and the hourly budget to stay above your target.</li>
 <li>Charging and discharging power in watts, averaged and live, current next to voltage</li>
 <li>Percent per hour from the current, time to full or empty, charge speed and what the charger offers</li>
 <li>Sessions from plug to unplug with energy charged or used, peak power and screen on/off time</li>
@@ -25,7 +26,7 @@
 
 <p><b>History and hardware</b></p>
 <ul>
-<li>30 days of history on the phone with event markers (app updates, heat, crashes, your changes); tap a point or event to see what happened</li>
+<li>Zoom in on up to 30 days of history. Check screen time, temperature peaks, recording gaps and events such as updates, crashes and your own changes.</li>
 <li>Hardware: chip with live clock per core, GPU, RAM split and pressure, display modes, cameras, Widevine level, hardware decoders, sensors</li>
 </ul>
 

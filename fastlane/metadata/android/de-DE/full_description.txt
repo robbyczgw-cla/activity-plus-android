@@ -1,15 +1,16 @@
-<p>Activity+ ist die Android-Schwester des Mac-Systemmonitors <a href="https://activityplus.xyz">Activity+</a>. Es sagt dir, welche App verantwortlich ist und was du tun kannst.</p>
+<p>Was lief, als dein Handy heiß wurde oder der Akkustand sank? Suche in Activity+ nach einem Problem, prüfe die Messwerte und öffne die passende Android-Einstellung. Du kannst ohne Freigaben starten und die Hintergrundaufzeichnung ausschalten.</p>
 
-<p><b>Welche App verantwortlich ist</b></p>
+<p><b>Welche Apps waren aktiv?</b></p>
 <ul>
-<li>Akku, Bildschirmzeit, Daten (mit Hintergrundanteil), Speicher und störende Benachrichtigungen pro App in einer Zeile</li>
+<li>Suche nach App oder Paketname, merke dir Favoriten und vergleiche Bildschirmzeit, mobile Daten, Hintergrunddaten, Dienstlaufzeit, Speicher und Unterbrechungen.</li>
 <li>App-Zeugnis (A–F) in den App-Details im Vergleich zu deinen anderen Apps über 7 Tage, teilbar als Bild oder Text</li>
-<li>Akku gemessen, während eine App auf dem Bildschirm ist, und „ungewöhnlich für diese App“, wenn sie deutlich mehr braucht als an einem normalen Tag</li>
+<li>Sieh, wie viel Energie das ganze Handy verbraucht hat, während eine App sichtbar war, und was vom Alltag abweicht.</li>
 <li>Warum ist mein Handy langsam? Klare Befunde, jeweils mit einem Knopf zur passenden Android-Einstellung und „Das habe ich gemacht“-Verlauf. Activity+ schließt nie Apps und löscht nie Dateien.</li>
 </ul>
 
 <p><b>Akku genau</b></p>
 <ul>
+<li>Wähle Uhrzeit und Reserve. Der Akkuplaner schätzt den verbleibenden Ladestand und zeigt dein Verbrauchsbudget pro Stunde.</li>
 <li>Lade- und Entladeleistung in Watt, gemittelt und live, Strom neben Spannung</li>
 <li>Prozent pro Stunde aus dem Strom, Zeit bis voll oder leer, Ladetyp und was das Ladegerät anbietet</li>
 <li>Sitzungen vom Ein- bis zum Ausstecken mit geladener oder verbrauchter Energie, Spitzenleistung und Bildschirm an/aus</li>
@@ -25,7 +26,7 @@
 
 <p><b>Verlauf und Hardware</b></p>
 <ul>
-<li>30 Tage Verlauf auf dem Handy mit Ereignis-Markern (App-Updates, Hitze, Abstürze, deine Änderungen); tippe auf einen Punkt oder ein Ereignis</li>
+<li>Wähle einen Ausschnitt aus 30 Tagen Verlauf und prüfe Bildschirmzeit, Temperaturspitzen, Messlücken und Ereignisse wie Updates oder Abstürze.</li>
 <li>Hardware: Chip mit Takt pro Kern live, GPU, RAM-Aufteilung und Speicherdruck, Display-Modi, Kameras, Widevine-Stufe, Hardware-Decoder, Sensoren</li>
 </ul>
 
