@@ -1,5 +1,6 @@
 package xyz.activityplus.android.ui
 
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
@@ -12,9 +13,20 @@ import xyz.activityplus.android.ui.screens.HistorySlice
 import xyz.activityplus.android.ui.screens.HistorySpan
 import xyz.activityplus.android.ui.screens.HistorySummary
 import xyz.activityplus.android.ui.screens.HistoryZoom
+import xyz.activityplus.android.ui.screens.historyChartDescription
 
 class HistoryRangeCardsTest : CardTest() {
     private val span = HistorySpan(0, 10 * HistorySpan.MINUTE)
+
+    @Test fun anIsolatedPointInHistoryIsAnnouncedAsAValue() {
+        val row = Row(0, 0.4, null, 25.0, true, 0.5, 0.0, 0.0, null, 0, true, null)
+        val slice = HistorySlice.read(listOf(row), span, HistoryMetric.LEVEL)
+        val values = slice.points.mapNotNull { it.value }
+        val subject = str(R.string.metric_level)
+        show { Text(historyChartDescription(subject, values) { Format.percent(it) }) }
+        shown(str(R.string.a11y_label_value, subject, Format.percent(0.4)))
+        absent(str(R.string.a11y_chart_empty, subject))
+    }
 
     @Test fun aGapHasAnExplanationAndAWayBack() {
         val zoom = span.select(3f..6f)

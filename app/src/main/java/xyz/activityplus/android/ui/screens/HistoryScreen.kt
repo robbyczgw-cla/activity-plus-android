@@ -238,6 +238,12 @@ private fun format(v: Double, m: HistoryMetric, s: Settings): String = when (m) 
     HistoryMetric.NETWORK -> Format.rate(v, s.bits).toString()
 }
 
+// History draws isolated points even when gaps leave too few values for a line.
+@Composable
+internal fun historyChartDescription(subject: String, values: List<Double>, format: (Double) -> String): String =
+    if (values.size == 1) stringResource(R.string.a11y_label_value, subject, format(values.single()))
+    else ChartText.describe(subject, values, format, rememberChartWords(), latest = false)
+
 @Composable
 private fun Chart(
     slice: HistorySlice, settings: Settings,
@@ -282,7 +288,7 @@ private fun Chart(
     // For a screen reader: what the chart shows as a whole, the inspected point with its events, and
     // actions to step through the points and the events, since touch and drag are the only other way.
     val subject = stringResource(R.string.a11y_history_subject, metricLabel(m), historyDates(slice.span))
-    val overview = ChartText.describe(subject, data.map { it.value }, { format(it, m, settings) }, rememberChartWords(), latest = false) +
+    val overview = historyChartDescription(subject, values) { format(it, m, settings) } +
         if (markers.isEmpty()) "" else ". " + pluralStringResource(R.plurals.a11y_hev_count, markers.sumOf { it.events.size }, markers.sumOf { it.events.size })
     val pointText = sel?.let {
         stringResource(
