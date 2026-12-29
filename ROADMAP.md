@@ -34,6 +34,11 @@
 - Inside System & Play Services, system update before/after, 72-hour check-in for new apps with a notification, "unusual today" for data and screen time
 - Visual overhaul: charge ring, clearer overview, grouped app list with bars, one-line filters, readable chart scale
 
+## 1.0.0
+- Offline tool search, daily shortcuts, optional background recording at first launch
+- Battery planner, adjustable history window, app search and favorites, separate data and service rankings
+- Fewer repeated hardware and package queries, batched history writes and faster profile calculation
+
 ## Next
 - [ ] Test on real phones (fuel gauge sign and units differ per vendor; per-core clocks; thermal headroom)
 - [ ] Publish: IzzyOnDroid, F-Droid (draft metadata in docs/fdroid)

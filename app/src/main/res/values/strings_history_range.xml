@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hist_zoom_title">Selected period</string>
+    <string name="hist_zoom_hint">Drag either end to zoom in and see what happened.</string>
+    <string name="hist_zoom_reset">Show all</string>
+    <string name="hist_zoom_empty">No readings in this period. Drag the handles apart to include more time.</string>
+    <string name="hist_zoom_battery">Battery readings</string>
+    <string name="hist_zoom_levels">%1$s → %2$s</string>
+    <string name="hist_zoom_top">Most often on screen</string>
+    <string name="hist_zoom_hot">Peak battery temperature</string>
+    <string name="hist_zoom_gaps">Time without readings</string>
+    <string name="hist_zoom_basis">The first and last battery readings include any charging. Times are estimates from minute samples. Gaps are excluded.</string>
+    <string name="hist_zoom_days">Calendar day totals · %1$s</string>
+    <string name="hist_zoom_chart">Tap or drag across the chart to see a reading and the app on screen. Gaps mean no readings, for example while the phone was asleep.</string>
+</resources>

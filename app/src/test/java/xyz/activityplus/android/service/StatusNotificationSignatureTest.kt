@@ -2,6 +2,7 @@ package xyz.activityplus.android.service
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import xyz.activityplus.android.core.BatteryHealth
@@ -17,6 +18,7 @@ import xyz.activityplus.android.core.StorageState
 import xyz.activityplus.android.core.ThermalState
 import xyz.activityplus.android.core.ThermalStatus
 import xyz.activityplus.android.core.Transport
+import xyz.activityplus.android.data.ColorMode
 import xyz.activityplus.android.data.Settings
 import xyz.activityplus.android.data.StatusItem
 import java.util.Locale
@@ -60,10 +62,35 @@ class StatusNotificationSignatureTest {
     }
 
     @Test fun theAppLineOnlyCountsWhenItIsShown() {
-        val off = settings.copy(appLine = false)
-        assertEquals(
-            StatusNotification.signature(snapshot(), off, "Maps"),
-            StatusNotification.signature(snapshot(), off, "Chrome"),
-        )
+        val off = settings.copy(appLine = false, iconItem = StatusItem.BATTERY, items = listOf(StatusItem.BATTERY))
+        val content = StatusNotification.signature(snapshot(), off, "Maps")
+        assertNull(content.foregroundLabel)
+        assertNull(content.power)
+        assertEquals(content, StatusNotification.signature(snapshot(current = -800.0), off, "Chrome"))
+    }
+
+    @Test fun preparedValuesCarryTextAndColorForBothLayouts() {
+        val items = listOf(StatusItem.BATTERY, StatusItem.TEMPERATURE, StatusItem.POWER, StatusItem.CLOCK, StatusItem.VOLTAGE)
+        val content = StatusNotification.signature(snapshot(), settings.copy(items = items), "Maps")
+        assertEquals("1.6" to "W", content.icon)
+        assertEquals(items, content.values.map { it.item })
+        assertEquals(listOf("80 %", "30 °C", "1.60 W", "–", "4.00 V"), content.values.map { it.text })
+        assertEquals("Maps", content.foregroundLabel)
+        assertEquals(StatusNotification.Power(drawing = true, text = "1.60 W"), content.power)
+        assertNotEquals(content, StatusNotification.signature(snapshot(), settings.copy(items = items, colorMode = ColorMode.MONO), "Maps"))
+    }
+
+    @Test fun footerDirectionAloneCanRequireAnUpdate() {
+        val battery = settings.copy(iconItem = StatusItem.BATTERY, items = listOf(StatusItem.BATTERY))
+        val draw = StatusNotification.signature(snapshot(), battery, null)
+        val charge = StatusNotification.signature(snapshot(current = 400.0), battery, null)
+        assertNotEquals(draw, charge)
+        assertEquals(draw.copy(power = StatusNotification.Power(drawing = false, text = "1.60 W")), charge)
+    }
+
+    @Test fun changesOutsideTheEightVisibleCellsDoNotRequireAnUpdate() {
+        val items = List(8) { StatusItem.BATTERY }
+        val eight = StatusNotification.signature(snapshot(), settings.copy(items = items), null)
+        assertEquals(eight, StatusNotification.signature(snapshot(), settings.copy(items = items + StatusItem.NETWORK), null))
     }
 }

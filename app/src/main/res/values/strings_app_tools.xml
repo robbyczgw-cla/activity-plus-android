@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_search">Name or package</string>
+    <string name="apps_clear_search">Clear search</string>
+    <string name="apps_favorites_only">Favorites only</string>
+    <string name="apps_favorite">Favorite</string>
+    <string name="apps_no_favorites">Tap the star next to search to see all apps. Open an app’s details and tap its star to add it to your favorites.</string>
+    <string name="apps_no_matches">No matches. Check the name or the favorites filter.</string>
+    <string name="apps_no_activity">No activity recorded for this period. Search to find an app even if you haven’t used it.</string>
+    <string name="apps_show_all">Show all (%d)</string>
+    <string name="apps_show_top">Show top %d</string>
+    <string name="apps_service">Service time</string>
+    <string name="apps_background_data">Background data</string>
+    <string name="apps_data_total">%s total data</string>
+    <string name="apps_battery_hint">Energy used by the phone while each app was on screen. A dash means no reading.</string>
+    <string name="apps_screen_hint">Time each app was on screen.</string>
+    <string name="apps_data_hint">Data sent and received over Wi-Fi and mobile networks.</string>
+    <string name="apps_mobile_hint">Data sent and received over mobile networks.</string>
+    <string name="apps_background_data_hint">Wi-Fi and mobile data Android counts as background traffic.</string>
+    <string name="apps_service_hint">Time Android recorded a foreground service, such as music playback.</string>
+    <string name="apps_storage_hint">Current size of each app and its data, regardless of the period. A dash means unavailable.</string>
+    <string name="apps_interruptions_hint">Notifications Android recorded as interrupting you, such as a sound or vibration.</string>
+</resources>

@@ -82,7 +82,7 @@ import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.theme.forText
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () -> Unit, onSelfTest: () -> Unit = {}) {
+fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () -> Unit, onSelfTest: () -> Unit = {}, jumpTo: String? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val settings = rememberSettings()
@@ -93,9 +93,10 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
 
     Screen(
         title = stringResource(R.string.settings),
+        jumpTo = jumpTo,
         action = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } },
     ) {
-        item { SectionTitle(stringResource(R.string.set_statusbar)) }
+        item(key = "statusbar") { SectionTitle(stringResource(R.string.set_statusbar)) }
         item {
             Card {
                 Toggle(stringResource(R.string.set_live), stringResource(R.string.set_live_hint), settings.live) { on ->
@@ -112,8 +113,8 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
             }
         }
         item { androidx.compose.material3.OutlinedButton(onClick = onSelfTest) { Text(stringResource(R.string.selftest_title)) } }
-        item { SelfCostCard() }
-        item {
+        item(key = "own") { SelfCostCard() }
+        item(key = "notification") {
             Card {
                 Text(stringResource(R.string.set_items), style = MaterialTheme.typography.titleSmall)
                 Note(stringResource(R.string.set_items_hint))
@@ -172,7 +173,7 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
         }
 
         item { Card(onClick = onGrantSetup) { Text(stringResource(R.string.setup_open), style = MaterialTheme.typography.titleMedium); Note(stringResource(R.string.setup_intro)) } }
-        item { SectionTitle(stringResource(R.string.set_general)) }
+        item(key = "general") { SectionTitle(stringResource(R.string.set_general)) }
         item {
             Card {
                 Text(stringResource(R.string.set_interval), style = MaterialTheme.typography.titleSmall)
@@ -200,10 +201,10 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
             }
         }
 
-        item { SectionTitle(stringResource(R.string.glance_set_section)) }
+        item(key = "cards") { SectionTitle(stringResource(R.string.glance_set_section)) }
         item { CardVisibilityCard(settings) }
 
-        item { SectionTitle(stringResource(R.string.chg_section)) }
+        item(key = "charging") { SectionTitle(stringResource(R.string.chg_section)) }
         item {
             Card {
                 Text(stringResource(R.string.chg_set_limit), style = MaterialTheme.typography.titleSmall)
@@ -223,16 +224,16 @@ fun SettingsScreen(onBack: () -> Unit, onWeekly: () -> Unit, onGrantSetup: () ->
             }
         }
 
-        item { SectionTitle(stringResource(R.string.set_data)) }
+        item(key = "export") { SectionTitle(stringResource(R.string.set_data)) }
         item { ShareAndExportCard() }
-        item {
+        item(key = "delete") {
             Card {
                 Text(stringResource(R.string.set_history_size, historySize?.let { Format.bytes(it).toString() } ?: "–"))
                 Note(stringResource(R.string.set_history_hint))
                 TextButton(onClick = { confirmClear = true }) { Text(stringResource(R.string.set_clear_history)) }
             }
         }
-        item {
+        item(key = "privacy") {
             Card {
                 Text(stringResource(R.string.privacy_title), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))

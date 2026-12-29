@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_search">应用名或软件包名</string>
+    <string name="apps_clear_search">清空搜索</string>
+    <string name="apps_favorites_only">只看收藏</string>
+    <string name="apps_favorite">收藏</string>
+    <string name="apps_no_favorites">点按搜索框旁的星标可查看所有应用。打开应用详情，点按星标即可收藏。</string>
+    <string name="apps_no_matches">没有匹配项。请检查名称或收藏筛选条件。</string>
+    <string name="apps_no_activity">此时段没有活动记录。你也可以搜索未使用的应用。</string>
+    <string name="apps_show_all">显示全部（%d）</string>
+    <string name="apps_show_top">只看前 %d 个</string>
+    <string name="apps_service">服务运行时间</string>
+    <string name="apps_background_data">后台流量</string>
+    <string name="apps_data_total">总流量 %s</string>
+    <string name="apps_battery_hint">各应用在屏幕上显示时，手机消耗的电量。短横线表示没有测量值。</string>
+    <string name="apps_screen_hint">各应用在屏幕上显示的时长。</string>
+    <string name="apps_data_hint">通过 Wi-Fi 和移动网络收发的数据量。</string>
+    <string name="apps_mobile_hint">通过移动网络收发的数据量。</string>
+    <string name="apps_background_data_hint">Android 计入后台流量的 Wi-Fi 和移动数据。</string>
+    <string name="apps_service_hint">Android 记录的前台服务运行时长，例如播放音乐。</string>
+    <string name="apps_storage_hint">各应用及其数据当前占用的空间，与所选时段无关。短横线表示无法获取。</string>
+    <string name="apps_interruptions_hint">Android 记录的打扰通知，例如响铃或振动。</string>
+</resources>

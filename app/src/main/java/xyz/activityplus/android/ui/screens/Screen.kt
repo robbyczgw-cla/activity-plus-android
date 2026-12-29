@@ -17,6 +17,11 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.LazyColumn
@@ -58,6 +63,24 @@ interface ScreenScope {
      * content puts the given modifier first on its row: it draws that row's part of the card.
      */
     fun <T> rows(items: List<T>, key: ((T) -> Any)? = null, content: @Composable (T, Modifier) -> Unit)
+}
+
+/**
+ * Resolves a tool link from the same item declarations as the list. Only used until the target
+ * appears (some cards load asynchronously). No card is composed and no row data is traversed.
+ */
+internal class CardIndex(private val target: String) : ScreenScope {
+    private var next = SCREEN_HEADER_ITEMS
+    var index: Int? = null
+        private set
+
+    override fun item(key: Any?, fullWidth: Boolean, content: @Composable () -> Unit) {
+        if (key == target) index = next
+        next++
+    }
+
+    override fun <T> items(items: List<T>, key: ((T) -> Any)?, content: @Composable (T) -> Unit) { next += items.size }
+    override fun <T> rows(items: List<T>, key: ((T) -> Any)?, content: @Composable (T, Modifier) -> Unit) { next += items.size }
 }
 
 /** The space below an item is part of the item: a lazy list spaces all its items alike, and grouped rows need none. */
@@ -112,6 +135,7 @@ fun Screen(
     title: String,
     subtitle: String? = null,
     action: (@Composable () -> Unit)? = null,
+    jumpTo: String? = null,
     content: ScreenScope.() -> Unit,
 ) {
     // The system bars and a camera cutout are padded here, once: in landscape the navigation bar can
@@ -141,6 +165,16 @@ fun Screen(
         val scope = rememberCoroutineScope()
         val listState = rememberLazyListState()
         val gridState = rememberLazyStaggeredGridState()
+        if (jumpTo != null) {
+            var arrived by rememberSaveable(jumpTo) { mutableStateOf(false) }
+            if (!arrived) {
+                val index = CardIndex(jumpTo).apply(content).index
+                if (index != null) LaunchedEffect(index, lanes) {
+                    if (lanes == 1) listState.scrollToItem(index) else gridState.scrollToItem(index)
+                    arrived = true
+                }
+            }
+        }
         val scrollTo: (Int) -> Unit = { i ->
             scope.launch { if (lanes == 1) listState.animateScrollToItem(i) else gridState.animateScrollToItem(i) }
         }

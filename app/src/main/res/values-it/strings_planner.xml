@@ -1,0 +1,12 @@
+<resources>
+    <string name="planner_title">Piano batteria</string>
+    <string name="planner_until">Durerà fino alle %1$s?</string>
+    <string name="planner_reserve">Riserva desiderata</string>
+    <string name="planner_empty">La batteria potrebbe scaricarsi prima</string>
+    <string name="planner_enough">Circa %1$s residuo · riserva sufficiente</string>
+    <string name="planner_low">Circa %1$s residuo · sotto la riserva</string>
+    <string name="planner_pattern">In base al tuo utilizzo abituale in queste ore.</string>
+    <string name="planner_current">Stima indicativa se il consumo resta invariato.</string>
+    <string name="planner_charge">Ricarica per mantenere questa riserva.</string>
+    <string name="planner_budget">Per mantenere la riserva, limita il consumo medio a %1$s.</string>
+</resources>

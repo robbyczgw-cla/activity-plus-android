@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_search">アプリ名またはパッケージ名</string>
+    <string name="apps_clear_search">検索をクリア</string>
+    <string name="apps_favorites_only">お気に入りのみ</string>
+    <string name="apps_favorite">お気に入り</string>
+    <string name="apps_no_favorites">検索欄の横にある星をタップすると、すべてのアプリが表示されます。アプリの詳細画面で星をタップすると、お気に入りに追加できます。</string>
+    <string name="apps_no_matches">一致するアプリがありません。名前やお気に入りの絞り込みを確認してください。</string>
+    <string name="apps_no_activity">この期間の利用記録はありません。使っていないアプリも検索できます。</string>
+    <string name="apps_show_all">すべて表示（%d）</string>
+    <string name="apps_show_top">上位 %d 件を表示</string>
+    <string name="apps_service">サービス実行時間</string>
+    <string name="apps_background_data">バックグラウンド通信</string>
+    <string name="apps_data_total">通信量の合計 %s</string>
+    <string name="apps_battery_hint">各アプリを表示中に端末が消費した電力量です。未計測の場合は「–」と表示します。</string>
+    <string name="apps_screen_hint">各アプリが画面に表示されていた時間です。</string>
+    <string name="apps_data_hint">Wi-Fi とモバイル回線で送受信したデータ量です。</string>
+    <string name="apps_mobile_hint">モバイル回線で送受信したデータ量です。</string>
+    <string name="apps_background_data_hint">Android がバックグラウンド通信として集計した Wi-Fi とモバイル回線の通信量です。</string>
+    <string name="apps_service_hint">音楽再生など、Android が記録したフォアグラウンドサービスの実行時間です。</string>
+    <string name="apps_storage_hint">期間にかかわらず、アプリとそのデータが現在使用している容量です。「–」は不明を示します。</string>
+    <string name="apps_interruptions_hint">音や振動などで Android が割り込みとして記録した通知です。</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hist_zoom_title">Gewählter Zeitraum</string>
+    <string name="hist_zoom_hint">Ziehe an den Enden, um einen Zeitraum genauer anzusehen.</string>
+    <string name="hist_zoom_reset">Alles zeigen</string>
+    <string name="hist_zoom_empty">Keine Messwerte in diesem Zeitraum. Ziehe die Regler weiter auseinander.</string>
+    <string name="hist_zoom_battery">Akkustand</string>
+    <string name="hist_zoom_levels">%1$s → %2$s</string>
+    <string name="hist_zoom_top">Am häufigsten im Bild</string>
+    <string name="hist_zoom_hot">Höchste Akkutemperatur</string>
+    <string name="hist_zoom_gaps">Zeit ohne Messung</string>
+    <string name="hist_zoom_basis">Der erste und letzte Akkustand berücksichtigen auch das Laden. Die Zeiten sind aus Minutenwerten geschätzt. Messlücken zählen nicht mit.</string>
+    <string name="hist_zoom_days">Summen nach Kalendertagen · %1$s</string>
+    <string name="hist_zoom_chart">Tippe oder ziehe im Diagramm, um den Messwert und die geöffnete App zu sehen. Bei Lücken fehlen Messwerte, etwa weil das Handy geschlafen hat.</string>
+</resources>

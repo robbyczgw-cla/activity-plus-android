@@ -6,6 +6,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DrainTrackerTest {
+    @Test fun failedWriteRestoresBothTheOldAndTheNewReadings() {
+        val t = DrainTracker()
+        t.onTick(0, true, true, -3600.0, "maps")
+        t.onTick(5_000, true, true, -3600.0, "maps")
+        val pending = t.drainByDay()
+        t.onTick(10_000, true, true, -3600.0, "maps")
+        t.restore(pending)
+        assertEquals(mapOf("maps" to (10.0 to 10.0)), t.drain())
+        assertTrue(t.drain().isEmpty())
+    }
+
     @Test fun screenOffEnergyIsSplitAtLocalMidnight() {
         val previous = java.util.TimeZone.getDefault()
         try {

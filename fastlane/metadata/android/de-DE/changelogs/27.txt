@@ -1,0 +1,6 @@
+• Entscheide beim ersten Start, ob Activity+ im Hintergrund aufzeichnet
+• Finde Werkzeuge in der Übersicht mit Suchbegriffen wie Hitze, Kabel oder Export
+• Prüfe im Akkuplaner, ob die Ladung bis zur Wunschzeit mit Reserve reicht
+• Tageswerte in der Übersicht, App-Suche, Favoriten und Vergleich der Hintergrunddaten
+• Wähle im Verlauf einen Zeitraum für Akkustand, Bildschirmzeit, höchste Temperatur und Messlücken
+• Weniger Abfragen im Hintergrund, gebündelte Schreibvorgänge

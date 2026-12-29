@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_screen">今日の画面時間</string>
+    <string name="today_data">今日の通信量</string>
+    <string name="today_access">アプリ別の使用状況を見る</string>
+    <string name="today_check">システム診断</string>
+    <string name="today_quiet">タップして詳しい診断結果を表示します。</string>
+    <string name="today_paused">バックグラウンド記録はオフです。</string>
+</resources>

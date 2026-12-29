@@ -1,0 +1,6 @@
+• Choose whether to record in the background on first start
+• Find tools from Overview by typing words like heat, cable or export
+• Check if your battery will last until a chosen time with charge to spare
+• See today's data and screen time, search apps, save favorites and compare background data
+• Zoom in on any part of History to see battery level, screen time, peak temperature and gaps
+• Fewer background checks and batched history writes

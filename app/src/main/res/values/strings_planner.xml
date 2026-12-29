@@ -1,0 +1,12 @@
+<resources>
+    <string name="planner_title">Battery planner</string>
+    <string name="planner_until">Will it last until %1$s?</string>
+    <string name="planner_reserve">Keep this much in reserve</string>
+    <string name="planner_empty">The battery may run out by then</string>
+    <string name="planner_enough">About %1$s left · reserve covered</string>
+    <string name="planner_low">About %1$s left · below reserve</string>
+    <string name="planner_pattern">Based on your usual use at these hours.</string>
+    <string name="planner_current">Rough estimate if the current drain continues.</string>
+    <string name="planner_charge">Charge to keep this reserve.</string>
+    <string name="planner_budget">To keep your reserve, average no more than %1$s.</string>
+</resources>

@@ -16,6 +16,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,7 +57,6 @@ import xyz.activityplus.android.R
 import xyz.activityplus.android.core.ChartText
 import xyz.activityplus.android.core.Format
 import xyz.activityplus.android.core.HistoryEvents
-import xyz.activityplus.android.data.HistoryStore
 import xyz.activityplus.android.data.Settings
 import xyz.activityplus.android.ui.AppIcon
 import xyz.activityplus.android.ui.app
@@ -64,13 +68,14 @@ import xyz.activityplus.android.ui.components.rememberChartWords
 import xyz.activityplus.android.ui.Loaded
 import xyz.activityplus.android.ui.rememberLoaded
 import xyz.activityplus.android.ui.rememberLoadedResult
+import xyz.activityplus.android.ui.rememberResumes
 import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.theme.LocalSurfaces
 import xyz.activityplus.android.ui.theme.Metric
 import java.text.DateFormat
 import java.util.Date
-import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 import xyz.activityplus.android.ui.theme.forGraphic
 
 enum class HistoryMetric(val color: Color) {
@@ -80,15 +85,13 @@ enum class HistoryMetric(val color: Color) {
 
 enum class HistoryRange(val hours: Int) { H12(12), H24(24), D7(24 * 7), D30(24 * 30) }
 
-/** A downsampled point: average value and the app on screen most of that time. */
-private data class Bucket(val start: Long, val value: Double?, val app: String?, val charging: Boolean)
-
 @Composable
-fun HistoryScreen(onPro: () -> Unit = {}) {
+fun HistoryScreen(onPro: () -> Unit = {}, initialMetric: HistoryMetric = HistoryMetric.POWER) {
     val settings = rememberSettings()
-    var metric by rememberSaveable { mutableStateOf(HistoryMetric.POWER) }
+    var metric by rememberSaveable { mutableStateOf(initialMetric) }
     var range by rememberSaveable { mutableStateOf(HistoryRange.H24) }
-    val now = remember(range) { System.currentTimeMillis() }
+    var refresh by remember { mutableIntStateOf(0) }
+    val now = remember(range, refresh, rememberResumes()) { System.currentTimeMillis() }
     val from = now - range.hours * 3_600_000L
     val loaded = rememberLoadedResult(range, now) { app.history.samples(from, now) }
     val rows = loaded.valueOrNull
@@ -97,14 +100,40 @@ fun HistoryScreen(onPro: () -> Unit = {}) {
     }
     val energy = energyLoaded.valueOrNull
     val context = LocalContext.current
-    val events = rememberLoaded(range, now) { loadHistoryEvents(context, from, now) }
-    // Here, not in the chart: a row of the event list below selects a point too.
-    var selected by remember(rows, metric) { mutableStateOf<Int?>(null) }
+    val allEvents = rememberLoaded(range, now) { loadHistoryEvents(context, from, now) }
     // A young history fills the chart instead of hiding at its right edge.
-    val chartFrom = rows?.takeIf { it.size >= 2 }?.let { maxOf(from, it.first().ts) }
+    val whole = rows?.takeIf { it.size >= 2 }?.let {
+        HistorySpan(it.first().ts / HistorySpan.MINUTE * HistorySpan.MINUTE, now / HistorySpan.MINUTE * HistorySpan.MINUTE)
+    }
+    var zoomStart by rememberSaveable(range) { mutableStateOf<Long?>(null) }
+    var zoomEnd by rememberSaveable(range) { mutableStateOf<Long?>(null) }
+    val zoom = whole?.let {
+        val start = maxOf(zoomStart ?: it.first, it.first)
+        val end = minOf(zoomEnd ?: it.last, it.last)
+        if (start >= end) it else HistorySpan(start, end)
+    }
+    // Keep the previous chart in place for the brief time it takes to bin up to 43,200 rows on IO.
+    val result = if (rows != null && zoom != null) {
+        rememberLoadedResult(rows, refresh = zoom to metric) { HistorySlice.read(rows, zoom, metric) }
+    } else null
+    val slice = result?.valueOrNull
+    val span = slice?.span
+    val events = remember(allEvents, span, whole) {
+        if (span == null || span == whole) allEvents
+        else allEvents?.copy(events = allEvents.events.filter { it.time in span })
+    }
+    // Here, not in the chart: a row of the event list below selects a point too.
+    var selected by remember(slice) { mutableStateOf<Int?>(null) }
     val withDate = range.hours > 12
 
-    Screen(title = stringResource(R.string.tab_history), subtitle = stringResource(R.string.history_subtitle)) {
+    Screen(
+        title = stringResource(R.string.tab_history), subtitle = stringResource(R.string.history_subtitle),
+        action = {
+            IconButton(onClick = { refresh++ }, enabled = loaded !is Loaded.Loading) {
+                Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.sl_refresh))
+            }
+        },
+    ) {
         item {
             Column {
                 Segmented(HistoryRange.entries, range, { rangeLabel(it) }) { range = it }
@@ -118,27 +147,40 @@ fun HistoryScreen(onPro: () -> Unit = {}) {
                     LoadNote(loaded)
                 } else if (rows.size < 2) {
                     Note(stringResource(R.string.history_empty))
-                } else if (chartFrom != null) {
-                    Chart(rows, chartFrom, now, metric, settings, rangeLabel(range), events?.events.orEmpty(), withDate, selected) { selected = it }
+                } else if (slice != null && whole != null && zoom != null) {
+                    Chart(slice, settings, events?.events.orEmpty(), withDate, selected) { selected = it }
+                    if (whole.minutes > 2) {
+                        HistoryZoom(whole, zoom) {
+                            zoomStart = it.first.takeUnless { t -> t == whole.first }
+                            zoomEnd = it.last.takeUnless { t -> t == whole.last }
+                        }
+                    }
+                } else if (result != null) {
+                    LoadNote(result)
                 }
             }
         }
+        if (slice != null) item { HistorySummary(slice, settings.fahrenheit) }
         item {
             // Inside the page: Screen provides the scroll to its own items.
             val scrollTo = LocalScreenScroll.current
-            HistoryEventsCard(events, chartFrom, withDate, onPro = onPro, onSelect = { e ->
-                if (chartFrom != null) {
-                    selected = HistoryEvents.bucketOf(e.time, chartFrom, now, HistoryEvents.bucketCount(chartFrom, now))
+            HistoryEventsCard(events, span?.first, withDate, onPro = onPro, onSelect = { e ->
+                if (span != null) {
+                    selected = HistoryEvents.bucketOf(e.time, span.first, span.until, span.count)
                     // Item 0 is the page title, 1 the chips, 2 the chart.
                     scrollTo?.invoke(2)
                 }
             })
         }
         // Not while it loads: the card would flash its note at every change of the range.
-        if (energy != null || energyLoaded is Loaded.Failed) {
+        // Per-app energy is stored only by calendar day and cannot follow an intra-day zoom.
+        if (span == whole && (energy != null || energyLoaded is Loaded.Failed)) {
             item {
                 Card {
-                    CardHeader(stringResource(R.string.history_drain_title), Metric.Energy, caption = rangeLabel(range))
+                    CardHeader(stringResource(R.string.history_drain_title), Metric.Energy)
+                    val day = DateFormat.getDateInstance(DateFormat.SHORT)
+                    val dates = listOf(day.format(Date(from)), day.format(Date(now))).distinct().joinToString(" – ")
+                    Note(stringResource(R.string.hist_zoom_days, dates), Modifier.padding(top = 4.dp))
                     Spacer(Modifier.height(8.dp))
                     if (energy == null) {
                         LoadNote(energyLoaded)
@@ -151,7 +193,8 @@ fun HistoryScreen(onPro: () -> Unit = {}) {
                             AppIcon(e.pkg, 28.dp)
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(appName(context, e.pkg, emptyMap()), maxLines = 1, style = MaterialTheme.typography.bodyLarge)
+                                val label = rememberLoaded(context, e.pkg) { appName(context, e.pkg, emptyMap()) }
+                                Text(label ?: e.pkg, maxLines = 1, style = MaterialTheme.typography.bodyLarge)
                                 Spacer(Modifier.height(3.dp))
                                 Meter(e.mwh / total, Metric.Energy, height = 4.dp)
                             }
@@ -162,7 +205,7 @@ fun HistoryScreen(onPro: () -> Unit = {}) {
                 }
             }
         }
-        item { Note(stringResource(R.string.history_note), Modifier.padding(horizontal = 4.dp)) }
+        item { Note(stringResource(R.string.hist_zoom_chart), Modifier.padding(horizontal = 4.dp)) }
     }
 }
 
@@ -188,15 +231,6 @@ private fun metricLabel(m: HistoryMetric) = stringResource(
     }
 )
 
-private fun valueOf(r: HistoryStore.Row, m: HistoryMetric): Double? = when (m) {
-    HistoryMetric.LEVEL -> r.level
-    HistoryMetric.POWER -> r.powerMw?.let { abs(it) }
-    HistoryMetric.TEMPERATURE -> r.tempC
-    HistoryMetric.MEMORY -> r.memUsed
-    HistoryMetric.NETWORK -> r.rxBps + r.txBps
-    HistoryMetric.CLOCK -> r.clock
-}
-
 private fun format(v: Double, m: HistoryMetric, s: Settings): String = when (m) {
     HistoryMetric.LEVEL, HistoryMetric.MEMORY, HistoryMetric.CLOCK -> Format.percent(v)
     HistoryMetric.POWER -> Format.watts(v).toString()
@@ -204,34 +238,22 @@ private fun format(v: Double, m: HistoryMetric, s: Settings): String = when (m) 
     HistoryMetric.NETWORK -> Format.rate(v, s.bits).toString()
 }
 
-private fun buckets(rows: List<HistoryStore.Row>, from: Long, to: Long, m: HistoryMetric, count: Int): List<Bucket> {
-    val width = (to - from).toDouble() / count
-    val groups = rows.groupBy { HistoryEvents.bucketOf(it.ts, from, to, count) }
-    return (0 until count).map { i ->
-        val g = groups[i]
-        val values = g?.mapNotNull { valueOf(it, m) }
-        Bucket(
-            start = from + (i * width).toLong(),
-            value = values?.takeIf { it.isNotEmpty() }?.average(),
-            app = g?.mapNotNull { it.fgPkg }?.groupingBy { it }?.eachCount()?.maxByOrNull { it.value }?.key,
-            charging = g?.any { it.charging } == true,
-        )
-    }
-}
-
 @Composable
 private fun Chart(
-    rows: List<HistoryStore.Row>, from: Long, to: Long, m: HistoryMetric, settings: Settings, rangeText: String,
+    slice: HistorySlice, settings: Settings,
     events: List<HistoryEvents.Event>, withDate: Boolean, selected: Int?, onSelect: (Int?) -> Unit,
 ) {
     val context = LocalContext.current
-    val count = HistoryEvents.bucketCount(from, to)
-    val data = remember(rows, m, from) { buckets(rows, from, to, m, count) }
-    val values = data.mapNotNull { it.value }
+    val m = slice.metric
+    val from = slice.span.first
+    val to = slice.span.until
+    val count = slice.span.count
+    val data = slice.points
+    val values = remember(data) { data.mapNotNull { it.value } }
     val lo = if (m == HistoryMetric.TEMPERATURE) (values.minOrNull() ?: 0.0) - 2 else 0.0
     val hi = when (m) {
         HistoryMetric.LEVEL, HistoryMetric.MEMORY, HistoryMetric.CLOCK -> 1.0
-        else -> (values.maxOrNull() ?: 1.0).let { if (it - lo < 1e-9) lo + 1 else it * 1.1 }
+        else -> (values.maxOrNull() ?: 1.0).let { if (it - lo < 1e-9) lo + 1 else it + (it - lo) * 0.1 }
     }
     val sel = selected?.let { data.getOrNull(it) }
     val muted = LocalSurfaces.current.muted
@@ -259,8 +281,8 @@ private fun Chart(
 
     // For a screen reader: what the chart shows as a whole, the inspected point with its events, and
     // actions to step through the points and the events, since touch and drag are the only other way.
-    val subject = stringResource(R.string.a11y_history_subject, metricLabel(m), rangeText)
-    val overview = ChartText.describe(subject, data.map { it.value }, { format(it, m, settings) }, rememberChartWords()) +
+    val subject = stringResource(R.string.a11y_history_subject, metricLabel(m), historyDates(slice.span))
+    val overview = ChartText.describe(subject, data.map { it.value }, { format(it, m, settings) }, rememberChartWords(), latest = false) +
         if (markers.isEmpty()) "" else ". " + pluralStringResource(R.plurals.a11y_hev_count, markers.sumOf { it.events.size }, markers.sumOf { it.events.size })
     val pointText = sel?.let {
         stringResource(
@@ -276,16 +298,24 @@ private fun Chart(
 
     // Header: the inspected point, or the range's average and peak.
     if (sel != null) {
-        Text(
-            DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(sel.start)),
-            color = muted, style = MaterialTheme.typography.bodySmall,
-        )
-        Text(sel.value?.let { format(it, m, settings) } ?: "–", style = MaterialTheme.typography.headlineLarge)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(sel.start)),
+                    color = muted, style = MaterialTheme.typography.bodySmall,
+                )
+                Text(sel.value?.let { format(it, m, settings) } ?: "–", style = MaterialTheme.typography.headlineLarge)
+            }
+            IconButton(onClick = { onSelect(null) }) {
+                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.interruption_dismiss))
+            }
+        }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 28.dp)) {
             if (sel.app != null) {
                 AppIcon(sel.app, 20.dp)
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.history_on_screen, appName(context, sel.app, emptyMap())), style = MaterialTheme.typography.bodyMedium)
+                val label = rememberLoaded(context, sel.app) { appName(context, sel.app, emptyMap()) }
+                Text(stringResource(R.string.history_on_screen, label ?: sel.app), style = MaterialTheme.typography.bodyMedium)
             } else if (sel.charging) {
                 Text(stringResource(R.string.status_charging), style = MaterialTheme.typography.bodyMedium, color = muted)
             }
@@ -305,9 +335,9 @@ private fun Chart(
         }
     } else {
         Text(stringResource(R.string.history_average), color = muted, style = MaterialTheme.typography.bodySmall)
-        Text(values.takeIf { it.isNotEmpty() }?.average()?.let { format(it, m, settings) } ?: "–", style = MaterialTheme.typography.headlineLarge)
+        Text(slice.average?.let { format(it, m, settings) } ?: "–", style = MaterialTheme.typography.headlineLarge)
         Text(
-            stringResource(R.string.history_peak, values.maxOrNull()?.let { format(it, m, settings) } ?: "–"),
+            stringResource(R.string.history_peak, slice.peak?.let { format(it, m, settings) } ?: "–"),
             color = muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.heightIn(min = 28.dp),
         )
     }
@@ -331,13 +361,13 @@ private fun Chart(
                     },
                 )
             }
-            .pointerInput(data) {
-                detectTapGestures { o -> onSelect((o.x / size.width * data.size).toInt().coerceIn(0, data.lastIndex)) }
+            .pointerInput(slice) {
+                detectTapGestures { o -> onSelect((o.x / size.width * data.lastIndex).roundToInt().coerceIn(0, data.lastIndex)) }
             }
-            .pointerInput(data) {
+            .pointerInput(slice) {
                 // Horizontal only: the chart sits in a list that scrolls, and a swipe up that starts here must scroll it.
                 detectHorizontalDragGestures { change, _ ->
-                    onSelect((change.position.x / size.width * data.size).toInt().coerceIn(0, data.lastIndex))
+                    onSelect((change.position.x / size.width * data.lastIndex).roundToInt().coerceIn(0, data.lastIndex))
                 }
             }
     ) {
@@ -348,7 +378,11 @@ private fun Chart(
         ticks.forEach { (v, _) -> drawLine(line, Offset(0f, y(v)), Offset(size.width, y(v)), strokeWidth = 1.dp.toPx()) }
         // Charging periods as a soft band, so a flat battery line reads as "plugged in".
         data.forEachIndexed { i, b ->
-            if (b.charging) drawRect(Metric.Energy.copy(alpha = 0.08f), Offset(i * stepX, 0f), androidx.compose.ui.geometry.Size(minOf(stepX, size.width - i * stepX), plotH))
+            if (b.charging) {
+                val left = maxOf(0f, (i - 0.5f) * stepX)
+                val right = minOf(size.width, (i + 0.5f) * stepX)
+                drawRect(Metric.Energy.copy(alpha = 0.08f), Offset(left, 0f), androidx.compose.ui.geometry.Size(right - left, plotH))
+            }
         }
         val path = Path()
         val fill = Path()
@@ -373,6 +407,12 @@ private fun Chart(
         if (open) { fill.lineTo(lastX, plotH); fill.lineTo(startX, plotH); fill.close() }
         drawPath(fill, Brush.verticalGradient(listOf(stroke.copy(alpha = 0.28f), stroke.copy(alpha = 0f)), endY = plotH))
         drawPath(path, stroke, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        // A single minute between two gaps is still a reading. There is no line segment to draw.
+        data.forEachIndexed { i, b ->
+            if (b.value != null && data.getOrNull(i - 1)?.value == null && data.getOrNull(i + 1)?.value == null) {
+                drawCircle(stroke, 2.5.dp.toPx(), Offset(i * stepX, y(b.value)))
+            }
+        }
         // The scale, on top of the curve's fill so it stays readable where the values are high.
         // Each on a little of the card's colour: a curve running through the digits made them unreadable.
         ticks.forEach { (v, text) ->
@@ -386,7 +426,7 @@ private fun Chart(
         selected?.let { i ->
             val x = i * stepX
             drawLine(muted, Offset(x, 0f), Offset(x, plotH), strokeWidth = 1.5f)
-            data[i].value?.let { 
+            data[i].value?.let {
                 drawCircle(cardColor, 6.dp.toPx(), Offset(x, y(it)))
                 drawCircle(stroke, 4.dp.toPx(), Offset(x, y(it)))
             }
@@ -407,7 +447,7 @@ private fun Chart(
         val fmt = if (to - from > 2 * DAY) DateFormat.getDateInstance(DateFormat.SHORT) else DateFormat.getTimeInstance(DateFormat.SHORT)
         Text(fmt.format(Date(from)), color = muted, style = MaterialTheme.typography.labelSmall)
         Spacer(Modifier.weight(1f))
-        Text(stringResource(R.string.history_now), color = muted, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium)
+        Text(fmt.format(Date(slice.span.last)), color = muted, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium)
     }
 }
 

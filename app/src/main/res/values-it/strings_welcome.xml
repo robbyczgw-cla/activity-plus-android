@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_intro">Controlla subito il livello della batteria, la temperatura e lo spazio di archiviazione, anche senza autorizzazioni.</string>
+    <string name="welcome_record">Registra in background</string>
+    <string name="welcome_record_on">Conserva fino a 30 giorni di cronologia su questo telefono, anche quando Activity+ è chiusa.</string>
+    <string name="welcome_record_off">I valori in tempo reale restano visibili. La cronologia minuto per minuto e gli avvisi sono in pausa.</string>
+    <string name="welcome_optional">Autorizzazioni facoltative</string>
+    <string name="welcome_usage">Activity+ vede quale app è in primo piano e confronta tempo sullo schermo, dati e spazio usato da ogni app.</string>
+    <string name="welcome_granted">Consentito</string>
+</resources>

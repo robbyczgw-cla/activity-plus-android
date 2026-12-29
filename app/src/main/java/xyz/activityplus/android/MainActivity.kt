@@ -47,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +59,8 @@ import xyz.activityplus.android.service.MonitorService
 import xyz.activityplus.android.ui.components.NavLabel
 import xyz.activityplus.android.ui.rememberSettings
 import xyz.activityplus.android.ui.screens.AppsScreen
+import xyz.activityplus.android.ui.screens.AppSort
+import xyz.activityplus.android.ui.screens.HistoryMetric
 import xyz.activityplus.android.ui.screens.BatteryScreen
 import xyz.activityplus.android.ui.screens.DiagnosisScreen
 import xyz.activityplus.android.ui.screens.HardwareScreen
@@ -134,6 +137,10 @@ class MainActivity : ComponentActivity() {
 private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRequestHandled: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(startTab) }
     var showSettings by rememberSaveable { mutableStateOf(startSettings) }
+    // Retain small UI state (scroll position, search, filters) without keeping off-screen
+    // samplers and loaders alive. Explicit shortcuts always start at the requested destination.
+    val pages = rememberSaveableStateHolder()
+    var jumpTo by rememberSaveable { mutableStateOf<String?>(null) }
     // Back stack of previous places ("SETTINGS" or a Tab name) so Back returns where the user came from.
     var history by rememberSaveable { mutableStateOf(emptyList<String>()) }
 
@@ -145,6 +152,8 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
     fun openTab(target: Tab) {
         if (!showSettings && target == tab) return
         pushCurrent()
+        jumpTo = null
+        pages.removeState(target.name)
         tab = target
         showSettings = false
     }
@@ -152,16 +161,25 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
     fun openSettings() {
         if (showSettings) return
         pushCurrent()
+        jumpTo = null
+        pages.removeState("SETTINGS")
         showSettings = true
     }
 
+    fun openTool(target: Tab?, key: String) {
+        if (target == null) openSettings() else openTab(target)
+        jumpTo = key
+    }
+
     fun selectTopTab(target: Tab) {
+        jumpTo = null
         history = emptyList()
         tab = target
         showSettings = false
     }
 
     fun goBack() {
+        jumpTo = null
         val prev = history.lastOrNull()
         if (prev != null) {
             history = history.dropLast(1)
@@ -187,6 +205,8 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
             history = emptyList()
+            pages.removeState(requestedTab.name)
+            jumpTo = null
             tab = requestedTab
             showSettings = false
             onRequestHandled()
@@ -195,12 +215,15 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
     BackHandler(enabled = showSettings || history.isNotEmpty() || tab != Tab.OVERVIEW) { goBack() }
 
     if (showSettings) {
-        SettingsScreen(
-            onBack = { goBack() },
-            onWeekly = { openTab(Tab.WEEKLY) },
-            onGrantSetup = { openTab(Tab.GRANT_SETUP) },
-            onSelfTest = { openTab(Tab.SELFTEST) },
-        )
+        pages.SaveableStateProvider("SETTINGS") {
+            SettingsScreen(
+                onBack = { goBack() },
+                onWeekly = { openTab(Tab.WEEKLY) },
+                onGrantSetup = { openTab(Tab.GRANT_SETUP) },
+                onSelfTest = { openTab(Tab.SELFTEST) },
+                jumpTo = jumpTo,
+            )
+        }
         return
     }
     val surfaces = LocalSurfaces.current
@@ -212,20 +235,31 @@ private fun Main(startTab: Tab, startSettings: Boolean, requestedTab: Tab?, onRe
         Triple(Tab.HARDWARE, Icons.Outlined.DeveloperBoard, R.string.tab_hardware),
     )
     val content: @Composable () -> Unit = {
-        when (tab) {
-            Tab.OVERVIEW -> OverviewScreen(onOpen = ::openTab, onSettings = ::openSettings)
-            Tab.APPS -> AppsScreen(onPro = { openTab(Tab.PRO) }, onSettings = ::openSettings)
-            Tab.BATTERY -> BatteryScreen(onPro = { openTab(Tab.PRO) }, onSelfCost = ::openSettings, onOpen = ::openTab)
-            Tab.HISTORY -> HistoryScreen(onPro = { openTab(Tab.PRO) })
-            Tab.HARDWARE -> HardwareScreen(onOpen = ::openTab)
-            Tab.DIAGNOSIS -> DiagnosisScreen(onOpen = ::openTab)
-            Tab.PRO -> ProScreen(onGrantSetup = { openTab(Tab.GRANT_SETUP) }, onSelfTest = { openTab(Tab.SELFTEST) })
-            Tab.GRANT_SETUP -> GrantSetupScreen()
-            Tab.SELFTEST -> SelfTestScreen()
-            Tab.STORAGE -> StorageScreen()
-            Tab.WEEKLY -> WeeklyReportScreen()
-            Tab.MEDIA -> MediaScreen()
-            Tab.SENSORS -> SensorLogScreen(onPro = { openTab(Tab.PRO) })
+        pages.SaveableStateProvider(tab.name) {
+            when (tab) {
+                Tab.OVERVIEW -> OverviewScreen(onOpen = ::openTab, onSettings = ::openSettings, onTool = ::openTool)
+                Tab.APPS -> AppsScreen(
+                    onPro = { openTab(Tab.PRO) }, onSettings = ::openSettings,
+                    initialSort = AppSort.entries.find { it.name == jumpTo } ?: AppSort.BATTERY,
+                )
+                Tab.BATTERY -> BatteryScreen(
+                    onPro = { openTab(Tab.PRO) }, onSelfCost = { openTool(null, "own") },
+                    onOpen = ::openTab, jumpTo = jumpTo,
+                )
+                Tab.HISTORY -> HistoryScreen(
+                    onPro = { openTab(Tab.PRO) },
+                    initialMetric = HistoryMetric.entries.find { it.name == jumpTo } ?: HistoryMetric.POWER,
+                )
+                Tab.HARDWARE -> HardwareScreen(onOpen = ::openTab, jumpTo = jumpTo)
+                Tab.DIAGNOSIS -> DiagnosisScreen(onOpen = ::openTab)
+                Tab.PRO -> ProScreen(onGrantSetup = { openTab(Tab.GRANT_SETUP) }, onSelfTest = { openTab(Tab.SELFTEST) })
+                Tab.GRANT_SETUP -> GrantSetupScreen()
+                Tab.SELFTEST -> SelfTestScreen()
+                Tab.STORAGE -> StorageScreen(jumpTo = jumpTo)
+                Tab.WEEKLY -> WeeklyReportScreen()
+                Tab.MEDIA -> MediaScreen()
+                Tab.SENSORS -> SensorLogScreen(onPro = { openTab(Tab.PRO) })
+            }
         }
     }
 

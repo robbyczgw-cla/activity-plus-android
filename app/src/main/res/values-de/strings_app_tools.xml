@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_search">Name oder Paketname</string>
+    <string name="apps_clear_search">Suche löschen</string>
+    <string name="apps_favorites_only">Nur Favoriten</string>
+    <string name="apps_favorite">Favorit</string>
+    <string name="apps_no_favorites">Tippe neben der Suche auf den Stern, um alle Apps zu sehen. Öffne eine App und tippe in den Details auf den Stern, um sie zu deinen Favoriten hinzuzufügen.</string>
+    <string name="apps_no_matches">Keine Treffer. Prüfe den Namen oder den Favoritenfilter.</string>
+    <string name="apps_no_activity">Für diesen Zeitraum ist keine Aktivität erfasst. Über die Suche findest du auch ungenutzte Apps.</string>
+    <string name="apps_show_all">Alle anzeigen (%d)</string>
+    <string name="apps_show_top">Nur die ersten %d anzeigen</string>
+    <string name="apps_service">Laufzeit der Dienste</string>
+    <string name="apps_background_data">Hintergrunddaten</string>
+    <string name="apps_data_total">%s Daten insgesamt</string>
+    <string name="apps_battery_hint">So viel Energie brauchte das Handy, während die App sichtbar war. Ein Strich bedeutet, dass die Messung fehlt.</string>
+    <string name="apps_screen_hint">So lange war die jeweilige App auf dem Bildschirm.</string>
+    <string name="apps_data_hint">Über WLAN und Mobilfunk gesendete und empfangene Daten.</string>
+    <string name="apps_mobile_hint">Über das Mobilfunknetz gesendete und empfangene Daten.</string>
+    <string name="apps_background_data_hint">WLAN- und Mobilfunkdaten, die Android dem Hintergrund zuordnet.</string>
+    <string name="apps_service_hint">So lange lief laut Android ein Vordergrunddienst, etwa für Musik.</string>
+    <string name="apps_storage_hint">Aktueller Speicherplatz für App und Daten, unabhängig vom Zeitraum. Ein Strich bedeutet, dass die Angabe fehlt.</string>
+    <string name="apps_interruptions_hint">Benachrichtigungen, die Android als Unterbrechung zählt, etwa durch Ton oder Vibration.</string>
+</resources>

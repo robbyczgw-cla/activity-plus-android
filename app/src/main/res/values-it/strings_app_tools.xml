@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_search">Nome o pacchetto</string>
+    <string name="apps_clear_search">Cancella ricerca</string>
+    <string name="apps_favorites_only">Solo preferite</string>
+    <string name="apps_favorite">Preferita</string>
+    <string name="apps_no_favorites">Tocca la stella accanto alla ricerca per vedere tutte le app. Apri i dettagli di un’app e tocca la stella per aggiungerla alle preferite.</string>
+    <string name="apps_no_matches">Nessun risultato. Controlla il nome o il filtro delle preferite.</string>
+    <string name="apps_no_activity">Nessuna attività registrata in questo periodo. Puoi cercare anche le app inutilizzate.</string>
+    <string name="apps_show_all">Mostra tutte (%d)</string>
+    <string name="apps_show_top">Mostra le prime %d</string>
+    <string name="apps_service">Durata dei servizi</string>
+    <string name="apps_background_data">Dati in background</string>
+    <string name="apps_data_total">%s di dati totali</string>
+    <string name="apps_battery_hint">Energia usata dal telefono con ciascuna app sullo schermo. Un trattino indica che manca la misura.</string>
+    <string name="apps_screen_hint">Tempo di visualizzazione di ogni app.</string>
+    <string name="apps_data_hint">Dati inviati e ricevuti tramite Wi-Fi e rete mobile.</string>
+    <string name="apps_mobile_hint">Dati inviati e ricevuti tramite rete mobile.</string>
+    <string name="apps_background_data_hint">Dati Wi-Fi e mobili che Android attribuisce al traffico in background.</string>
+    <string name="apps_service_hint">Durata dei servizi in primo piano rilevata da Android, ad esempio per la musica.</string>
+    <string name="apps_storage_hint">Spazio occupato ora da ogni app e dai suoi dati, indipendentemente dal periodo. Un trattino indica un dato mancante.</string>
+    <string name="apps_interruptions_hint">Notifiche che Android considera interruzioni, ad esempio con suono o vibrazione.</string>
+</resources>

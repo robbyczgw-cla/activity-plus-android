@@ -80,6 +80,14 @@ class DrainTracker(private val maxTickSeconds: Double = 30.0) {
         return out
     }
 
+    /** A failed minute transaction rolled back. Retain any measurements taken during the write too. */
+    @Synchronized
+    fun restore(measured: Map<String, Map<String, Pair<Double, Double>>>) {
+        for ((day, values) in measured) {
+            for ((pkg, value) in values) add(day, pkg, value.first, value.second)
+        }
+    }
+
     /** Combined totals, for callers that do not need the day breakdown. */
     @Synchronized
     fun drain(): Map<String, Pair<Double, Double>> {

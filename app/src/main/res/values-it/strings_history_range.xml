@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hist_zoom_title">Periodo selezionato</string>
+    <string name="hist_zoom_hint">Trascina le estremità per esaminare un periodo in dettaglio.</string>
+    <string name="hist_zoom_reset">Mostra tutto</string>
+    <string name="hist_zoom_empty">Nessuna misurazione in questo periodo. Allontana i cursori per ampliarlo.</string>
+    <string name="hist_zoom_battery">Livello batteria</string>
+    <string name="hist_zoom_levels">%1$s → %2$s</string>
+    <string name="hist_zoom_top">Più spesso sullo schermo</string>
+    <string name="hist_zoom_hot">Temperatura massima della batteria</string>
+    <string name="hist_zoom_gaps">Tempo senza misurazioni</string>
+    <string name="hist_zoom_basis">Il primo e l’ultimo livello della batteria includono le ricariche. Le durate sono stime basate su misurazioni al minuto, esclusi i periodi senza dati.</string>
+    <string name="hist_zoom_days">Totali per giorno di calendario · %1$s</string>
+    <string name="hist_zoom_chart">Tocca il grafico o trascina il dito per vedere il valore e l’app sullo schermo. Gli spazi vuoti indicano misurazioni mancanti, ad esempio durante la sospensione.</string>
+</resources>

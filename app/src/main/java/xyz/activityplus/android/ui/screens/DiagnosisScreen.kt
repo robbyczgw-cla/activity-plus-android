@@ -57,6 +57,7 @@ fun DiagnosisScreen(onOpen: (Tab) -> Unit = {}) {
     // The check waits for the first live sample, then uses today's per-app data.
     val ready = rememberLive().first != null
     val loaded = rememberLoadedResult(access, run, ready) {
+        if (!ready) return@rememberLoadedResult null
         val data = loadApps(1, withStorage = true)
         val snapshot = app.monitor.latest.value ?: return@rememberLoadedResult null
         loadSchedule(context) // fresh alarms for the Doze alarm finding; the grant only, never Shizuku

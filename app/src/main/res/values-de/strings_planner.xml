@@ -1,0 +1,12 @@
+<resources>
+    <string name="planner_title">Akkuplaner</string>
+    <string name="planner_until">Reicht der Akku bis %1$s?</string>
+    <string name="planner_reserve">Gewünschte Reserve</string>
+    <string name="planner_empty">Bis dahin könnte der Akku leer sein</string>
+    <string name="planner_enough">Etwa %1$s übrig · Reserve reicht</string>
+    <string name="planner_low">Etwa %1$s übrig · unter der Reserve</string>
+    <string name="planner_pattern">Geschätzt nach deiner üblichen Nutzung zu diesen Uhrzeiten.</string>
+    <string name="planner_current">Grobe Schätzung bei gleichbleibendem Verbrauch.</string>
+    <string name="planner_charge">Lade nach, um diese Reserve zu halten.</string>
+    <string name="planner_budget">Für die Reserve darfst du im Schnitt höchstens %1$s verbrauchen.</string>
+</resources>

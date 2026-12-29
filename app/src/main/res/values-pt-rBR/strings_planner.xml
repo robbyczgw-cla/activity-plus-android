@@ -1,0 +1,12 @@
+<resources>
+    <string name="planner_title">Plano de bateria</string>
+    <string name="planner_until">A bateria dura até %1$s?</string>
+    <string name="planner_reserve">Reserva desejada</string>
+    <string name="planner_empty">A bateria pode acabar até lá</string>
+    <string name="planner_enough">Cerca de %1$s restantes · reserva suficiente</string>
+    <string name="planner_low">Cerca de %1$s restantes · abaixo da reserva</string>
+    <string name="planner_pattern">Com base no seu uso habitual nesses horários.</string>
+    <string name="planner_current">Estimativa aproximada se o consumo atual continuar.</string>
+    <string name="planner_charge">Recarregue para manter essa reserva.</string>
+    <string name="planner_budget">Para manter a reserva, limite o consumo médio a %1$s.</string>
+</resources>

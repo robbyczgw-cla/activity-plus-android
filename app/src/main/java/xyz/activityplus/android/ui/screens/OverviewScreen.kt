@@ -10,7 +10,13 @@ import androidx.compose.material.icons.outlined.WarningAmber
 import android.content.Context
 import android.content.Intent
 import android.net.VpnService
-import android.os.Build
+import android.text.format.DateUtils
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.runtime.saveable.rememberSaveable
+import xyz.activityplus.android.ui.Actions
+import xyz.activityplus.android.ui.components.LinkCard
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,7 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import xyz.activityplus.android.ui.rememberReportMinute
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,8 +50,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-import androidx.compose.runtime.LaunchedEffect
 import xyz.activityplus.android.ActivityPlusApp
 import xyz.activityplus.android.R
 import xyz.activityplus.android.Tab
@@ -85,21 +89,19 @@ import xyz.activityplus.android.ui.theme.Metric
 import kotlin.math.abs
 
 @Composable
-fun OverviewScreen(onOpen: (Tab) -> Unit, onSettings: () -> Unit) {
+fun OverviewScreen(onOpen: (Tab) -> Unit, onSettings: () -> Unit, onTool: (Tab?, String) -> Unit) {
+    var searching by rememberSaveable { mutableStateOf(false) }
+    if (searching) ToolFinder(onOpen, onSettings, onDismiss = { searching = false }, onTool = onTool)
     val context = LocalContext.current
     val (s, series) = rememberLive()
     val settings = rememberSettings()
     val access = rememberUsageAccess()
     // Reload the per-app part once a minute; the live cards update every tick.
-    val minute = remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(60_000); minute.intValue++
-        }
-    }
-    val dataResult = rememberLoadedResult(access, refresh = minute.intValue) { loadApps(1, withStorage = false) }
+    val minute = rememberReportMinute()
+    val dataResult = rememberLoadedResult(access, refresh = minute) { loadApps(1, withStorage = false) }
     val data = dataResult.valueOrNull
-    val findings = rememberFindings(s, data, minute.intValue)
+    val check = if (dataResult is Loaded.Failed) Loaded.Failed else rememberFindings(s, data, minute)
+    val findings = check.valueOrNull.orEmpty()
     // Reloaded on every return: the user may have just allowed unrestricted battery.
     val resumes = rememberResumes()
     val interruption = rememberLoaded(refresh = resumes) { loadInterruption(context) }
@@ -118,9 +120,17 @@ fun OverviewScreen(onOpen: (Tab) -> Unit, onSettings: () -> Unit) {
 
     Screen(
         title = stringResource(R.string.app_name),
-        subtitle = s?.let { stringResource(R.string.overview_subtitle, Build.MODEL, Format.duration(it.uptimeSeconds)) },
+        subtitle = remember(context, minute) {
+            DateUtils.formatDateTime(
+                context, System.currentTimeMillis(),
+                DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_YEAR,
+            )
+        },
         action = {
             Row {
+                IconButton(onClick = { searching = true }) {
+                    Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.find_tools))
+                }
                 ShareReportIconButton()
                 IconButton(onClick = onSettings) {
                     Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings))
@@ -128,8 +138,13 @@ fun OverviewScreen(onOpen: (Tab) -> Unit, onSettings: () -> Unit) {
             }
         },
     ) {
-        if (!access) item { UsageAccessCard() }
-        item { Verdict(findings, data, settings.fahrenheit, onOpen) }
+        item(key = "check", fullWidth = true) { Verdict(check, data, settings.fahrenheit, settings.live, onOpen) }
+        if (!access) item(key = "access", fullWidth = true) {
+            LinkCard(Icons.Outlined.Apps, Metric.Cpu, stringResource(R.string.today_access),
+                stringResource(R.string.access_button)) { Actions.usageAccess(context) }
+        } else if (data != null && data.apps.isNotEmpty()) item(key = "today", fullWidth = true) {
+            TodayStrip(data) { onTool(Tab.APPS, it.name) }
+        }
         if (interruption != null && !dismissed) item {
             InterruptionCard(interruption) {
                 app.prefs.setInterruptionDismissed(System.currentTimeMillis())
@@ -145,17 +160,23 @@ fun OverviewScreen(onOpen: (Tab) -> Unit, onSettings: () -> Unit) {
         item {
             CardRow(
                 { BatteryCard(s, series, settings.fahrenheit) { onOpen(Tab.BATTERY) } },
-                { MemoryCard(s, series) { onOpen(Tab.HISTORY) } },
+                { MemoryCard(s, series) { onTool(Tab.HISTORY, HistoryMetric.MEMORY.name) } },
             )
         }
         item {
             CardRow(
-                { NetworkCard(s, series, settings.bits) { onOpen(Tab.HISTORY) } },
+                { NetworkCard(s, series, settings.bits) { onTool(Tab.HISTORY, HistoryMetric.NETWORK.name) } },
                 { StorageCard(s) { onOpen(Tab.STORAGE) } },
             )
         }
-        if (dataResult is Loaded.Failed) item { Note(stringResource(R.string.fix063_read_failed)) }
-        if (data != null) item { WorthALookCard(worthALook, settings.fahrenheit) { onOpen(it.tab()) } }
+        if (worthALook.isNotEmpty()) item {
+            WorthALookCard(worthALook, settings.fahrenheit) {
+                when (it) {
+                    is Glance.Target.OnScreen -> onTool(Tab.BATTERY, it.card.key)
+                    is Glance.Target.Page -> onOpen(it.page.tab())
+                }
+            }
+        }
         // Entry rows to the pages that are not in the navigation bar; each says what is behind it.
         item {
             EntryCard(
@@ -222,12 +243,22 @@ private fun verdictFinding(findings: List<Diagnosis.Finding>): Diagnosis.Finding
         ?: findings.firstOrNull { it.kind == Diagnosis.Kind.TOP_DRAIN_APP }
 
 @Composable
-private fun Verdict(findings: List<Diagnosis.Finding>, data: AppsData?, fahrenheit: Boolean, onOpen: (Tab) -> Unit) {
+internal fun Verdict(
+    check: Loaded<List<Diagnosis.Finding>>, data: AppsData?, fahrenheit: Boolean, live: Boolean, onOpen: (Tab) -> Unit,
+) {
+    val findings = check.valueOrNull.orEmpty()
     val context = LocalContext.current
     val top = verdictFinding(findings)
-    val label = stringResource(R.string.verdict_question)
+    val label = stringResource(R.string.today_check)
     val open = { onOpen(Tab.DIAGNOSIS) }
-    if (top != null) {
+    if (check !is Loaded.Value) {
+        val failed = check is Loaded.Failed
+        HeroBanner(
+            label, stringResource(if (failed) R.string.fix063_read_failed else R.string.diag_checking),
+            if (failed) Icons.Outlined.WarningAmber else Icons.Outlined.HourglassEmpty,
+            onClickLabel = stringResource(R.string.a11y_open_diagnosis), onClick = open,
+        )
+    } else if (top != null) {
         val t = FindingText.of(context, top, fahrenheit)
         val icon = if (top.severity >= Diagnosis.Severity.WARN) Icons.Outlined.WarningAmber else Icons.Outlined.Insights
         val more = findings.size - 1
@@ -237,13 +268,17 @@ private fun Verdict(findings: List<Diagnosis.Finding>, data: AppsData?, fahrenhe
             onClickLabel = stringResource(R.string.a11y_open_diagnosis), onClick = open,
         )
     } else {
-        val busiest = data?.energy?.filterKeys { !it.startsWith("#") && it != context.packageName }?.maxByOrNull { it.value.first }
+        val busiest = remember(data) { topApp(context, data)?.takeIf { it.mwh >= 1 } }
         HeroBanner(
             label, stringResource(R.string.verdict_fine), Icons.Outlined.CheckCircle,
-            body = if (busiest != null) stringResource(
-                R.string.verdict_fine_busiest, appName(context, busiest.key, data.labels),
-                Format.energy(busiest.value.first).toString(),
-            ) else stringResource(R.string.verdict_fine_body),
+            body = when {
+                !live -> stringResource(R.string.today_paused)
+                busiest == null -> stringResource(R.string.today_quiet)
+                else -> stringResource(
+                    R.string.verdict_fine_busiest, data?.labels?.get(busiest.pkg) ?: busiest.pkg,
+                    Format.energy(busiest.mwh).toString(),
+                )
+            },
             onClickLabel = stringResource(R.string.a11y_open_diagnosis), onClick = open,
         )
     }
@@ -269,7 +304,7 @@ private fun MetricCard(
 ) {
     Card(Modifier.fillMaxWidth().fillMaxHeight(), onClick = onClick) {
         TileHeader(title, color, icon, caption)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         content()
     }
 }
@@ -293,12 +328,11 @@ private fun BatteryCard(s: Snapshot, series: Monitor.Series, fahrenheit: Boolean
         )
         Spacer(Modifier.height(8.dp))
         Sparkline(
-            series.power.map { it?.let { p -> abs(p) } }, Metric.Energy, height = 44.dp,
+            series.power.map { it?.let { p -> abs(p) } }, Metric.Energy, height = 34.dp,
             label = stringResource(R.string.a11y_series_power), format = { Format.watts(it).toString() },
         )
         Spacer(Modifier.height(6.dp))
-        StatLine(stringResource(R.string.battery_current), b.currentMa?.let { Format.number(it, 0) + " mA" } ?: "–")
-        StatLine(stringResource(R.string.battery_voltage), Format.number(b.voltageV, 2) + " V")
+        if (b.temperatureC != 0.0) StatLine(stringResource(R.string.metric_temperature), Format.temperature(b.temperatureC, fahrenheit).toString())
     }
 }
 
@@ -318,12 +352,11 @@ private fun MemoryCard(s: Snapshot, series: Monitor.Series, onClick: () -> Unit)
         Note(stringResource(R.string.memory_in_use))
         Spacer(Modifier.height(8.dp))
         Sparkline(
-            series.memory, Metric.Memory, height = 44.dp, max = 1.0,
+            series.memory, Metric.Memory, height = 34.dp, max = 1.0,
             label = stringResource(R.string.a11y_series_memory), format = { Format.percent(it) },
         )
         Spacer(Modifier.height(6.dp))
         StatLine(stringResource(R.string.memory_available), Format.bytes(m.availableBytes).toString())
-        if (m.swapTotalBytes > 0) StatLine(stringResource(R.string.memory_swap), Format.bytes(m.swapUsedBytes).toString())
     }
 }
 
@@ -347,12 +380,11 @@ private fun NetworkCard(s: Snapshot, series: Monitor.Series, bits: Boolean, onCl
         Note(stringResource(R.string.net_down))
         Spacer(Modifier.height(8.dp))
         Sparkline(
-            series.rx, Metric.Network, height = 44.dp,
+            series.rx, Metric.Network, height = 34.dp,
             label = stringResource(R.string.a11y_series_download), format = { Format.rate(it, bits).toString() },
         )
         Spacer(Modifier.height(6.dp))
         StatLine(stringResource(R.string.net_up), Format.rate(n.txBytesPerSecond, bits).toString())
-        n.wifiRssi?.let { StatLine(stringResource(R.string.net_signal), "$it dBm") }
     }
 }
 
@@ -366,9 +398,9 @@ private fun StorageCard(s: Snapshot, onClick: () -> Unit) {
         BigValue(Format.bytes(st.freeBytes))
         Note(stringResource(R.string.storage_free))
         // As tall as the charts next to it, so the lines below stand on one level.
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(21.dp))
         Meter(1 - st.freeFraction, if (st.freeFraction < 0.1) Metric.Heat else Metric.Disk, height = 10.dp, label = stringResource(R.string.item_storage_used))
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(17.dp))
         StatLine(stringResource(R.string.storage_used), Format.bytes(st.usedBytes).toString())
     }
 }
